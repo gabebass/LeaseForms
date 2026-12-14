@@ -1,0 +1,64 @@
+{
+  "baselineDocumentSha256": "200f247469800c7f95947db897031ec5784908fc8cd1c3e474ef1ff665432585",
+  "observedDocumentSha256": "200f247469800c7f95947db897031ec5784908fc8cd1c3e474ef1ff665432585",
+  "transactionRevisionId": "multi-lease@hvac-bespoke-split",
+  "baselineReleaseIssues": [
+    {
+      "code": "landscape-watering-cost-review",
+      "severity": "review",
+      "message": "The tenant waters the landscape. Confirm the intended cost allocation."
+    },
+    {
+      "code": "shared-feed-allocation-review",
+      "severity": "review",
+      "message": "Confirm responsibility and payment for excluded shared feeds elsewhere in the lease."
+    },
+    {
+      "code": "maintenance-shared-feature-allocation-review",
+      "severity": "block",
+      "message": "Confirm the boundary, performer and payer for equipment shared with other premises.",
+      "featureIds": [
+        "downspouts"
+      ]
+    },
+    {
+      "code": "bespoke-approval-pending",
+      "severity": "block",
+      "slotId": "bespoke-hvac-replacement-split",
+      "bespokeClauseId": "hvac-replacement-split",
+      "targetPath": "maintenance.features.hvac.replace",
+      "message": "Reviewer approval is required for this bespoke replacement clause."
+    },
+    {
+      "code": "clause-approval-pending",
+      "severity": "block",
+      "message": "Selected source-derived clause versions require attorney approval."
+    },
+    {
+      "code": "assembly-profile-approval-pending",
+      "severity": "block",
+      "message": "The assembly profile requires approval before final release."
+    }
+  ],
+  "findings": [
+    {
+      "code": "bespoke-approval-pending",
+      "severity": "block",
+      "slotId": "bespoke-hvac-replacement-split",
+      "classification": "bespoke",
+      "message": "Review the bespoke clause and record approval for the exact draft before final assembly.",
+      "bespoke": {
+        "id": "hvac-replacement-split",
+        "targetPath": "maintenance.features.hvac.replace",
+        "scopeId": "multi-premises",
+        "evidenceRef": "fictional/deal-instructions/hvac-replacement-split",
+        "draftedBy": "fictional/deal-drafter",
+        "approvalStatus": "pending"
+      },
+      "expectedText": "HVAC replacement. Landlord shall arrange any necessary replacement of the HVAC system serving the Leased Premises and pay the contractor. Subject to the express Tenant neglect or omission provisions of this Section, Landlord shall bear the first $5,000 of the documented net cost of each replacement, and Tenant shall reimburse Landlord only for the amount above $5,000. Net cost is the actual replacement cost paid by Landlord after deducting applicable warranty proceeds, insurance proceeds, rebates, and other credits. Landlord shall recover Tenant’s share only by direct reimbursement under this provision.",
+      "observedText": "HVAC replacement. Landlord shall arrange any necessary replacement of the HVAC system serving the Leased Premises and pay the contractor. Subject to the express Tenant neglect or omission provisions of this Section, Landlord shall bear the first $5,000 of the documented net cost of each replacement, and Tenant shall reimburse Landlord only for the amount above $5,000. Net cost is the actual replacement cost paid by Landlord after deducting applicable warranty proceeds, insurance proceeds, rebates, and other credits. Landlord shall recover Tenant’s share only by direct reimbursement under this provision.",
+      "expectedSha256": "31e76d5568c19c9642d4d5f92379da10aac0db60736d8b10622e057f41d256a8",
+      "observedSha256": "31e76d5568c19c9642d4d5f92379da10aac0db60736d8b10622e057f41d256a8"
+    }
+  ]
+}

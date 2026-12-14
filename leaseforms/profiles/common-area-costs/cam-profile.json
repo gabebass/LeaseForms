@@ -1,0 +1,8 @@
+{
+  "libraryId": "leaseforms.cam.library@0.1.0",
+  "ruleVersion": "leaseforms.cam.eligibility@1",
+  "outcomes": {
+    "separate-cam": "leaseforms.cam.separate-fixed-share@1",
+    "included-in-base-rent": "leaseforms.cam.included-in-base-rent@1"
+  }
+}

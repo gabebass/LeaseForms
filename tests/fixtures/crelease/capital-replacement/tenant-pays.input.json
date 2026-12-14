@@ -1,0 +1,360 @@
+{
+  "transaction": {
+    "id": "multi-lease",
+    "revisionId": "multi-lease@capital-tenant-pays",
+    "premises": {
+      "id": "multi-premises",
+      "multiTenant": true,
+      "maintenanceFeatures": [
+        {
+          "featureId": "lifts",
+          "status": "absent",
+          "evidenceRef": "fictional-warehouse-equipment-schedule/lifts"
+        },
+        {
+          "featureId": "loading-docks",
+          "status": "present",
+          "evidenceRef": "fictional-warehouse-equipment-schedule/loading-docks"
+        },
+        {
+          "featureId": "dock-bumpers",
+          "status": "present",
+          "evidenceRef": "fictional-warehouse-equipment-schedule/dock-bumpers"
+        },
+        {
+          "featureId": "dock-levelers",
+          "status": "absent",
+          "evidenceRef": "fictional-warehouse-equipment-schedule/dock-levelers"
+        },
+        {
+          "featureId": "overhead-doors",
+          "status": "present",
+          "evidenceRef": "fictional-warehouse-equipment-schedule/overhead-doors"
+        },
+        {
+          "featureId": "truck-and-rail-doors",
+          "status": "absent",
+          "evidenceRef": "fictional-warehouse-equipment-schedule/truck-and-rail-doors"
+        },
+        {
+          "featureId": "plumbing",
+          "status": "absent",
+          "evidenceRef": "fictional-warehouse-equipment-schedule/plumbing"
+        },
+        {
+          "featureId": "electrical",
+          "status": "present",
+          "evidenceRef": "fictional-warehouse-equipment-schedule/electrical"
+        },
+        {
+          "featureId": "gas",
+          "status": "absent",
+          "evidenceRef": "fictional-warehouse-equipment-schedule/gas"
+        },
+        {
+          "featureId": "hvac",
+          "status": "present",
+          "evidenceRef": "fictional-warehouse-equipment-schedule/hvac"
+        },
+        {
+          "featureId": "downspouts",
+          "status": "present",
+          "evidenceRef": "fictional-warehouse-equipment-schedule/downspouts",
+          "scope": "shared-serving-premises"
+        },
+        {
+          "featureId": "fire-sprinkler-heads",
+          "status": "present",
+          "evidenceRef": "fictional-warehouse-equipment-schedule/fire-sprinkler-heads",
+          "scope": "premises-only"
+        },
+        {
+          "featureId": "foam-sprinkler-system",
+          "status": "absent",
+          "evidenceRef": "fictional-warehouse-equipment-schedule/foam-sprinkler-system"
+        },
+        {
+          "featureId": "in-rack-sprinklers",
+          "status": "absent",
+          "evidenceRef": "fictional-warehouse-equipment-schedule/in-rack-sprinklers"
+        },
+        {
+          "featureId": "smoke-detectors",
+          "status": "present",
+          "evidenceRef": "fictional-warehouse-equipment-schedule/smoke-detectors"
+        }
+      ]
+    },
+    "maintenanceAllocationMode": "per-feature-with-recovery",
+    "expensePools": [
+      {
+        "id": "cam",
+        "kind": "cam",
+        "capitalPolicy": "excluded"
+      },
+      {
+        "id": "operating",
+        "kind": "operating-expenses",
+        "capitalPolicy": "excluded",
+        "capitalExceptions": [
+          {
+            "featureId": "hvac",
+            "evidenceRef": "fictional-lease-instructions/hvac-capital-replacement-exception"
+          }
+        ]
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "id": "multi-d1",
+      "path": "maintenance.interior",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-instructions/multi-tenant/maintenance.interior"
+    },
+    {
+      "id": "multi-d2",
+      "path": "maintenance.structure-roof-exterior",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "landlord",
+      "evidenceRef": "fictional-instructions/multi-tenant/maintenance.structure-roof-exterior"
+    },
+    {
+      "id": "multi-d4",
+      "path": "maintenance.landscape",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "landlord",
+      "evidenceRef": "fictional-instructions/multi-tenant/maintenance.landscape"
+    },
+    {
+      "id": "multi-d5",
+      "path": "premises.multiTenant",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": true,
+      "evidenceRef": "fictional-instructions/multi-tenant/premises.multiTenant"
+    },
+    {
+      "id": "multi-action-hvac-service",
+      "path": "maintenance.hvacServiceAgreement",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": false,
+      "evidenceRef": "fictional-warehouse-lease-instructions/no-separate-service-contract"
+    },
+    {
+      "id": "multi-loading-docks-maintain",
+      "path": "maintenance.features.loading-docks.maintain",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/loading-docks/maintain"
+    },
+    {
+      "id": "multi-loading-docks-repair",
+      "path": "maintenance.features.loading-docks.repair",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/loading-docks/repair"
+    },
+    {
+      "id": "multi-loading-docks-replace",
+      "path": "maintenance.features.loading-docks.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "tenant",
+        "invoicePayer": "tenant",
+        "recovery": {
+          "method": "none"
+        }
+      },
+      "evidenceRef": "fictional-warehouse-lease-instructions/loading-docks/replace"
+    },
+    {
+      "id": "multi-dock-bumpers-maintain",
+      "path": "maintenance.features.dock-bumpers.maintain",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/dock-bumpers/maintain"
+    },
+    {
+      "id": "multi-dock-bumpers-repair",
+      "path": "maintenance.features.dock-bumpers.repair",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/dock-bumpers/repair"
+    },
+    {
+      "id": "multi-dock-bumpers-replace",
+      "path": "maintenance.features.dock-bumpers.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "tenant",
+        "invoicePayer": "tenant",
+        "recovery": {
+          "method": "none"
+        }
+      },
+      "evidenceRef": "fictional-warehouse-lease-instructions/dock-bumpers/replace"
+    },
+    {
+      "id": "multi-overhead-doors-maintain",
+      "path": "maintenance.features.overhead-doors.maintain",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/overhead-doors/maintain"
+    },
+    {
+      "id": "multi-overhead-doors-repair",
+      "path": "maintenance.features.overhead-doors.repair",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/overhead-doors/repair"
+    },
+    {
+      "id": "multi-overhead-doors-replace",
+      "path": "maintenance.features.overhead-doors.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "tenant",
+        "invoicePayer": "tenant",
+        "recovery": {
+          "method": "none"
+        }
+      },
+      "evidenceRef": "fictional-warehouse-lease-instructions/overhead-doors/replace"
+    },
+    {
+      "id": "multi-electrical-maintain",
+      "path": "maintenance.features.electrical.maintain",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/electrical/maintain"
+    },
+    {
+      "id": "multi-electrical-repair",
+      "path": "maintenance.features.electrical.repair",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/electrical/repair"
+    },
+    {
+      "id": "multi-electrical-replace",
+      "path": "maintenance.features.electrical.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "tenant",
+        "invoicePayer": "tenant",
+        "recovery": {
+          "method": "none"
+        }
+      },
+      "evidenceRef": "fictional-warehouse-lease-instructions/electrical/replace"
+    },
+    {
+      "id": "multi-hvac-maintain",
+      "path": "maintenance.features.hvac.maintain",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/hvac/maintain"
+    },
+    {
+      "id": "multi-hvac-repair",
+      "path": "maintenance.features.hvac.repair",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/hvac/repair"
+    },
+    {
+      "id": "multi-hvac-replace-tenant-pays",
+      "path": "maintenance.features.hvac.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "landlord",
+        "invoicePayer": "tenant",
+        "recovery": {
+          "method": "none"
+        }
+      },
+      "evidenceRef": "fictional-lease-instructions/capital-tenant-pays"
+    },
+    {
+      "id": "multi-fire-sprinkler-heads-maintain",
+      "path": "maintenance.features.fire-sprinkler-heads.maintain",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/fire-sprinkler-heads/maintain"
+    },
+    {
+      "id": "multi-fire-sprinkler-heads-repair",
+      "path": "maintenance.features.fire-sprinkler-heads.repair",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/fire-sprinkler-heads/repair"
+    },
+    {
+      "id": "multi-fire-sprinkler-heads-replace",
+      "path": "maintenance.features.fire-sprinkler-heads.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "tenant",
+        "invoicePayer": "tenant",
+        "recovery": {
+          "method": "none"
+        }
+      },
+      "evidenceRef": "fictional-warehouse-lease-instructions/fire-sprinkler-heads/replace"
+    },
+    {
+      "id": "multi-smoke-detectors-maintain",
+      "path": "maintenance.features.smoke-detectors.maintain",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/smoke-detectors/maintain"
+    },
+    {
+      "id": "multi-smoke-detectors-repair",
+      "path": "maintenance.features.smoke-detectors.repair",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/smoke-detectors/repair"
+    },
+    {
+      "id": "multi-smoke-detectors-replace",
+      "path": "maintenance.features.smoke-detectors.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "tenant",
+        "invoicePayer": "tenant",
+        "recovery": {
+          "method": "none"
+        }
+      },
+      "evidenceRef": "fictional-warehouse-lease-instructions/smoke-detectors/replace"
+    }
+  ]
+}

@@ -1,0 +1,296 @@
+{
+  "schemaVersion": "0.1.0",
+  "transaction": {
+    "id": "fictional-lease",
+    "revisionId": "fictional-lease@1",
+    "status": "draft",
+    "parties": [
+      {
+        "id": "landlord-01",
+        "role": "landlord",
+        "kind": "entity",
+        "name": "Example Property LLC"
+      },
+      {
+        "id": "tenant-01",
+        "role": "tenant",
+        "kind": "entity",
+        "name": "Example Tenant LLC"
+      }
+    ],
+    "premises": {
+      "id": "premises-01",
+      "county": "Tulsa",
+      "state": "Oklahoma",
+      "multiTenant": false
+    },
+    "term": {
+      "possessionDate": "2027-01-01",
+      "duration": {
+        "quantity": 12,
+        "unit": "month"
+      },
+      "commencement": {
+        "mode": "set-date",
+        "date": "2027-01-01",
+        "terminationDate": "2027-12-31"
+      }
+    },
+    "baseRent": {
+      "mode": "fixed-monthly",
+      "monthly": {
+        "amount": "2500.00",
+        "currency": "USD"
+      }
+    },
+    "obligations": [
+      {
+        "id": "interior-maintain",
+        "action": "maintain",
+        "subject": "premises-interior",
+        "performer": "tenant",
+        "costBearer": "tenant",
+        "sourceRefs": [
+          "word/document.xml#P0136",
+          "word/document.xml#P0139"
+        ],
+        "decisionIds": [
+          "interior-allocation"
+        ]
+      },
+      {
+        "id": "interior-repair",
+        "action": "repair",
+        "subject": "premises-interior",
+        "performer": "tenant",
+        "costBearer": "tenant",
+        "sourceRefs": [
+          "word/document.xml#P0136",
+          "word/document.xml#P0139"
+        ],
+        "decisionIds": [
+          "interior-allocation"
+        ]
+      },
+      {
+        "id": "interior-replace",
+        "action": "replace",
+        "subject": "premises-interior",
+        "performer": "tenant",
+        "costBearer": "tenant",
+        "sourceRefs": [
+          "word/document.xml#P0136",
+          "word/document.xml#P0139"
+        ],
+        "decisionIds": [
+          "interior-allocation"
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "path": "rent.base.monthly",
+        "scopeId": "fictional-lease",
+        "state": "known",
+        "value": {
+          "amount": "2500.00",
+          "currency": "USD"
+        },
+        "raw": "$2,500.00",
+        "decisionIds": [
+          "base-rent"
+        ]
+      },
+      {
+        "path": "use.permitted",
+        "scopeId": "premises-01",
+        "state": "unknown"
+      }
+    ]
+  },
+  "clauseFamilies": [
+    {
+      "id": "r107.rent",
+      "label": "Rent",
+      "versions": [
+        {
+          "id": "r107.rent.fixed-monthly@source-1",
+          "variantId": "r107.rent.fixed-monthly",
+          "status": "source-captured",
+          "sourceRefs": [
+            "word/document.xml#P0033"
+          ],
+          "branchIds": [
+            "word/document.xml#P0033:T1"
+          ],
+          "parameters": [
+            "rent.base.monthly"
+          ],
+          "templateText": "Base Rent. As “Base Rent”, «Base Rent Amount» per month for the Term (collectively with “Additional Rent” referred to herein as “Rent”) ",
+          "templateSha256": "481679dc78c8b11947c43bf7387114da975e9ba74961da014f7be457805e235b"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "sources": [
+      {
+        "id": "upload-doc",
+        "kind": "template",
+        "version": "uploaded-r107",
+        "locator": "word/document.xml#P0033",
+        "artifactSha256": "a488149d2c782a4cded2fae49abbc99ec9155b4b36a83b0c82834a77707fab3e"
+      },
+      {
+        "id": "upload-cmp",
+        "kind": "component-export",
+        "version": "uploaded-components",
+        "locator": "line 10217",
+        "artifactSha256": "e449e47e8f114ec10d630f2721ca9d0c4d7098421b14a31cdba9d7fbe67f0961"
+      },
+      {
+        "id": "fictional-instructions",
+        "kind": "instruction",
+        "version": "example-1",
+        "locator": "fictional example input",
+        "excerpt": "Use $2,500 monthly fixed rent and make tenant responsible for the interior."
+      }
+    ],
+    "decisions": [
+      {
+        "id": "base-rent",
+        "subjectPath": "rent.base",
+        "scopeId": "fictional-lease",
+        "status": "confirmed",
+        "sourceOption": "Fixed monthly for entire term",
+        "selectedVariantId": "r107.rent.fixed-monthly",
+        "value": {
+          "amount": "2500.00",
+          "currency": "USD"
+        },
+        "eventIds": [
+          "event-1"
+        ]
+      },
+      {
+        "id": "interior-allocation",
+        "subjectPath": "maintenance.interior",
+        "scopeId": "premises-01",
+        "status": "confirmed",
+        "sourceOption": "Tenant",
+        "value": "tenant",
+        "eventIds": [
+          "event-2"
+        ]
+      }
+    ],
+    "events": [
+      {
+        "id": "event-1",
+        "kind": "confirm",
+        "subjectId": "base-rent",
+        "actorId": "fictional-user",
+        "at": "2026-12-06T18:00:00Z",
+        "evidenceIds": [
+          "fictional-instructions",
+          "upload-doc"
+        ],
+        "value": {
+          "amount": "2500.00",
+          "currency": "USD"
+        }
+      },
+      {
+        "id": "event-2",
+        "kind": "confirm",
+        "subjectId": "interior-allocation",
+        "actorId": "fictional-user",
+        "at": "2026-12-06T18:00:00Z",
+        "evidenceIds": [
+          "fictional-instructions",
+          "upload-cmp"
+        ],
+        "value": "tenant"
+      }
+    ]
+  },
+  "document": {
+    "id": "fictional-lease-draft",
+    "versionId": "fictional-lease-draft@1",
+    "transactionRevisionId": "fictional-lease@1",
+    "templateRevisionSha256": "a488149d2c782a4cded2fae49abbc99ec9155b4b36a83b0c82834a77707fab3e",
+    "mappingVersion": "r107-import@0.1.0",
+    "rendererVersion": "illustrative-single-clause@0.1.0",
+    "instances": [
+      {
+        "id": "base-rent-01",
+        "anchor": {
+          "part": "word/document.xml",
+          "key": "base-rent-slot"
+        },
+        "classification": "unverified",
+        "familyId": "r107.rent",
+        "clauseVersionId": "r107.rent.fixed-monthly@source-1",
+        "renderedText": "Base Rent. As “Base Rent”, $2,500.00 per month for the Term (collectively with “Additional Rent” referred to herein as “Rent”) ",
+        "renderedSha256": "5db80b12c70dbafefd766171ed05180c24326bd1cfd2c591f81e498fe4cc9a58",
+        "expectedSha256": "5db80b12c70dbafefd766171ed05180c24326bd1cfd2c591f81e498fe4cc9a58",
+        "selectedArmIds": [
+          "word/document.xml#P0033:T1"
+        ],
+        "parameterPaths": [
+          "rent.base.monthly"
+        ],
+        "decisionIds": [
+          "base-rent"
+        ],
+        "sourceIds": [
+          "upload-doc"
+        ]
+      }
+    ],
+    "manifest": {
+      "profileId": "exact-utf8-text@1",
+      "clauseVersionIds": [
+        "r107.rent.fixed-monthly@source-1"
+      ],
+      "decisionEventIds": [
+        "event-1",
+        "event-2"
+      ],
+      "checks": [
+        {
+          "code": "text-digest-match",
+          "status": "pass",
+          "subjectId": "base-rent-01"
+        },
+        {
+          "code": "clause-baseline-approval",
+          "status": "unverified",
+          "subjectId": "base-rent-01"
+        },
+        {
+          "code": "permit-use-unresolved",
+          "status": "block",
+          "subjectId": "premises-01"
+        }
+      ],
+      "outcomes": [
+        {
+          "branchId": "word/document.xml#P0033:T1",
+          "state": "selected",
+          "selectedArmId": "word/document.xml#P0033:T1",
+          "decisionIds": [
+            "base-rent"
+          ]
+        },
+        {
+          "branchId": "word/document.xml#P0035:T1",
+          "state": "omitted",
+          "decisionIds": [
+            "base-rent"
+          ]
+        }
+      ]
+    }
+  }
+}

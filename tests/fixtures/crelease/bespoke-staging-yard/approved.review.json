@@ -1,0 +1,33 @@
+{
+  "baselineDocumentSha256": "ec94e5d557d636954e2e4d1bb4851eb20e42b6a7e73946ced4e10bc31316b427",
+  "observedDocumentSha256": "ec94e5d557d636954e2e4d1bb4851eb20e42b6a7e73946ced4e10bc31316b427",
+  "transactionRevisionId": "multi-lease@staging-yard-placed",
+  "baselineReleaseIssues": [
+    {
+      "code": "shared-feed-allocation-review",
+      "severity": "review",
+      "message": "Confirm responsibility and payment for excluded shared feeds elsewhere in the lease."
+    },
+    {
+      "code": "landscape-watering-cost-review",
+      "severity": "review",
+      "message": "The tenant waters the landscape. Confirm the intended cost allocation."
+    },
+    {
+      "code": "hvac-service-cadence-unresolved",
+      "severity": "block",
+      "message": "The source lease says semi-annual service and the interview guidance says quarterly. Confirm cadence before release."
+    },
+    {
+      "code": "clause-approval-pending",
+      "severity": "block",
+      "message": "Selected source-derived clause versions require attorney approval."
+    },
+    {
+      "code": "assembly-profile-approval-pending",
+      "severity": "block",
+      "message": "The assembly profile requires approval before final release."
+    }
+  ],
+  "findings": []
+}

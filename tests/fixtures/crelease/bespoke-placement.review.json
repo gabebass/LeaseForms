@@ -1,0 +1,108 @@
+{
+  "baselineDocumentSha256": "7e7d52cbc67ad120393a4a70f867e5ff4ede7d1474bca75f61560c298b5e4126",
+  "observedDocumentSha256": "7e7d52cbc67ad120393a4a70f867e5ff4ede7d1474bca75f61560c298b5e4126",
+  "transactionRevisionId": "multi-lease@bespoke-placement",
+  "baselineReleaseIssues": [
+    {
+      "code": "shared-feed-allocation-review",
+      "severity": "review",
+      "message": "Confirm responsibility and payment for excluded shared feeds elsewhere in the lease."
+    },
+    {
+      "code": "landscape-watering-cost-review",
+      "severity": "review",
+      "message": "The tenant waters the landscape. Confirm the intended cost allocation."
+    },
+    {
+      "code": "hvac-service-cadence-unresolved",
+      "severity": "block",
+      "message": "The source lease says semi-annual service and the interview guidance says quarterly. Confirm cadence before release."
+    },
+    {
+      "code": "bespoke-approval-pending",
+      "severity": "block",
+      "slotId": "bespoke-maintenance-contacts",
+      "bespokeClauseId": "maintenance-contacts",
+      "placement": {
+        "position": "before",
+        "slotId": "work-notice-and-liability"
+      },
+      "message": "Reviewer approval is required for this bespoke clause and its placement."
+    },
+    {
+      "code": "bespoke-approval-pending",
+      "severity": "block",
+      "slotId": "bespoke-repair-notice-response",
+      "bespokeClauseId": "repair-notice-response",
+      "placement": {
+        "position": "replace",
+        "slotId": "work-notice-and-liability",
+        "replacesClauseVersionId": "r107.maintenance.work-notice-and-liability@source-1"
+      },
+      "message": "Reviewer approval is required for this bespoke clause and its placement."
+    },
+    {
+      "code": "clause-approval-pending",
+      "severity": "block",
+      "message": "Selected source-derived clause versions require attorney approval."
+    },
+    {
+      "code": "assembly-profile-approval-pending",
+      "severity": "block",
+      "message": "The assembly profile requires approval before final release."
+    }
+  ],
+  "findings": [
+    {
+      "code": "bespoke-approval-pending",
+      "severity": "block",
+      "slotId": "bespoke-maintenance-contacts",
+      "classification": "bespoke",
+      "message": "Review the bespoke clause and record approval for the exact draft before final assembly.",
+      "bespoke": {
+        "id": "maintenance-contacts",
+        "scopeId": "multi-lease",
+        "evidenceRef": "fictional/deal-instructions/maintenance-notices",
+        "draftedBy": "fictional/deal-drafter",
+        "placement": {
+          "position": "before",
+          "slotId": "work-notice-and-liability"
+        },
+        "approvalStatus": "pending"
+      },
+      "expectedText": "Maintenance contacts. Each party shall designate a contact for scheduling maintenance work and promptly notify the other party of any change. Formal notices remain subject to the notice provisions of this Lease.",
+      "observedText": "Maintenance contacts. Each party shall designate a contact for scheduling maintenance work and promptly notify the other party of any change. Formal notices remain subject to the notice provisions of this Lease.",
+      "expectedSha256": "87ba6628a6965e0e528bb10d8f48043f527b17822ff3a1e7b762fc20e352d820",
+      "observedSha256": "87ba6628a6965e0e528bb10d8f48043f527b17822ff3a1e7b762fc20e352d820"
+    },
+    {
+      "code": "bespoke-approval-pending",
+      "severity": "block",
+      "slotId": "bespoke-repair-notice-response",
+      "classification": "bespoke",
+      "message": "Review the bespoke clause and record approval for the exact draft before final assembly.",
+      "bespoke": {
+        "id": "repair-notice-response",
+        "scopeId": "multi-lease",
+        "evidenceRef": "fictional/deal-instructions/maintenance-notices",
+        "draftedBy": "fictional/deal-drafter",
+        "placement": {
+          "position": "replace",
+          "slotId": "work-notice-and-liability",
+          "replacesClauseVersionId": "r107.maintenance.work-notice-and-liability@source-1"
+        },
+        "approvalStatus": "pending",
+        "replaces": {
+          "slotId": "work-notice-and-liability",
+          "clauseVersionId": "r107.maintenance.work-notice-and-liability@source-1",
+          "renderedText": "Notice of Needed Maintenance and Repairs. All requests for maintenance, repairs, and replacements that are the responsibility of Landlord under the terms of this Lease must be made in writing and delivered to Landlord in accordance with the notice provisions in this Lease. Tenant shall promptly notify Landlord of any work required to be performed by Landlord and Landlord is not responsible for any such work until Tenant notifies Landlord for the need thereof in writing. After receipt of such notice, Landlord will perform the required maintenance, repair, or replacement with reasonable diligence. Landlord’s liability for any defects, repairs, replacement, or maintenance for which Landlord is specifically responsible under this Lease shall be limited to the cost of performing the work. ",
+          "renderedSha256": "1f35eef3c1b33daca593e856d26fe36c89d44aff0ba31e9bf0d6067f1773ce27"
+        }
+      },
+      "expectedText": "Repair requests. Tenant shall promptly notify Landlord in writing when work allocated to Landlord is needed. Landlord shall acknowledge the request within five business days after receipt and proceed with reasonable diligence to perform the work.",
+      "observedText": "Repair requests. Tenant shall promptly notify Landlord in writing when work allocated to Landlord is needed. Landlord shall acknowledge the request within five business days after receipt and proceed with reasonable diligence to perform the work.",
+      "expectedSha256": "27ebf888f52223d001c07b6013b608ed28fc8003d31f9fe06db72c0a9bce55f2",
+      "observedSha256": "27ebf888f52223d001c07b6013b608ed28fc8003d31f9fe06db72c0a9bce55f2"
+    }
+  ]
+}

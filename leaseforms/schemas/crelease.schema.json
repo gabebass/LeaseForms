@@ -1,0 +1,377 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:leaseforms:crelease:0.1.0",
+  "title": "LeaseForms crelease foundational models 0.1",
+  "description": "The crelease commercial lease transaction and its clause, decision, and document models. Each model is independently addressable in $defs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "transaction", "clauseFamilies", "provenance", "document"],
+  "properties": {
+    "schemaVersion": {"const": "0.1.0"},
+    "transaction": {"$ref": "#/$defs/transaction"},
+    "clauseFamilies": {"type": "array", "items": {"$ref": "#/$defs/family"}},
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "document": {"$ref": "#/$defs/document"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1},
+    "ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "date": {"type": "string", "format": "date"},
+    "instant": {"type": "string", "format": "date-time"},
+    "decimal": {"type": "string", "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"},
+    "money": {
+      "type": "object", "additionalProperties": false, "required": ["amount", "currency"],
+      "properties": {"amount": {"$ref": "#/$defs/decimal"}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}}
+    },
+    "percent": {
+      "type": "object", "additionalProperties": false, "required": ["percentagePoints"],
+      "properties": {"percentagePoints": {"$ref": "#/$defs/decimal"}}
+    },
+    "duration": {
+      "type": "object", "additionalProperties": false, "required": ["quantity", "unit"],
+      "properties": {
+        "quantity": {"type": "integer", "minimum": 0},
+        "unit": {"enum": ["calendar-day", "business-day", "month", "year"]}
+      }
+    },
+    "value": {
+      "oneOf": [{"type": "string"}, {"type": "boolean"}, {"type": "integer"},
+        {"$ref": "#/$defs/money"}, {"$ref": "#/$defs/percent"}, {"$ref": "#/$defs/duration"},
+        {"$ref": "#/$defs/replacementAllocation"},
+        {"type": "array", "items": {"type": "string"}}]
+    },
+    "replacementAllocation": {
+      "type": "object", "additionalProperties": false, "required": ["performer", "invoicePayer", "recovery"],
+      "properties": {
+        "performer": {"enum": ["landlord", "tenant"]}, "invoicePayer": {"enum": ["landlord", "tenant"]},
+        "recovery": {"oneOf": [
+          {"type": "object", "additionalProperties": false, "required": ["method"],
+            "properties": {"method": {"const": "none"}}},
+          {"type": "object", "additionalProperties": false, "required": ["method", "amortizationBasis", "interest"],
+            "properties": {"method": {"const": "direct-amortized"}, "amortizationBasis": {"const": "gaap-useful-life"},
+              "interest": {"const": "none"}}},
+          {"type": "object", "additionalProperties": false, "required": ["method", "poolId", "amortizationBasis", "shareBasis", "interest"],
+            "properties": {"method": {"const": "expense-pool"}, "poolId": {"$ref": "#/$defs/id"},
+              "amortizationBasis": {"const": "gaap-useful-life"}, "shareBasis": {"const": "lease-pool-share"},
+              "interest": {"const": "none"}}}
+        ]}
+      },
+      "if": {"properties": {"recovery": {"properties": {"method": {"enum": ["direct-amortized", "expense-pool"]}}}}},
+      "then": {"properties": {"invoicePayer": {"const": "landlord"}}}
+    },
+    "expensePool": {
+      "type": "object", "additionalProperties": false, "required": ["id", "kind", "capitalPolicy"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "kind": {"enum": ["cam", "operating-expenses"]},
+        "capitalPolicy": {"enum": ["excluded", "eligible", "unconfirmed"]},
+        "incorporatesCamCapitalExclusion": {"type": "boolean"},
+        "capitalExceptions": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["featureId", "evidenceRef"],
+          "properties": {"featureId": {"$ref": "#/$defs/id"}, "evidenceRef": {"$ref": "#/$defs/id"}}
+        }}
+      }
+    },
+    "commonAreaCosts": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "participation": {"type": "object", "additionalProperties": false, "required": ["value", "evidenceRef"],
+          "properties": {"value": {"enum": ["shared", "none"]}, "evidenceRef": {"$ref": "#/$defs/id"}}},
+        "billing": {"type": "object", "additionalProperties": false, "required": ["value", "evidenceRef"],
+          "properties": {"value": {"enum": ["separate-cam", "base-rent"]}, "evidenceRef": {"$ref": "#/$defs/id"}}},
+        "sharedCostItems": {"type": "array", "uniqueItems": true, "items": {
+          "enum": ["private-roads", "parking", "stormwater-facilities", "common-hallways", "common-restrooms", "common-area-utilities", "landscaping", "security"]}},
+        "allocation": {"type": "object", "additionalProperties": false,
+          "required": ["method", "percentagePoints", "evidenceRef"],
+          "properties": {"method": {"const": "fixed-share"}, "percentagePoints": {"$ref": "#/$defs/decimal"},
+            "evidenceRef": {"$ref": "#/$defs/id"}}}
+      }
+    },
+    "operatingExpenseRecovery": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "billing": {"type": "object", "additionalProperties": false, "required": ["value", "evidenceRef"],
+          "properties": {"value": {"enum": ["separate-recovery", "no-separate-recovery"]}, "evidenceRef": {"$ref": "#/$defs/id"}}},
+        "poolId": {"$ref": "#/$defs/id"},
+        "costItems": {"type": "array", "uniqueItems": true, "items": {
+          "type": "object", "additionalProperties": false, "required": ["category", "scope"],
+          "properties": {"category": {"enum": ["utilities", "property-insurance", "real-estate-taxes"]},
+            "scope": {"enum": ["building", "common-area"]}}}},
+        "allocation": {"type": "object", "additionalProperties": false,
+          "required": ["method", "premisesRentableSquareFeet", "buildingRentableSquareFeet", "evidenceRef"],
+          "properties": {"method": {"const": "rentable-area-share"},
+            "premisesRentableSquareFeet": {"type": "integer", "minimum": 1},
+            "buildingRentableSquareFeet": {"type": "integer", "minimum": 1},
+            "evidenceRef": {"$ref": "#/$defs/id"}}}
+      }
+    },
+    "fact": {
+      "type": "object", "additionalProperties": false, "required": ["path", "scopeId", "state"],
+      "properties": {
+        "path": {"$ref": "#/$defs/id"}, "scopeId": {"$ref": "#/$defs/id"},
+        "state": {"enum": ["known", "unknown", "omitted", "inapplicable", "unresolved"]},
+        "value": {"$ref": "#/$defs/value"}, "raw": {"type": "string"},
+        "decisionIds": {"$ref": "#/$defs/ids"}
+      },
+      "if": {"properties": {"state": {"const": "known"}}},
+      "then": {"required": ["value"]},
+      "else": {"not": {"required": ["value"]}}
+    },
+    "party": {
+      "type": "object", "additionalProperties": false, "required": ["id", "role", "kind", "name"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "role": {"enum": ["landlord", "tenant", "guarantor", "broker"]},
+        "kind": {"enum": ["individual", "entity", "unknown"]}, "name": {"$ref": "#/$defs/id"},
+        "entityDescription": {"type": "string"}, "relatedPartyId": {"$ref": "#/$defs/id"},
+        "signers": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "name"],
+          "properties": {"id": {"$ref": "#/$defs/id"}, "name": {"$ref": "#/$defs/id"}, "title": {"type": "string"}}
+        }}
+      }
+    },
+    "premisesFeature": {
+      "type": "object", "additionalProperties": false, "required": ["featureId", "status"],
+      "properties": {
+        "featureId": {"$ref": "#/$defs/id"},
+        "status": {"enum": ["present", "absent", "unknown"]},
+        "evidenceRef": {"$ref": "#/$defs/id"},
+        "scope": {"enum": ["premises-only", "shared-serving-premises"]}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"enum": ["present", "absent"]}}}, "then": {"required": ["evidenceRef"]}},
+        {"if": {"required": ["scope"]}, "then": {"properties": {"status": {"const": "present"}}}}
+      ]
+    },
+    "premises": {
+      "type": "object", "additionalProperties": false, "required": ["id"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "addressAsStated": {"type": "string"}, "county": {"type": "string"},
+        "state": {"type": "string"}, "projectName": {"type": "string"}, "multiTenant": {"type": "boolean"},
+        "maintenanceFeatures": {"type": "array", "items": {"$ref": "#/$defs/premisesFeature"}},
+        "legalDescription": {"type": "object", "additionalProperties": false, "required": ["mode"],
+          "properties": {"mode": {"enum": ["inline", "exhibit"]}, "text": {"type": "string"}, "attachmentId": {"$ref": "#/$defs/id"}}
+        }
+      }
+    },
+    "term": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "possessionDate": {"$ref": "#/$defs/date"}, "outsideWindow": {"$ref": "#/$defs/duration"},
+        "duration": {"$ref": "#/$defs/duration"}, "commencement": {
+          "oneOf": [
+            {"type": "object", "additionalProperties": false, "required": ["mode", "date", "terminationDate"],
+              "properties": {"mode": {"const": "set-date"}, "date": {"$ref": "#/$defs/date"}, "terminationDate": {"$ref": "#/$defs/date"}}},
+            {"type": "object", "additionalProperties": false, "required": ["mode", "offset"],
+              "properties": {"mode": {"const": "relative-to-possession"}, "offset": {"$ref": "#/$defs/duration"}}}
+          ]
+        }
+      }
+    },
+    "baseRent": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["mode", "monthly"], "properties": {
+          "mode": {"const": "fixed-monthly"}, "monthly": {"$ref": "#/$defs/money"}}},
+        {"type": "object", "additionalProperties": false, "required": ["mode", "rows"], "properties": {
+          "mode": {"const": "schedule"}, "rows": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/rentRow"}}}},
+        {"type": "object", "additionalProperties": false, "required": ["mode", "annual"], "properties": {
+          "mode": {"const": "annual-source-unrenderable"}, "annual": {"$ref": "#/$defs/money"}}}
+      ]
+    },
+    "rentRow": {
+      "type": "object", "additionalProperties": false, "required": ["id", "periodLabel"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "periodLabel": {"type": "string"}, "monthly": {"$ref": "#/$defs/money"},
+        "annual": {"$ref": "#/$defs/money"}, "pricePerSquareFoot": {"$ref": "#/$defs/money"},
+        "start": {"$ref": "#/$defs/date"}, "endExclusive": {"$ref": "#/$defs/date"}}
+    },
+    "expense": {
+      "type": "object", "additionalProperties": false, "required": ["category", "allocation"],
+      "properties": {
+        "category": {"enum": ["tax", "property-insurance", "cam"]},
+        "allocation": {"enum": ["landlord", "tenant-all", "tenant-increase", "tenant-share"]},
+        "baseYearLabel": {"type": "string"}, "initialMonthly": {"$ref": "#/$defs/money"}
+      },
+      "allOf": [
+        {"if": {"properties": {"allocation": {"const": "tenant-increase"}}}, "then": {"required": ["baseYearLabel", "initialMonthly"]}},
+        {"if": {"properties": {"allocation": {"enum": ["tenant-all", "tenant-share"]}}}, "then": {"required": ["initialMonthly"]}}
+      ]
+    },
+    "obligation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "action", "subject", "performer", "costBearer", "sourceRefs"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "action": {"enum": ["maintain", "repair", "replace", "service", "pay", "notify", "provide", "retain"]},
+        "subject": {"$ref": "#/$defs/id"}, "performer": {"enum": ["landlord", "tenant", "both", "unresolved"]},
+        "costBearer": {"enum": ["landlord", "tenant", "both", "unresolved"]},
+        "frequency": {"$ref": "#/$defs/duration"}, "exceptions": {"$ref": "#/$defs/ids"},
+        "costRecoveryDecisionId": {"$ref": "#/$defs/id"}, "decisionIds": {"$ref": "#/$defs/ids"},
+        "sourceRefs": {"$ref": "#/$defs/ids"}
+      }
+    },
+    "attachment": {
+      "type": "object", "additionalProperties": false, "required": ["id", "role", "state"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "role": {"enum": ["legal-description", "project", "parking", "rules", "signage", "landlord-work", "tenant-work", "final-plans", "guaranty", "other"]},
+        "state": {"enum": ["placeholder", "received", "approved", "omitted"]}, "artifactSha256": {"$ref": "#/$defs/hash"},
+        "sourceIds": {"$ref": "#/$defs/ids"}
+      }
+    },
+    "extension": {
+      "type": "object", "additionalProperties": false, "required": ["count", "periodDuration", "rentMode"],
+      "properties": {
+        "count": {"type": "integer", "minimum": 1}, "periodDuration": {"$ref": "#/$defs/duration"},
+        "notice": {"$ref": "#/$defs/duration"}, "rentMode": {"enum": ["schedule", "market", "schedule-and-market"]},
+        "scheduledRows": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/rentRow"}}
+      },
+      "if": {"properties": {"rentMode": {"enum": ["schedule", "schedule-and-market"]}}},
+      "then": {"required": ["scheduledRows"]}
+    },
+    "purchase": {
+      "type": "object", "additionalProperties": false, "required": ["priceMode"],
+      "properties": {
+        "priceMode": {"enum": ["fixed-price", "appraisal"]}, "fixedPrice": {"$ref": "#/$defs/money"},
+        "baseRentCredit": {"$ref": "#/$defs/percent"}, "closingWindow": {"$ref": "#/$defs/duration"}
+      },
+      "if": {"properties": {"priceMode": {"const": "fixed-price"}}},
+      "then": {"required": ["fixedPrice"]},
+      "else": {"not": {"required": ["fixedPrice"]}}
+    },
+    "guaranty": {
+      "type": "object", "additionalProperties": false, "required": ["guarantorIds", "scope"],
+      "properties": {
+        "guarantorIds": {"$ref": "#/$defs/ids", "minItems": 1}, "scope": {"enum": ["uncapped", "capped"]},
+        "cap": {"$ref": "#/$defs/money"}, "reduceByPaidRent": {"type": "boolean"}
+      },
+      "if": {"properties": {"scope": {"const": "capped"}}},
+      "then": {"required": ["cap"]},
+      "else": {"not": {"anyOf": [{"required": ["cap"]}, {"required": ["reduceByPaidRent"]}]}}
+    },
+    "transaction": {
+      "title": "crelease transaction",
+      "type": "object", "additionalProperties": false, "required": ["id", "revisionId", "status", "parties", "premises", "facts"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "revisionId": {"$ref": "#/$defs/id"},
+        "status": {"enum": ["draft", "agreed", "executed", "amended"]}, "signedDate": {"$ref": "#/$defs/date"},
+        "maintenanceAllocationMode": {"enum": ["per-feature", "per-feature-with-recovery"]},
+        "expensePools": {"type": "array", "items": {"$ref": "#/$defs/expensePool"}},
+        "commonAreaCosts": {"$ref": "#/$defs/commonAreaCosts"},
+        "operatingExpenseRecovery": {"$ref": "#/$defs/operatingExpenseRecovery"},
+        "parties": {"type": "array", "items": {"$ref": "#/$defs/party"}},
+        "premises": {"$ref": "#/$defs/premises"}, "term": {"$ref": "#/$defs/term"},
+        "baseRent": {"$ref": "#/$defs/baseRent"},
+        "expenses": {"type": "array", "items": {"$ref": "#/$defs/expense"}},
+        "obligations": {"type": "array", "items": {"$ref": "#/$defs/obligation"}},
+        "attachments": {"type": "array", "items": {"$ref": "#/$defs/attachment"}},
+        "extension": {"$ref": "#/$defs/extension"}, "purchase": {"$ref": "#/$defs/purchase"},
+        "guaranty": {"$ref": "#/$defs/guaranty"},
+        "facts": {"type": "array", "items": {"$ref": "#/$defs/fact"}}
+      }
+    },
+    "family": {
+      "type": "object", "additionalProperties": false, "required": ["id", "label", "versions"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "label": {"type": "string"},
+        "versions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/clauseVersion"}}}
+    },
+    "clauseVersion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "variantId", "status", "sourceRefs", "branchIds", "parameters"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "variantId": {"$ref": "#/$defs/id"},
+        "status": {"enum": ["source-captured", "draft", "approved", "retired"]},
+        "sourceRefs": {"$ref": "#/$defs/ids"}, "branchIds": {"$ref": "#/$defs/ids"},
+        "parameters": {"$ref": "#/$defs/ids"}, "dependencyIds": {"$ref": "#/$defs/ids"},
+        "incompatibleVariantIds": {"$ref": "#/$defs/ids"}, "jurisdictionCodes": {"$ref": "#/$defs/ids"},
+        "templateText": {"type": "string"}, "templateSha256": {"$ref": "#/$defs/hash"},
+        "effectiveAt": {"$ref": "#/$defs/instant"}, "retiredAt": {"$ref": "#/$defs/instant"},
+        "approvalEventIds": {"$ref": "#/$defs/ids"}
+      },
+      "if": {"properties": {"status": {"const": "approved"}}},
+      "then": {"required": ["templateText", "templateSha256", "approvalEventIds"],
+        "properties": {"approvalEventIds": {"minItems": 1}}}
+    },
+    "source": {
+      "type": "object", "additionalProperties": false, "required": ["id", "kind", "version", "locator"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["template", "component-export", "loi", "instruction", "external", "ai-proposal", "default-rule", "executed-instrument"]},
+        "version": {"$ref": "#/$defs/id"}, "locator": {"$ref": "#/$defs/id"},
+        "artifactSha256": {"$ref": "#/$defs/hash"}, "excerpt": {"type": "string"}
+      }
+    },
+    "event": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "kind", "subjectId", "actorId", "at", "evidenceIds"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["propose", "extract", "apply-default", "confirm", "approve", "reject", "override", "amend", "mark-inapplicable"]},
+        "subjectId": {"$ref": "#/$defs/id"}, "actorId": {"$ref": "#/$defs/id"}, "at": {"$ref": "#/$defs/instant"},
+        "evidenceIds": {"$ref": "#/$defs/ids"}, "supersedesEventId": {"$ref": "#/$defs/id"},
+        "ruleVersionId": {"$ref": "#/$defs/id"}, "rationale": {"type": "string"},
+        "value": {"$ref": "#/$defs/value"}
+      }
+    },
+    "decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "subjectPath", "scopeId", "status", "eventIds"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "subjectPath": {"$ref": "#/$defs/id"}, "scopeId": {"$ref": "#/$defs/id"},
+        "status": {"enum": ["unresolved", "proposed", "defaulted", "confirmed", "approved", "rejected", "inapplicable"]},
+        "sourceOption": {"type": "string"}, "selectedVariantId": {"$ref": "#/$defs/id"},
+        "value": {"$ref": "#/$defs/value"}, "eventIds": {"$ref": "#/$defs/ids"}
+      }
+    },
+    "provenance": {
+      "type": "object", "additionalProperties": false, "required": ["sources", "decisions", "events"],
+      "properties": {
+        "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+        "decisions": {"type": "array", "items": {"$ref": "#/$defs/decision"}},
+        "events": {"type": "array", "items": {"$ref": "#/$defs/event"}}
+      }
+    },
+    "anchor": {
+      "type": "object", "additionalProperties": false, "required": ["part", "key"],
+      "properties": {"part": {"$ref": "#/$defs/id"}, "key": {"$ref": "#/$defs/id"}, "pageHint": {"type": "integer", "minimum": 1}}
+    },
+    "instance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "anchor", "classification", "renderedText", "renderedSha256", "decisionIds"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "anchor": {"$ref": "#/$defs/anchor"},
+        "familyId": {"$ref": "#/$defs/id"}, "clauseVersionId": {"$ref": "#/$defs/id"}, "occurrenceKeys": {"$ref": "#/$defs/ids"},
+        "classification": {"enum": ["standard", "standard-election", "parameterized", "modified-standard", "bespoke", "external", "unverified"]},
+        "renderedText": {"type": "string"}, "renderedSha256": {"$ref": "#/$defs/hash"}, "expectedSha256": {"$ref": "#/$defs/hash"},
+        "selectedArmIds": {"$ref": "#/$defs/ids"}, "parameterPaths": {"$ref": "#/$defs/ids"},
+        "decisionIds": {"$ref": "#/$defs/ids"}, "sourceIds": {"$ref": "#/$defs/ids"}
+      },
+      "allOf": [
+        {"if": {"properties": {"classification": {"enum": ["standard", "standard-election", "parameterized", "modified-standard"]}}},
+          "then": {"required": ["familyId", "clauseVersionId", "expectedSha256"]}},
+        {"if": {"properties": {"classification": {"const": "external"}}},
+          "then": {"required": ["sourceIds"], "properties": {"sourceIds": {"minItems": 1}}}}
+      ]
+    },
+    "manifest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["profileId", "clauseVersionIds", "decisionEventIds", "checks", "outcomes"],
+      "properties": {
+        "profileId": {"$ref": "#/$defs/id"}, "clauseVersionIds": {"$ref": "#/$defs/ids"}, "decisionEventIds": {"$ref": "#/$defs/ids"},
+        "checks": {"type": "array", "items": {"type": "object", "required": ["code", "status"],
+          "properties": {"code": {"$ref": "#/$defs/id"}, "status": {"enum": ["pass", "warning", "block", "unverified"]}, "subjectId": {"$ref": "#/$defs/id"}}}},
+        "outcomes": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["branchId", "state"],
+          "properties": {"branchId": {"$ref": "#/$defs/id"}, "state": {"enum": ["selected", "omitted", "inapplicable", "unresolved"]},
+            "selectedArmId": {"$ref": "#/$defs/id"}, "occurrenceKeys": {"$ref": "#/$defs/ids"}, "decisionIds": {"$ref": "#/$defs/ids"}},
+          "if": {"properties": {"state": {"const": "selected"}}}, "then": {"required": ["selectedArmId"]},
+          "else": {"not": {"required": ["selectedArmId"]}}}}
+      }
+    },
+    "document": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "versionId", "transactionRevisionId", "templateRevisionSha256", "mappingVersion", "rendererVersion", "instances", "manifest"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "versionId": {"$ref": "#/$defs/id"}, "parentVersionId": {"$ref": "#/$defs/id"},
+        "transactionRevisionId": {"$ref": "#/$defs/id"}, "templateRevisionSha256": {"$ref": "#/$defs/hash"},
+        "artifactSha256": {"$ref": "#/$defs/hash"}, "mappingVersion": {"$ref": "#/$defs/id"}, "rendererVersion": {"$ref": "#/$defs/id"},
+        "instances": {"type": "array", "items": {"$ref": "#/$defs/instance"}}, "manifest": {"$ref": "#/$defs/manifest"}
+      }
+    }
+  }
+}

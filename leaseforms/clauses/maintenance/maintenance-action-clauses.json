@@ -1,0 +1,64 @@
+{
+  "id": "leaseforms.maintenance.library@0.3.1",
+  "baseLibraryId": "leaseforms.maintenance.library@0.2.1",
+  "versions": [
+    {
+      "id": "leaseforms.maintenance.interior-landlord@action-1",
+      "variantId": "leaseforms.maintenance.interior-landlord",
+      "familyId": "crelease.maintenance",
+      "status": "draft",
+      "sourceRefs": [
+        "word/document.xml#P0116"
+      ],
+      "requiresSlots": [
+        "landlord-intro"
+      ],
+      "text": "The interior of the Leased Premises, including lights, windows, window glass, plate glass, doors, store fronts, floor surface and coverings, carpeting, interior walls, wall coverings, partitions and finish work, ceilings, bathrooms, kitchens, and fixtures in the Leased Premises or used in connection therewith, subject to the specific allocations below."
+    },
+    {
+      "id": "leaseforms.maintenance.interior-tenant@action-1",
+      "variantId": "leaseforms.maintenance.interior-tenant",
+      "familyId": "crelease.maintenance",
+      "status": "draft",
+      "sourceRefs": [
+        "word/document.xml#P0139"
+      ],
+      "requiresSlots": [
+        "tenant-intro"
+      ],
+      "text": "The interior of the Leased Premises, including lights, windows, window glass, plate glass, doors, store fronts, floor surface and coverings, carpeting, interior walls, wall coverings, partitions and finish work, ceilings, bathrooms, kitchens, and fixtures in the Leased Premises or used in connection therewith, subject to the specific allocations below."
+    },
+    {
+      "id": "leaseforms.maintenance.feature-priority@1",
+      "variantId": "leaseforms.maintenance.feature-priority",
+      "familyId": "crelease.maintenance",
+      "status": "draft",
+      "sourceRefs": [],
+      "text": "Specific equipment responsibilities. For the equipment listed below, the following allocations control over the general and residual maintenance, repair, and replacement duties in this section. The specific duties concerning smoke detectors, HVAC filters, and any HVAC service agreement, and the provisions concerning Tenant’s neglect or omission, continue to apply where applicable."
+    },
+    {
+      "id": "leaseforms.maintenance.feature-allocation@1",
+      "variantId": "leaseforms.maintenance.feature-allocation",
+      "familyId": "crelease.maintenance",
+      "status": "draft",
+      "sourceRefs": [],
+      "requiresSlots": [
+        "feature-priority"
+      ],
+      "text": "{feature}. {maintain} shall perform and pay for routine maintenance. {repair} shall perform and pay for repairs. {replace} shall perform and pay for replacement when necessary."
+    },
+    {
+      "id": "leaseforms.maintenance.shared-feed-boundary@1",
+      "variantId": "leaseforms.maintenance.shared-feed-boundary",
+      "familyId": "crelease.maintenance",
+      "status": "draft",
+      "sourceRefs": [
+        "word/document.xml#P0147"
+      ],
+      "requiresSlots": [
+        "feature-priority"
+      ],
+      "text": "Shared feeds. The specific building systems allocations cover portions of pipes, lines, ducts, wires, cables, or conduits within the Leased Premises installed by or serving Tenant, but do not include feeder or bus pipes or lines provided by Landlord to serve more than one tenant, whether along the periphery or contained within the Leased Premises."
+    }
+  ]
+}

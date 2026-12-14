@@ -1,0 +1,84 @@
+{
+  "id": "leaseforms.maintenance.library@0.2.1",
+  "baseLibraryId": "leaseforms.maintenance.library@0.1.1",
+  "versions": [
+    {
+      "id": "r107.maintenance.interior-landlord@feature-1",
+      "variantId": "r107.maintenance.interior-landlord",
+      "status": "draft",
+      "sourceRefs": [
+        "word/document.xml#P0116"
+      ],
+      "familyId": "crelease.maintenance",
+      "text": "The interior of the Leased Premises, including lights, windows, window glass, plate glass, doors, store fronts, floor surface and coverings, carpeting, interior walls, wall coverings, partitions and finish work, ceilings, bathrooms, kitchens, and fixtures in the Leased Premises or used in connection therewith.{includedFeatures}",
+      "requiresSlots": [
+        "landlord-intro"
+      ]
+    },
+    {
+      "id": "r107.maintenance.interior-tenant@feature-1",
+      "variantId": "r107.maintenance.interior-tenant",
+      "status": "draft",
+      "sourceRefs": [
+        "word/document.xml#P0139"
+      ],
+      "familyId": "crelease.maintenance",
+      "text": "The interior of the Leased Premises, including lights, windows, window glass, plate glass, doors, store fronts, floor surface and coverings, carpeting, interior walls, wall coverings, partitions and finish work, ceilings, bathrooms, kitchens, and fixtures in the Leased Premises or used in connection therewith.{includedFeatures}",
+      "requiresSlots": [
+        "tenant-intro"
+      ]
+    },
+    {
+      "id": "r107.maintenance.systems-landlord@feature-1",
+      "variantId": "r107.maintenance.systems-landlord",
+      "status": "draft",
+      "sourceRefs": [
+        "word/document.xml#P0124"
+      ],
+      "familyId": "crelease.maintenance",
+      "text": "The following systems that are in the Leased Premises or used in connection therewith: {features}. This allocation applies to the identified systems (including the portions of pipes, lines, ducts, wires, cables, or conduits within the Leased Premises installed by or serving Tenant, but does not include feeder or bus pipes or lines provided by Landlord to serve more than one tenant, whether along the periphery or contained within the Leased Premises).",
+      "requiresSlots": [
+        "landlord-intro"
+      ]
+    },
+    {
+      "id": "r107.maintenance.systems-tenant-single@feature-1",
+      "variantId": "r107.maintenance.systems-tenant-single",
+      "status": "draft",
+      "sourceRefs": [
+        "word/document.xml#P0147"
+      ],
+      "familyId": "crelease.maintenance",
+      "text": "The following systems that are in the Leased Premises or used in connection therewith: {features}.",
+      "requiresSlots": [
+        "tenant-intro"
+      ]
+    },
+    {
+      "id": "r107.maintenance.systems-tenant-multi@feature-1",
+      "variantId": "r107.maintenance.systems-tenant-multi",
+      "status": "draft",
+      "sourceRefs": [
+        "word/document.xml#P0147"
+      ],
+      "familyId": "crelease.maintenance",
+      "text": "The following systems that are in the Leased Premises or used in connection therewith: {features}. This allocation applies to the identified systems (including the portions of pipes, lines, ducts, wires, cables, or conduits within the Leased Premises installed by or serving Tenant, but does not include feeder or bus pipes or lines provided by Landlord to serve more than one tenant, whether along the periphery or contained within the Leased Premises).",
+      "requiresSlots": [
+        "tenant-intro"
+      ]
+    },
+    {
+      "id": "r107.maintenance.smoke-detectors@feature-1",
+      "variantId": "r107.maintenance.smoke-detectors",
+      "status": "draft",
+      "sourceRefs": [
+        "word/document.xml#P0156"
+      ],
+      "familyId": "crelease.maintenance",
+      "text": "Smoke detectors. Tenant agrees to be solely responsible to check smoke detectors every thirty (30) days and notify Landlord immediately if smoke detectors are not functioning properly. Tenant shall replace batteries in smoke detectors as needed to insure they operate properly.",
+      "requiresSlots": [
+        "tenant-residual"
+      ]
+    }
+  ]
+}

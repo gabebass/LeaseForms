@@ -1,0 +1,387 @@
+{
+  "id": "leaseforms.maintenance.profile@0.2.0",
+  "status": "draft",
+  "requiredDecisions": {
+    "maintenance.interior": [
+      "landlord",
+      "tenant"
+    ],
+    "maintenance.structure-roof-exterior": [
+      "landlord",
+      "tenant"
+    ],
+    "maintenance.building-systems": [
+      "landlord",
+      "tenant"
+    ],
+    "maintenance.landscape": [
+      "landlord",
+      "tenant"
+    ],
+    "premises.multiTenant": [
+      false,
+      true
+    ],
+    "maintenance.hvacServiceAgreement": [
+      false,
+      true
+    ]
+  },
+  "slots": [
+    {
+      "id": "heading",
+      "required": true,
+      "select": [
+        {
+          "versionId": "r107.maintenance.heading@source-1",
+          "when": {}
+        }
+      ]
+    },
+    {
+      "id": "landlord-intro",
+      "required": true,
+      "select": [
+        {
+          "versionId": "r107.maintenance.landlord-intro@source-1",
+          "when": {}
+        }
+      ],
+      "onlyIfSlotsEligible": [
+        "landlord-interior",
+        "landlord-structure",
+        "landlord-systems",
+        "landlord-landscape",
+        "all-tenant-summary"
+      ]
+    },
+    {
+      "id": "landlord-interior",
+      "required": false,
+      "select": [
+        {
+          "versionId": "r107.maintenance.interior-landlord@feature-1",
+          "when": {
+            "maintenance.interior": "landlord"
+          }
+        }
+      ],
+      "featureList": "interior"
+    },
+    {
+      "id": "landlord-structure",
+      "required": false,
+      "select": [
+        {
+          "versionId": "r107.maintenance.structure-landlord@source-1",
+          "when": {
+            "maintenance.structure-roof-exterior": "landlord"
+          }
+        }
+      ]
+    },
+    {
+      "id": "landlord-systems",
+      "required": false,
+      "select": [
+        {
+          "versionId": "r107.maintenance.systems-landlord@feature-1",
+          "when": {
+            "maintenance.building-systems": "landlord"
+          }
+        }
+      ],
+      "featureList": "systems",
+      "omitEmptyFeatureList": true
+    },
+    {
+      "id": "landlord-landscape",
+      "required": false,
+      "select": [
+        {
+          "versionId": "r107.maintenance.landscape-landlord@source-1",
+          "when": {
+            "maintenance.landscape": "landlord"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-tenant-summary",
+      "required": false,
+      "select": [
+        {
+          "versionId": "r107.maintenance.all-tenant-no-landlord-items@source-1",
+          "when": {
+            "maintenance.interior": "tenant",
+            "maintenance.structure-roof-exterior": "tenant",
+            "maintenance.building-systems": "tenant",
+            "maintenance.landscape": "tenant"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tenant-intro",
+      "required": true,
+      "select": [
+        {
+          "versionId": "r107.maintenance.tenant-intro@source-1",
+          "when": {}
+        }
+      ]
+    },
+    {
+      "id": "tenant-interior",
+      "required": false,
+      "select": [
+        {
+          "versionId": "r107.maintenance.interior-tenant@feature-1",
+          "when": {
+            "maintenance.interior": "tenant"
+          }
+        }
+      ],
+      "featureList": "interior"
+    },
+    {
+      "id": "tenant-structure",
+      "required": false,
+      "select": [
+        {
+          "versionId": "r107.maintenance.structure-tenant@source-1",
+          "when": {
+            "maintenance.structure-roof-exterior": "tenant"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tenant-systems",
+      "required": false,
+      "select": [
+        {
+          "versionId": "r107.maintenance.systems-tenant-single@feature-1",
+          "when": {
+            "maintenance.building-systems": "tenant",
+            "premises.multiTenant": false
+          }
+        },
+        {
+          "versionId": "r107.maintenance.systems-tenant-multi@feature-1",
+          "when": {
+            "maintenance.building-systems": "tenant",
+            "premises.multiTenant": true
+          }
+        }
+      ],
+      "featureList": "systems",
+      "omitEmptyFeatureList": true
+    },
+    {
+      "id": "tenant-landscape",
+      "required": false,
+      "select": [
+        {
+          "versionId": "r107.maintenance.landscape-tenant@source-1",
+          "when": {
+            "maintenance.landscape": "tenant"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tenant-residual",
+      "required": true,
+      "select": [
+        {
+          "versionId": "r107.maintenance.tenant-residual@source-1",
+          "when": {}
+        }
+      ]
+    },
+    {
+      "id": "smoke-detectors",
+      "required": true,
+      "select": [
+        {
+          "versionId": "r107.maintenance.smoke-detectors@feature-1",
+          "when": {}
+        }
+      ],
+      "requiresFeature": "smoke-detectors"
+    },
+    {
+      "id": "hvac-filters",
+      "required": true,
+      "select": [
+        {
+          "versionId": "r107.maintenance.hvac-filters@source-1",
+          "when": {}
+        }
+      ],
+      "requiresFeature": "hvac"
+    },
+    {
+      "id": "bulbs",
+      "required": true,
+      "select": [
+        {
+          "versionId": "r107.maintenance.bulbs@source-1",
+          "when": {}
+        }
+      ]
+    },
+    {
+      "id": "hvac-service-agreement",
+      "required": false,
+      "select": [
+        {
+          "versionId": "r107.maintenance.hvac-service-agreement@source-1",
+          "when": {
+            "maintenance.hvacServiceAgreement": true
+          }
+        }
+      ],
+      "requiresFeature": "hvac"
+    },
+    {
+      "id": "neglect-and-cost-recovery",
+      "required": true,
+      "select": [
+        {
+          "versionId": "r107.maintenance.neglect-and-cost-recovery@source-1",
+          "when": {}
+        }
+      ]
+    },
+    {
+      "id": "work-notice-and-liability",
+      "required": true,
+      "select": [
+        {
+          "versionId": "r107.maintenance.work-notice-and-liability@source-1",
+          "when": {}
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "when": {
+        "maintenance.interior": "tenant",
+        "maintenance.structure-roof-exterior": "tenant",
+        "maintenance.building-systems": "tenant",
+        "maintenance.landscape": "tenant"
+      },
+      "code": "all-tenant-maintenance-allocation",
+      "severity": "review",
+      "message": "Confirm the tenant assumption of structural and other maintenance, repair, and replacement responsibilities."
+    },
+    {
+      "when": {
+        "premises.multiTenant": true,
+        "maintenance.building-systems": "tenant"
+      },
+      "code": "shared-feed-allocation-review",
+      "severity": "review",
+      "message": "Confirm responsibility and payment for excluded shared feeds elsewhere in the lease."
+    },
+    {
+      "when": {
+        "maintenance.landscape": "landlord"
+      },
+      "code": "landscape-watering-cost-review",
+      "severity": "review",
+      "message": "The tenant waters the landscape. Confirm the intended cost allocation."
+    },
+    {
+      "when": {
+        "maintenance.hvacServiceAgreement": true
+      },
+      "code": "hvac-service-cadence-unresolved",
+      "severity": "block",
+      "message": "The source lease says semi-annual service and the interview guidance says quarterly. Confirm cadence before release."
+    },
+    {
+      "when": {
+        "maintenance.hvacServiceAgreement": true,
+        "maintenance.building-systems": "landlord"
+      },
+      "code": "hvac-service-scope-conflict",
+      "severity": "block",
+      "message": "Confirm the tenant service contract scope where the landlord has building-systems responsibilities."
+    }
+  ],
+  "materialTextChecks": [
+    {
+      "code": "shared-feed-exclusion-deleted",
+      "slotId": "tenant-systems",
+      "versionId": "r107.maintenance.systems-tenant-multi@feature-1",
+      "text": ", but does not include feeder or bus pipes or lines provided by Landlord to serve more than one tenant, whether along the periphery or contained within the Leased Premises",
+      "message": "The returned tenant systems clause deletes the shared feeder or bus pipe and line exclusion."
+    }
+  ],
+  "featureCatalog": {
+    "lifts": {
+      "group": "interior",
+      "label": "lifts"
+    },
+    "loading-docks": {
+      "group": "interior",
+      "label": "loading docks"
+    },
+    "dock-bumpers": {
+      "group": "interior",
+      "label": "dock bumpers"
+    },
+    "dock-levelers": {
+      "group": "interior",
+      "label": "dock levelers"
+    },
+    "overhead-doors": {
+      "group": "interior",
+      "label": "overhead doors"
+    },
+    "truck-and-rail-doors": {
+      "group": "interior",
+      "label": "truck and rail doors"
+    },
+    "plumbing": {
+      "group": "systems",
+      "label": "interior plumbing and pipes"
+    },
+    "electrical": {
+      "group": "systems",
+      "label": "electrical systems"
+    },
+    "gas": {
+      "group": "systems",
+      "label": "gas systems"
+    },
+    "hvac": {
+      "group": "systems",
+      "label": "heating, ventilation, and air conditioning systems (“HVAC”)"
+    },
+    "downspouts": {
+      "group": "systems",
+      "label": "downspouts"
+    },
+    "fire-sprinkler-heads": {
+      "group": "systems",
+      "label": "fire sprinkler heads"
+    },
+    "foam-sprinkler-system": {
+      "group": "systems",
+      "label": "foam sprinkler systems"
+    },
+    "in-rack-sprinklers": {
+      "group": "systems",
+      "label": "in-rack sprinklers"
+    },
+    "smoke-detectors": {
+      "group": "fixture",
+      "label": "smoke detectors"
+    }
+  }
+}

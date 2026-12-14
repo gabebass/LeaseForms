@@ -1,0 +1,80 @@
+{
+  "transaction": {
+    "id": "multi-lease",
+    "revisionId": "multi-lease@staging-yard-undecided",
+    "premises": {
+      "id": "multi-premises",
+      "multiTenant": true
+    }
+  },
+  "decisions": [
+    {
+      "id": "multi-d1",
+      "path": "maintenance.interior",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-instructions/multi-tenant/maintenance.interior"
+    },
+    {
+      "id": "multi-d2",
+      "path": "maintenance.structure-roof-exterior",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "landlord",
+      "evidenceRef": "fictional-instructions/multi-tenant/maintenance.structure-roof-exterior"
+    },
+    {
+      "id": "multi-d3",
+      "path": "maintenance.building-systems",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-instructions/multi-tenant/maintenance.building-systems"
+    },
+    {
+      "id": "multi-d4",
+      "path": "maintenance.landscape",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "landlord",
+      "evidenceRef": "fictional-instructions/multi-tenant/maintenance.landscape"
+    },
+    {
+      "id": "multi-d5",
+      "path": "premises.multiTenant",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": true,
+      "evidenceRef": "fictional-instructions/multi-tenant/premises.multiTenant"
+    },
+    {
+      "id": "multi-d6",
+      "path": "maintenance.hvacServiceAgreement",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": true,
+      "evidenceRef": "fictional-instructions/multi-tenant/maintenance.hvacServiceAgreement"
+    }
+  ],
+  "bespokeClauses": [
+    {
+      "id": "temporary-staging-yard",
+      "scopeId": "multi-lease",
+      "draftedBy": "fictional/deal-drafter",
+      "evidenceRef": "fictional/staging-yard-access-instructions",
+      "text": "Temporary staging-yard access. Landlord grants Tenant temporary access to the staging yard identified in the site plan for storage of materials during Tenant’s construction at the Leased Premises. Access ends when Tenant’s construction is complete. Tenant shall give Landlord at least two business days’ written notice before first using the yard. This requirement supplements the repair-request notice provision, which continues to govern repair requests.",
+      "placement": {
+        "position": "undecided"
+      },
+      "effects": [
+        {
+          "relationship": "supplements",
+          "slotId": "work-notice-and-liability",
+          "clauseVersionId": "r107.maintenance.work-notice-and-liability@source-1",
+          "description": "Adds a written notice for first use of the staging yard. Existing written notice for repair requests continues to apply."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "transaction": {
+    "id": "multi-tenant-base-rent",
+    "revisionId": "multi-tenant-base-rent@1",
+    "status": "draft",
+    "parties": [],
+    "premises": {
+      "id": "multi-tenant-base-rent-premises",
+      "multiTenant": true
+    },
+    "commonAreaCosts": {
+      "participation": {
+        "value": "shared",
+        "evidenceRef": "fictional/multi-tenant/site-plan"
+      },
+      "sharedCostItems": [
+        "common-hallways",
+        "common-restrooms",
+        "parking"
+      ],
+      "billing": {
+        "value": "base-rent",
+        "evidenceRef": "fictional/multi-tenant/approved-deal-terms"
+      }
+    },
+    "expensePools": [],
+    "facts": []
+  }
+}

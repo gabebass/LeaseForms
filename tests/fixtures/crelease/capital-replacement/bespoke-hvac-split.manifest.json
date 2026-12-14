@@ -1,0 +1,1442 @@
+{
+  "format": "leaseforms-anchored-markdown@1",
+  "mode": "preview",
+  "transactionId": "multi-lease",
+  "transactionRevisionId": "multi-lease@hvac-bespoke-split",
+  "inputSha256": "845af84ec251e805e33d12b098336651ab8d9d430d57ba9651ab36981dc9cb7b",
+  "profileId": "leaseforms.maintenance.profile@0.4.1",
+  "profileSha256": "ae38cccb0c802d33d3ec6496da2d5940ccc48c1f9a1038b44dc638cf42239e83",
+  "libraryId": "leaseforms.maintenance.library@0.4.3-bespoke",
+  "librarySha256": "8e102d21b92b208b1cf60c4d703df89fc4d485ac7bcd6c24e237f85bde78eb2c",
+  "documentSha256": "200f247469800c7f95947db897031ec5784908fc8cd1c3e474ef1ff665432585",
+  "decisions": [
+    {
+      "id": "multi-d1",
+      "path": "maintenance.interior",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-instructions/multi-tenant/maintenance.interior"
+    },
+    {
+      "id": "multi-d2",
+      "path": "maintenance.structure-roof-exterior",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "landlord",
+      "evidenceRef": "fictional-instructions/multi-tenant/maintenance.structure-roof-exterior"
+    },
+    {
+      "id": "multi-d4",
+      "path": "maintenance.landscape",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "landlord",
+      "evidenceRef": "fictional-instructions/multi-tenant/maintenance.landscape"
+    },
+    {
+      "id": "multi-d5",
+      "path": "premises.multiTenant",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": true,
+      "evidenceRef": "fictional-instructions/multi-tenant/premises.multiTenant"
+    },
+    {
+      "id": "multi-action-hvac-service",
+      "path": "maintenance.hvacServiceAgreement",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": false,
+      "evidenceRef": "fictional-warehouse-lease-instructions/no-separate-service-contract"
+    },
+    {
+      "id": "multi-loading-docks-maintain",
+      "path": "maintenance.features.loading-docks.maintain",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/loading-docks/maintain"
+    },
+    {
+      "id": "multi-loading-docks-repair",
+      "path": "maintenance.features.loading-docks.repair",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/loading-docks/repair"
+    },
+    {
+      "id": "multi-loading-docks-replace",
+      "path": "maintenance.features.loading-docks.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "tenant",
+        "invoicePayer": "tenant",
+        "recovery": {
+          "method": "none"
+        }
+      },
+      "evidenceRef": "fictional-warehouse-lease-instructions/loading-docks/replace"
+    },
+    {
+      "id": "multi-dock-bumpers-maintain",
+      "path": "maintenance.features.dock-bumpers.maintain",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/dock-bumpers/maintain"
+    },
+    {
+      "id": "multi-dock-bumpers-repair",
+      "path": "maintenance.features.dock-bumpers.repair",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/dock-bumpers/repair"
+    },
+    {
+      "id": "multi-dock-bumpers-replace",
+      "path": "maintenance.features.dock-bumpers.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "tenant",
+        "invoicePayer": "tenant",
+        "recovery": {
+          "method": "none"
+        }
+      },
+      "evidenceRef": "fictional-warehouse-lease-instructions/dock-bumpers/replace"
+    },
+    {
+      "id": "multi-overhead-doors-maintain",
+      "path": "maintenance.features.overhead-doors.maintain",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/overhead-doors/maintain"
+    },
+    {
+      "id": "multi-overhead-doors-repair",
+      "path": "maintenance.features.overhead-doors.repair",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/overhead-doors/repair"
+    },
+    {
+      "id": "multi-overhead-doors-replace",
+      "path": "maintenance.features.overhead-doors.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "tenant",
+        "invoicePayer": "tenant",
+        "recovery": {
+          "method": "none"
+        }
+      },
+      "evidenceRef": "fictional-warehouse-lease-instructions/overhead-doors/replace"
+    },
+    {
+      "id": "multi-electrical-maintain",
+      "path": "maintenance.features.electrical.maintain",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/electrical/maintain"
+    },
+    {
+      "id": "multi-electrical-repair",
+      "path": "maintenance.features.electrical.repair",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/electrical/repair"
+    },
+    {
+      "id": "multi-electrical-replace",
+      "path": "maintenance.features.electrical.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "tenant",
+        "invoicePayer": "tenant",
+        "recovery": {
+          "method": "none"
+        }
+      },
+      "evidenceRef": "fictional-warehouse-lease-instructions/electrical/replace"
+    },
+    {
+      "id": "multi-hvac-maintain",
+      "path": "maintenance.features.hvac.maintain",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/hvac/maintain"
+    },
+    {
+      "id": "multi-hvac-repair",
+      "path": "maintenance.features.hvac.repair",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/hvac/repair"
+    },
+    {
+      "id": "multi-fire-sprinkler-heads-maintain",
+      "path": "maintenance.features.fire-sprinkler-heads.maintain",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/fire-sprinkler-heads/maintain"
+    },
+    {
+      "id": "multi-fire-sprinkler-heads-repair",
+      "path": "maintenance.features.fire-sprinkler-heads.repair",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/fire-sprinkler-heads/repair"
+    },
+    {
+      "id": "multi-fire-sprinkler-heads-replace",
+      "path": "maintenance.features.fire-sprinkler-heads.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "tenant",
+        "invoicePayer": "tenant",
+        "recovery": {
+          "method": "none"
+        }
+      },
+      "evidenceRef": "fictional-warehouse-lease-instructions/fire-sprinkler-heads/replace"
+    },
+    {
+      "id": "multi-smoke-detectors-maintain",
+      "path": "maintenance.features.smoke-detectors.maintain",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/smoke-detectors/maintain"
+    },
+    {
+      "id": "multi-smoke-detectors-repair",
+      "path": "maintenance.features.smoke-detectors.repair",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-warehouse-lease-instructions/smoke-detectors/repair"
+    },
+    {
+      "id": "multi-smoke-detectors-replace",
+      "path": "maintenance.features.smoke-detectors.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "tenant",
+        "invoicePayer": "tenant",
+        "recovery": {
+          "method": "none"
+        }
+      },
+      "evidenceRef": "fictional-warehouse-lease-instructions/smoke-detectors/replace"
+    }
+  ],
+  "instances": [
+    {
+      "slotId": "heading",
+      "familyId": "crelease.maintenance",
+      "variantId": "r107.maintenance.heading",
+      "clauseVersionId": "r107.maintenance.heading@source-1",
+      "classification": "unverified",
+      "renderedText": "MAINTENANCE AND REPAIRS. ",
+      "renderedSha256": "e75b99c0a64f9a50bdfb43aad43d4f210dd6f4bedc8ffbb49053770ce5d82be2",
+      "decisionIds": [],
+      "sourceRefs": [
+        "word/document.xml#P0111"
+      ]
+    },
+    {
+      "slotId": "landlord-intro",
+      "familyId": "crelease.maintenance",
+      "variantId": "r107.maintenance.landlord-intro",
+      "clauseVersionId": "r107.maintenance.landlord-intro@source-1",
+      "classification": "unverified",
+      "renderedText": "Landlord’s Duty to Maintain, Repair and Replace. Landlord shall, at Landlord’s own cost, maintain and make all necessary repairs and replacements to the following:",
+      "renderedSha256": "32b5dfd02eaecce50c30d5dcc1fe42725910810df29f302e98bc7cc05427654f",
+      "decisionIds": [],
+      "sourceRefs": [
+        "word/document.xml#P0113"
+      ]
+    },
+    {
+      "slotId": "landlord-structure",
+      "familyId": "crelease.maintenance",
+      "variantId": "r107.maintenance.structure-landlord",
+      "clauseVersionId": "r107.maintenance.structure-landlord@source-1",
+      "classification": "unverified",
+      "renderedText": "The foundation, base floor, exterior walls, and roof of the Leased Premises.",
+      "renderedSha256": "00400e226f06ca1ad27034a3d43de3b66369f7efaf2f8ce5a33abaef1b0f8b36",
+      "decisionIds": [
+        "multi-d2"
+      ],
+      "sourceRefs": [
+        "word/document.xml#P0120"
+      ]
+    },
+    {
+      "slotId": "landlord-landscape",
+      "familyId": "crelease.maintenance",
+      "variantId": "r107.maintenance.landscape-landlord",
+      "clauseVersionId": "r107.maintenance.landscape-landlord@source-1",
+      "classification": "unverified",
+      "renderedText": "All landscaping, including but not limited to the yard being mowed and the shrubbery trimmed. Provided, however, the Tenant shall be responsible for keeping the lawn and landscaping adequately watered. ",
+      "renderedSha256": "f62cfcfe5f97b7ac822082e2a547b74f6a8d5e574b0846abb023e10a13fb0c16",
+      "decisionIds": [
+        "multi-d4"
+      ],
+      "sourceRefs": [
+        "word/document.xml#P0128"
+      ]
+    },
+    {
+      "slotId": "tenant-intro",
+      "familyId": "crelease.maintenance",
+      "variantId": "r107.maintenance.tenant-intro",
+      "clauseVersionId": "r107.maintenance.tenant-intro@source-1",
+      "classification": "unverified",
+      "renderedText": "Tenant’s Duty to Maintain, Repair and Replace. Tenant shall, at Tenant’s own cost, maintain and make all necessary repairs and replacements (with material of the same or better quality as that to be repaired or replaced) to the following:",
+      "renderedSha256": "e061076ce31d2607e017b0fdccd2db0ed630df47deb427a0ffe14375cbbbbf66",
+      "decisionIds": [],
+      "sourceRefs": [
+        "word/document.xml#P0136"
+      ]
+    },
+    {
+      "slotId": "tenant-interior",
+      "familyId": "crelease.maintenance",
+      "variantId": "leaseforms.maintenance.interior-tenant",
+      "clauseVersionId": "leaseforms.maintenance.interior-tenant@action-1",
+      "classification": "unverified",
+      "renderedText": "The interior of the Leased Premises, including lights, windows, window glass, plate glass, doors, store fronts, floor surface and coverings, carpeting, interior walls, wall coverings, partitions and finish work, ceilings, bathrooms, kitchens, and fixtures in the Leased Premises or used in connection therewith, subject to the specific allocations below.",
+      "renderedSha256": "10a282fb79e10ad42821b48423f5deae4dec2331b99457e91d24c114901eb9aa",
+      "decisionIds": [
+        "multi-d1"
+      ],
+      "sourceRefs": [
+        "word/document.xml#P0139"
+      ]
+    },
+    {
+      "slotId": "tenant-residual",
+      "familyId": "crelease.maintenance",
+      "variantId": "r107.maintenance.tenant-residual",
+      "clauseVersionId": "r107.maintenance.tenant-residual@source-1",
+      "classification": "unverified",
+      "renderedText": "All other items in the Leased Premises or used in connection therewith that Landlord is not expressly obligated to maintain, repair, or replace pursuant to the terms of this Lease, including but not limited to:",
+      "renderedSha256": "729425a3eb338369277e3d451b3b0e33de4d24230d592db5c6bf6ee7601823f4",
+      "decisionIds": [],
+      "sourceRefs": [
+        "word/document.xml#P0154"
+      ]
+    },
+    {
+      "slotId": "feature-priority",
+      "familyId": "crelease.maintenance",
+      "variantId": "leaseforms.maintenance.feature-priority",
+      "clauseVersionId": "leaseforms.maintenance.feature-priority@1",
+      "classification": "unverified",
+      "renderedText": "Specific equipment responsibilities. For the equipment listed below, the following allocations control over the general and residual maintenance, repair, and replacement duties in this section. The specific duties concerning smoke detectors, HVAC filters, and any HVAC service agreement, and the provisions concerning Tenant’s neglect or omission, continue to apply where applicable.",
+      "renderedSha256": "a42866e40f4d664c7bf7c2c5932a09b988d7e0ecee30e9919652c77023e1371f",
+      "decisionIds": [],
+      "sourceRefs": []
+    },
+    {
+      "slotId": "feature-loading-docks",
+      "familyId": "crelease.maintenance",
+      "variantId": "leaseforms.maintenance.feature-allocation",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "classification": "unverified",
+      "renderedText": "Loading docks. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
+      "renderedSha256": "a325ea6191ad1b9de1c0de1d3be994d514f581b1c09e157e7f496452d4dfacc5",
+      "decisionIds": [
+        "multi-loading-docks-maintain",
+        "multi-loading-docks-repair",
+        "multi-loading-docks-replace"
+      ],
+      "featureIds": [
+        "loading-docks"
+      ],
+      "actionAllocations": {
+        "maintain": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-loading-docks-maintain"
+        },
+        "repair": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-loading-docks-repair"
+        },
+        "replace": {
+          "performer": "tenant",
+          "invoicePayer": "tenant",
+          "recovery": {
+            "method": "none"
+          },
+          "decisionId": "multi-loading-docks-replace"
+        }
+      },
+      "sourceRefs": []
+    },
+    {
+      "slotId": "feature-dock-bumpers",
+      "familyId": "crelease.maintenance",
+      "variantId": "leaseforms.maintenance.feature-allocation",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "classification": "unverified",
+      "renderedText": "Dock bumpers. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
+      "renderedSha256": "087fbc47dd295cde5eb957e14dec1855d47c7ffc260cd3d14fa8af15cd5b7f62",
+      "decisionIds": [
+        "multi-dock-bumpers-maintain",
+        "multi-dock-bumpers-repair",
+        "multi-dock-bumpers-replace"
+      ],
+      "featureIds": [
+        "dock-bumpers"
+      ],
+      "actionAllocations": {
+        "maintain": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-dock-bumpers-maintain"
+        },
+        "repair": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-dock-bumpers-repair"
+        },
+        "replace": {
+          "performer": "tenant",
+          "invoicePayer": "tenant",
+          "recovery": {
+            "method": "none"
+          },
+          "decisionId": "multi-dock-bumpers-replace"
+        }
+      },
+      "sourceRefs": []
+    },
+    {
+      "slotId": "feature-overhead-doors",
+      "familyId": "crelease.maintenance",
+      "variantId": "leaseforms.maintenance.feature-allocation",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "classification": "unverified",
+      "renderedText": "Overhead doors. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
+      "renderedSha256": "ea579c8606881e8e0393fb8cf14e49f6308a47fdcc4a04b51006725816846334",
+      "decisionIds": [
+        "multi-overhead-doors-maintain",
+        "multi-overhead-doors-repair",
+        "multi-overhead-doors-replace"
+      ],
+      "featureIds": [
+        "overhead-doors"
+      ],
+      "actionAllocations": {
+        "maintain": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-overhead-doors-maintain"
+        },
+        "repair": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-overhead-doors-repair"
+        },
+        "replace": {
+          "performer": "tenant",
+          "invoicePayer": "tenant",
+          "recovery": {
+            "method": "none"
+          },
+          "decisionId": "multi-overhead-doors-replace"
+        }
+      },
+      "sourceRefs": []
+    },
+    {
+      "slotId": "feature-electrical",
+      "familyId": "crelease.maintenance",
+      "variantId": "leaseforms.maintenance.feature-allocation",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "classification": "unverified",
+      "renderedText": "Electrical systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
+      "renderedSha256": "968a424254f84dcc4bff303b2f455fcbdb1ac1486c58af4c0dbe1496723244eb",
+      "decisionIds": [
+        "multi-electrical-maintain",
+        "multi-electrical-repair",
+        "multi-electrical-replace"
+      ],
+      "featureIds": [
+        "electrical"
+      ],
+      "actionAllocations": {
+        "maintain": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-electrical-maintain"
+        },
+        "repair": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-electrical-repair"
+        },
+        "replace": {
+          "performer": "tenant",
+          "invoicePayer": "tenant",
+          "recovery": {
+            "method": "none"
+          },
+          "decisionId": "multi-electrical-replace"
+        }
+      },
+      "sourceRefs": []
+    },
+    {
+      "slotId": "feature-hvac",
+      "familyId": "crelease.maintenance",
+      "variantId": "leaseforms.maintenance.feature-maintenance-and-repair",
+      "clauseVersionId": "leaseforms.maintenance.feature-maintenance-and-repair@1",
+      "classification": "unverified",
+      "renderedText": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs.",
+      "renderedSha256": "bf8a11e48cc97eee8615920418dcc59bc5c1f0e7ed4410d1339032a75deabf63",
+      "decisionIds": [
+        "multi-hvac-maintain",
+        "multi-hvac-repair"
+      ],
+      "featureIds": [
+        "hvac"
+      ],
+      "actionAllocations": {
+        "maintain": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-hvac-maintain"
+        },
+        "repair": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-hvac-repair"
+        }
+      },
+      "sourceRefs": []
+    },
+    {
+      "slotId": "bespoke-hvac-replacement-split",
+      "familyId": "crelease.maintenance",
+      "clauseVersionId": null,
+      "classification": "bespoke",
+      "renderedText": "HVAC replacement. Landlord shall arrange any necessary replacement of the HVAC system serving the Leased Premises and pay the contractor. Subject to the express Tenant neglect or omission provisions of this Section, Landlord shall bear the first $5,000 of the documented net cost of each replacement, and Tenant shall reimburse Landlord only for the amount above $5,000. Net cost is the actual replacement cost paid by Landlord after deducting applicable warranty proceeds, insurance proceeds, rebates, and other credits. Landlord shall recover Tenant’s share only by direct reimbursement under this provision.",
+      "renderedSha256": "31e76d5568c19c9642d4d5f92379da10aac0db60736d8b10622e057f41d256a8",
+      "decisionIds": [],
+      "featureIds": [
+        "hvac"
+      ],
+      "bespoke": {
+        "id": "hvac-replacement-split",
+        "targetPath": "maintenance.features.hvac.replace",
+        "scopeId": "multi-premises",
+        "evidenceRef": "fictional/deal-instructions/hvac-replacement-split",
+        "draftedBy": "fictional/deal-drafter",
+        "approvalStatus": "pending"
+      }
+    },
+    {
+      "slotId": "feature-fire-sprinkler-heads",
+      "familyId": "crelease.maintenance",
+      "variantId": "leaseforms.maintenance.feature-allocation",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "classification": "unverified",
+      "renderedText": "Fire sprinkler heads. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
+      "renderedSha256": "e63721e86ae0b6db8fbc5626a595f6a3a2838f6a1e155c5b641fba67754f2da3",
+      "decisionIds": [
+        "multi-fire-sprinkler-heads-maintain",
+        "multi-fire-sprinkler-heads-repair",
+        "multi-fire-sprinkler-heads-replace"
+      ],
+      "featureIds": [
+        "fire-sprinkler-heads"
+      ],
+      "actionAllocations": {
+        "maintain": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-fire-sprinkler-heads-maintain"
+        },
+        "repair": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-fire-sprinkler-heads-repair"
+        },
+        "replace": {
+          "performer": "tenant",
+          "invoicePayer": "tenant",
+          "recovery": {
+            "method": "none"
+          },
+          "decisionId": "multi-fire-sprinkler-heads-replace"
+        }
+      },
+      "sourceRefs": []
+    },
+    {
+      "slotId": "feature-smoke-detectors",
+      "familyId": "crelease.maintenance",
+      "variantId": "leaseforms.maintenance.feature-allocation",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "classification": "unverified",
+      "renderedText": "Smoke detectors. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
+      "renderedSha256": "195aaa6276811544b34a51d540f4ecade4d86c5c92c27d3a84dfd62a23d1cc4f",
+      "decisionIds": [
+        "multi-smoke-detectors-maintain",
+        "multi-smoke-detectors-repair",
+        "multi-smoke-detectors-replace"
+      ],
+      "featureIds": [
+        "smoke-detectors"
+      ],
+      "actionAllocations": {
+        "maintain": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-smoke-detectors-maintain"
+        },
+        "repair": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-smoke-detectors-repair"
+        },
+        "replace": {
+          "performer": "tenant",
+          "invoicePayer": "tenant",
+          "recovery": {
+            "method": "none"
+          },
+          "decisionId": "multi-smoke-detectors-replace"
+        }
+      },
+      "sourceRefs": []
+    },
+    {
+      "slotId": "shared-feed-boundary",
+      "familyId": "crelease.maintenance",
+      "variantId": "leaseforms.maintenance.shared-feed-boundary",
+      "clauseVersionId": "leaseforms.maintenance.shared-feed-boundary@1",
+      "classification": "unverified",
+      "renderedText": "Shared feeds. The specific building systems allocations cover portions of pipes, lines, ducts, wires, cables, or conduits within the Leased Premises installed by or serving Tenant, but do not include feeder or bus pipes or lines provided by Landlord to serve more than one tenant, whether along the periphery or contained within the Leased Premises.",
+      "renderedSha256": "2014b1194771c12423c75d4d05573078ee4ac377a15e47ededc44b56ef5d651c",
+      "decisionIds": [
+        "multi-d5"
+      ],
+      "featureIds": [
+        "plumbing",
+        "electrical",
+        "gas",
+        "hvac",
+        "downspouts",
+        "fire-sprinkler-heads",
+        "foam-sprinkler-system",
+        "in-rack-sprinklers"
+      ],
+      "sourceRefs": [
+        "word/document.xml#P0147"
+      ]
+    },
+    {
+      "slotId": "smoke-detectors",
+      "familyId": "crelease.maintenance",
+      "variantId": "r107.maintenance.smoke-detectors",
+      "clauseVersionId": "r107.maintenance.smoke-detectors@feature-1",
+      "classification": "unverified",
+      "renderedText": "Smoke detectors. Tenant agrees to be solely responsible to check smoke detectors every thirty (30) days and notify Landlord immediately if smoke detectors are not functioning properly. Tenant shall replace batteries in smoke detectors as needed to insure they operate properly.",
+      "renderedSha256": "263e89e47fe9d3aba97a12d89cb6477e66e182e9bddfb732d6336364f6f32710",
+      "decisionIds": [
+        "multi-smoke-detectors-maintain"
+      ],
+      "featureIds": [
+        "smoke-detectors"
+      ],
+      "sourceRefs": [
+        "word/document.xml#P0156"
+      ]
+    },
+    {
+      "slotId": "hvac-filters",
+      "familyId": "crelease.maintenance",
+      "variantId": "r107.maintenance.hvac-filters",
+      "clauseVersionId": "r107.maintenance.hvac-filters@source-1",
+      "classification": "unverified",
+      "renderedText": "HVAC filters.  Tenant is responsible for changing HVAC filters regularly (at least every three months), and shall be responsible for any HVAC servicing fees if excessively dirty HVAC filters are present at any time. Tenant shall also be responsible for damage to HVAC systems caused by dirty or missing HVAC filters. ",
+      "renderedSha256": "c8e1cf0389384b553f1c2805c631a1867865a7190347aa72126b5ffcb7c05948",
+      "decisionIds": [
+        "multi-hvac-maintain"
+      ],
+      "featureIds": [
+        "hvac"
+      ],
+      "sourceRefs": [
+        "word/document.xml#P0158"
+      ]
+    },
+    {
+      "slotId": "bulbs",
+      "familyId": "crelease.maintenance",
+      "variantId": "r107.maintenance.bulbs",
+      "clauseVersionId": "r107.maintenance.bulbs@source-1",
+      "classification": "unverified",
+      "renderedText": "Light bulbs. Tenant is responsible for supplying and changing light bulbs as needed. ",
+      "renderedSha256": "d16b040e1e1e3b213994a6e6aaacd120682564f26c7b67cc3b099e4e3ccfd251",
+      "decisionIds": [],
+      "sourceRefs": [
+        "word/document.xml#P0160"
+      ]
+    },
+    {
+      "slotId": "neglect-and-cost-recovery",
+      "familyId": "crelease.maintenance",
+      "variantId": "r107.maintenance.neglect-and-cost-recovery",
+      "clauseVersionId": "r107.maintenance.neglect-and-cost-recovery@source-1",
+      "classification": "unverified",
+      "renderedText": "Tenant’s Obligations, Neglect and Omissions. All maintenance, repairs, and replacements performed by or at the direction of Tenant shall be done in a good and workmanlike manner and in accordance with the terms of this Lease and applicable laws. Notwithstanding anything to the contrary herein, Tenant shall be responsible for any maintenance, repair, or replacement (with material of the same or better quality as that to be repaired or replaced) necessitated by the Tenant's neglect or omission and that of Tenant’s agents, employees, invitees, licensees, or visitors. If Tenant fails to perform its obligations of maintenance, repair, or replacement hereunder, Landlord is authorized to come onto the Leased Premises, make such repairs, said Tenant shall thereupon reimburse and compensate the Landlord within thirty (30) days after rendition of a statement by the Landlord, for the total cost of such repair. Such cost shall be considered Additional Rent.",
+      "renderedSha256": "0ccd22ae76926a1fb8895b54d5ecf5d73e6b560dac1b0d39205d9e486ea0dfc1",
+      "decisionIds": [],
+      "sourceRefs": [
+        "word/document.xml#P0166"
+      ]
+    },
+    {
+      "slotId": "work-notice-and-liability",
+      "familyId": "crelease.maintenance",
+      "variantId": "r107.maintenance.work-notice-and-liability",
+      "clauseVersionId": "r107.maintenance.work-notice-and-liability@source-1",
+      "classification": "unverified",
+      "renderedText": "Notice of Needed Maintenance and Repairs. All requests for maintenance, repairs, and replacements that are the responsibility of Landlord under the terms of this Lease must be made in writing and delivered to Landlord in accordance with the notice provisions in this Lease. Tenant shall promptly notify Landlord of any work required to be performed by Landlord and Landlord is not responsible for any such work until Tenant notifies Landlord for the need thereof in writing. After receipt of such notice, Landlord will perform the required maintenance, repair, or replacement with reasonable diligence. Landlord’s liability for any defects, repairs, replacement, or maintenance for which Landlord is specifically responsible under this Lease shall be limited to the cost of performing the work. ",
+      "renderedSha256": "1f35eef3c1b33daca593e856d26fe36c89d44aff0ba31e9bf0d6067f1773ce27",
+      "decisionIds": [],
+      "sourceRefs": [
+        "word/document.xml#P0168"
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "slotId": "heading",
+      "state": "selected",
+      "clauseVersionId": "r107.maintenance.heading@source-1",
+      "decisionIds": []
+    },
+    {
+      "slotId": "landlord-intro",
+      "state": "selected",
+      "clauseVersionId": "r107.maintenance.landlord-intro@source-1",
+      "decisionIds": []
+    },
+    {
+      "slotId": "landlord-interior",
+      "state": "omitted",
+      "decisionIds": [
+        "multi-d1"
+      ]
+    },
+    {
+      "slotId": "landlord-structure",
+      "state": "selected",
+      "clauseVersionId": "r107.maintenance.structure-landlord@source-1",
+      "decisionIds": [
+        "multi-d2"
+      ]
+    },
+    {
+      "slotId": "landlord-landscape",
+      "state": "selected",
+      "clauseVersionId": "r107.maintenance.landscape-landlord@source-1",
+      "decisionIds": [
+        "multi-d4"
+      ]
+    },
+    {
+      "slotId": "tenant-intro",
+      "state": "selected",
+      "clauseVersionId": "r107.maintenance.tenant-intro@source-1",
+      "decisionIds": []
+    },
+    {
+      "slotId": "tenant-interior",
+      "state": "selected",
+      "clauseVersionId": "leaseforms.maintenance.interior-tenant@action-1",
+      "decisionIds": [
+        "multi-d1"
+      ]
+    },
+    {
+      "slotId": "tenant-structure",
+      "state": "omitted",
+      "decisionIds": [
+        "multi-d2"
+      ]
+    },
+    {
+      "slotId": "tenant-landscape",
+      "state": "omitted",
+      "decisionIds": [
+        "multi-d4"
+      ]
+    },
+    {
+      "slotId": "tenant-residual",
+      "state": "selected",
+      "clauseVersionId": "r107.maintenance.tenant-residual@source-1",
+      "decisionIds": []
+    },
+    {
+      "slotId": "feature-priority",
+      "state": "selected",
+      "clauseVersionId": "leaseforms.maintenance.feature-priority@1",
+      "decisionIds": []
+    },
+    {
+      "slotId": "feature-lifts",
+      "state": "omitted",
+      "decisionIds": [],
+      "featureIds": [
+        "lifts"
+      ]
+    },
+    {
+      "slotId": "capital-recovery-lifts",
+      "state": "omitted",
+      "decisionIds": [],
+      "featureIds": [
+        "lifts"
+      ]
+    },
+    {
+      "slotId": "feature-loading-docks",
+      "state": "selected",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "decisionIds": [
+        "multi-loading-docks-maintain",
+        "multi-loading-docks-repair",
+        "multi-loading-docks-replace"
+      ],
+      "featureIds": [
+        "loading-docks"
+      ],
+      "actionAllocations": {
+        "maintain": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-loading-docks-maintain"
+        },
+        "repair": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-loading-docks-repair"
+        },
+        "replace": {
+          "performer": "tenant",
+          "invoicePayer": "tenant",
+          "recovery": {
+            "method": "none"
+          },
+          "decisionId": "multi-loading-docks-replace"
+        }
+      }
+    },
+    {
+      "slotId": "capital-recovery-loading-docks",
+      "state": "omitted",
+      "decisionIds": [
+        "multi-loading-docks-replace"
+      ],
+      "featureIds": [
+        "loading-docks"
+      ]
+    },
+    {
+      "slotId": "feature-dock-bumpers",
+      "state": "selected",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "decisionIds": [
+        "multi-dock-bumpers-maintain",
+        "multi-dock-bumpers-repair",
+        "multi-dock-bumpers-replace"
+      ],
+      "featureIds": [
+        "dock-bumpers"
+      ],
+      "actionAllocations": {
+        "maintain": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-dock-bumpers-maintain"
+        },
+        "repair": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-dock-bumpers-repair"
+        },
+        "replace": {
+          "performer": "tenant",
+          "invoicePayer": "tenant",
+          "recovery": {
+            "method": "none"
+          },
+          "decisionId": "multi-dock-bumpers-replace"
+        }
+      }
+    },
+    {
+      "slotId": "capital-recovery-dock-bumpers",
+      "state": "omitted",
+      "decisionIds": [
+        "multi-dock-bumpers-replace"
+      ],
+      "featureIds": [
+        "dock-bumpers"
+      ]
+    },
+    {
+      "slotId": "feature-dock-levelers",
+      "state": "omitted",
+      "decisionIds": [],
+      "featureIds": [
+        "dock-levelers"
+      ]
+    },
+    {
+      "slotId": "capital-recovery-dock-levelers",
+      "state": "omitted",
+      "decisionIds": [],
+      "featureIds": [
+        "dock-levelers"
+      ]
+    },
+    {
+      "slotId": "feature-overhead-doors",
+      "state": "selected",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "decisionIds": [
+        "multi-overhead-doors-maintain",
+        "multi-overhead-doors-repair",
+        "multi-overhead-doors-replace"
+      ],
+      "featureIds": [
+        "overhead-doors"
+      ],
+      "actionAllocations": {
+        "maintain": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-overhead-doors-maintain"
+        },
+        "repair": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-overhead-doors-repair"
+        },
+        "replace": {
+          "performer": "tenant",
+          "invoicePayer": "tenant",
+          "recovery": {
+            "method": "none"
+          },
+          "decisionId": "multi-overhead-doors-replace"
+        }
+      }
+    },
+    {
+      "slotId": "capital-recovery-overhead-doors",
+      "state": "omitted",
+      "decisionIds": [
+        "multi-overhead-doors-replace"
+      ],
+      "featureIds": [
+        "overhead-doors"
+      ]
+    },
+    {
+      "slotId": "feature-truck-and-rail-doors",
+      "state": "omitted",
+      "decisionIds": [],
+      "featureIds": [
+        "truck-and-rail-doors"
+      ]
+    },
+    {
+      "slotId": "capital-recovery-truck-and-rail-doors",
+      "state": "omitted",
+      "decisionIds": [],
+      "featureIds": [
+        "truck-and-rail-doors"
+      ]
+    },
+    {
+      "slotId": "feature-plumbing",
+      "state": "omitted",
+      "decisionIds": [],
+      "featureIds": [
+        "plumbing"
+      ]
+    },
+    {
+      "slotId": "capital-recovery-plumbing",
+      "state": "omitted",
+      "decisionIds": [],
+      "featureIds": [
+        "plumbing"
+      ]
+    },
+    {
+      "slotId": "feature-electrical",
+      "state": "selected",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "decisionIds": [
+        "multi-electrical-maintain",
+        "multi-electrical-repair",
+        "multi-electrical-replace"
+      ],
+      "featureIds": [
+        "electrical"
+      ],
+      "actionAllocations": {
+        "maintain": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-electrical-maintain"
+        },
+        "repair": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-electrical-repair"
+        },
+        "replace": {
+          "performer": "tenant",
+          "invoicePayer": "tenant",
+          "recovery": {
+            "method": "none"
+          },
+          "decisionId": "multi-electrical-replace"
+        }
+      }
+    },
+    {
+      "slotId": "capital-recovery-electrical",
+      "state": "omitted",
+      "decisionIds": [
+        "multi-electrical-replace"
+      ],
+      "featureIds": [
+        "electrical"
+      ]
+    },
+    {
+      "slotId": "feature-gas",
+      "state": "omitted",
+      "decisionIds": [],
+      "featureIds": [
+        "gas"
+      ]
+    },
+    {
+      "slotId": "capital-recovery-gas",
+      "state": "omitted",
+      "decisionIds": [],
+      "featureIds": [
+        "gas"
+      ]
+    },
+    {
+      "slotId": "feature-hvac",
+      "state": "selected",
+      "clauseVersionId": "leaseforms.maintenance.feature-maintenance-and-repair@1",
+      "decisionIds": [
+        "multi-hvac-maintain",
+        "multi-hvac-repair"
+      ],
+      "featureIds": [
+        "hvac"
+      ],
+      "actionAllocations": {
+        "maintain": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-hvac-maintain"
+        },
+        "repair": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-hvac-repair"
+        }
+      }
+    },
+    {
+      "slotId": "bespoke-hvac-replacement-split",
+      "state": "selected",
+      "bespokeClauseId": "hvac-replacement-split"
+    },
+    {
+      "slotId": "capital-recovery-hvac",
+      "state": "omitted",
+      "decisionIds": [],
+      "featureIds": [
+        "hvac"
+      ],
+      "supersededByBespokeClauseId": "hvac-replacement-split"
+    },
+    {
+      "slotId": "feature-downspouts",
+      "state": "unresolved",
+      "decisionIds": [],
+      "featureIds": [
+        "downspouts"
+      ]
+    },
+    {
+      "slotId": "capital-recovery-downspouts",
+      "state": "omitted",
+      "decisionIds": [],
+      "featureIds": [
+        "downspouts"
+      ]
+    },
+    {
+      "slotId": "feature-fire-sprinkler-heads",
+      "state": "selected",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "decisionIds": [
+        "multi-fire-sprinkler-heads-maintain",
+        "multi-fire-sprinkler-heads-repair",
+        "multi-fire-sprinkler-heads-replace"
+      ],
+      "featureIds": [
+        "fire-sprinkler-heads"
+      ],
+      "actionAllocations": {
+        "maintain": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-fire-sprinkler-heads-maintain"
+        },
+        "repair": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-fire-sprinkler-heads-repair"
+        },
+        "replace": {
+          "performer": "tenant",
+          "invoicePayer": "tenant",
+          "recovery": {
+            "method": "none"
+          },
+          "decisionId": "multi-fire-sprinkler-heads-replace"
+        }
+      }
+    },
+    {
+      "slotId": "capital-recovery-fire-sprinkler-heads",
+      "state": "omitted",
+      "decisionIds": [
+        "multi-fire-sprinkler-heads-replace"
+      ],
+      "featureIds": [
+        "fire-sprinkler-heads"
+      ]
+    },
+    {
+      "slotId": "feature-foam-sprinkler-system",
+      "state": "omitted",
+      "decisionIds": [],
+      "featureIds": [
+        "foam-sprinkler-system"
+      ]
+    },
+    {
+      "slotId": "capital-recovery-foam-sprinkler-system",
+      "state": "omitted",
+      "decisionIds": [],
+      "featureIds": [
+        "foam-sprinkler-system"
+      ]
+    },
+    {
+      "slotId": "feature-in-rack-sprinklers",
+      "state": "omitted",
+      "decisionIds": [],
+      "featureIds": [
+        "in-rack-sprinklers"
+      ]
+    },
+    {
+      "slotId": "capital-recovery-in-rack-sprinklers",
+      "state": "omitted",
+      "decisionIds": [],
+      "featureIds": [
+        "in-rack-sprinklers"
+      ]
+    },
+    {
+      "slotId": "feature-smoke-detectors",
+      "state": "selected",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "decisionIds": [
+        "multi-smoke-detectors-maintain",
+        "multi-smoke-detectors-repair",
+        "multi-smoke-detectors-replace"
+      ],
+      "featureIds": [
+        "smoke-detectors"
+      ],
+      "actionAllocations": {
+        "maintain": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-smoke-detectors-maintain"
+        },
+        "repair": {
+          "performer": "tenant",
+          "costBearer": "tenant",
+          "decisionId": "multi-smoke-detectors-repair"
+        },
+        "replace": {
+          "performer": "tenant",
+          "invoicePayer": "tenant",
+          "recovery": {
+            "method": "none"
+          },
+          "decisionId": "multi-smoke-detectors-replace"
+        }
+      }
+    },
+    {
+      "slotId": "capital-recovery-smoke-detectors",
+      "state": "omitted",
+      "decisionIds": [
+        "multi-smoke-detectors-replace"
+      ],
+      "featureIds": [
+        "smoke-detectors"
+      ]
+    },
+    {
+      "slotId": "shared-feed-boundary",
+      "state": "selected",
+      "clauseVersionId": "leaseforms.maintenance.shared-feed-boundary@1",
+      "decisionIds": [
+        "multi-d5"
+      ],
+      "featureIds": [
+        "plumbing",
+        "electrical",
+        "gas",
+        "hvac",
+        "downspouts",
+        "fire-sprinkler-heads",
+        "foam-sprinkler-system",
+        "in-rack-sprinklers"
+      ]
+    },
+    {
+      "slotId": "smoke-detectors",
+      "state": "selected",
+      "clauseVersionId": "r107.maintenance.smoke-detectors@feature-1",
+      "decisionIds": [
+        "multi-smoke-detectors-maintain"
+      ],
+      "featureIds": [
+        "smoke-detectors"
+      ]
+    },
+    {
+      "slotId": "hvac-filters",
+      "state": "selected",
+      "clauseVersionId": "r107.maintenance.hvac-filters@source-1",
+      "decisionIds": [
+        "multi-hvac-maintain"
+      ],
+      "featureIds": [
+        "hvac"
+      ]
+    },
+    {
+      "slotId": "bulbs",
+      "state": "selected",
+      "clauseVersionId": "r107.maintenance.bulbs@source-1",
+      "decisionIds": []
+    },
+    {
+      "slotId": "hvac-service-agreement",
+      "state": "omitted",
+      "decisionIds": [
+        "multi-hvac-maintain",
+        "multi-action-hvac-service"
+      ],
+      "featureIds": [
+        "hvac"
+      ]
+    },
+    {
+      "slotId": "neglect-and-cost-recovery",
+      "state": "selected",
+      "clauseVersionId": "r107.maintenance.neglect-and-cost-recovery@source-1",
+      "decisionIds": []
+    },
+    {
+      "slotId": "work-notice-and-liability",
+      "state": "selected",
+      "clauseVersionId": "r107.maintenance.work-notice-and-liability@source-1",
+      "decisionIds": []
+    }
+  ],
+  "releaseIssues": [
+    {
+      "code": "landscape-watering-cost-review",
+      "severity": "review",
+      "message": "The tenant waters the landscape. Confirm the intended cost allocation."
+    },
+    {
+      "code": "shared-feed-allocation-review",
+      "severity": "review",
+      "message": "Confirm responsibility and payment for excluded shared feeds elsewhere in the lease."
+    },
+    {
+      "code": "maintenance-shared-feature-allocation-review",
+      "severity": "block",
+      "message": "Confirm the boundary, performer and payer for equipment shared with other premises.",
+      "featureIds": [
+        "downspouts"
+      ]
+    },
+    {
+      "code": "bespoke-approval-pending",
+      "severity": "block",
+      "slotId": "bespoke-hvac-replacement-split",
+      "bespokeClauseId": "hvac-replacement-split",
+      "targetPath": "maintenance.features.hvac.replace",
+      "message": "Reviewer approval is required for this bespoke replacement clause."
+    },
+    {
+      "code": "clause-approval-pending",
+      "severity": "block",
+      "message": "Selected source-derived clause versions require attorney approval."
+    },
+    {
+      "code": "assembly-profile-approval-pending",
+      "severity": "block",
+      "message": "The assembly profile requires approval before final release."
+    }
+  ],
+  "premisesFeatures": [
+    {
+      "featureId": "lifts",
+      "status": "absent",
+      "evidenceRef": "fictional-warehouse-equipment-schedule/lifts"
+    },
+    {
+      "featureId": "loading-docks",
+      "status": "present",
+      "evidenceRef": "fictional-warehouse-equipment-schedule/loading-docks"
+    },
+    {
+      "featureId": "dock-bumpers",
+      "status": "present",
+      "evidenceRef": "fictional-warehouse-equipment-schedule/dock-bumpers"
+    },
+    {
+      "featureId": "dock-levelers",
+      "status": "absent",
+      "evidenceRef": "fictional-warehouse-equipment-schedule/dock-levelers"
+    },
+    {
+      "featureId": "overhead-doors",
+      "status": "present",
+      "evidenceRef": "fictional-warehouse-equipment-schedule/overhead-doors"
+    },
+    {
+      "featureId": "truck-and-rail-doors",
+      "status": "absent",
+      "evidenceRef": "fictional-warehouse-equipment-schedule/truck-and-rail-doors"
+    },
+    {
+      "featureId": "plumbing",
+      "status": "absent",
+      "evidenceRef": "fictional-warehouse-equipment-schedule/plumbing"
+    },
+    {
+      "featureId": "electrical",
+      "status": "present",
+      "evidenceRef": "fictional-warehouse-equipment-schedule/electrical"
+    },
+    {
+      "featureId": "gas",
+      "status": "absent",
+      "evidenceRef": "fictional-warehouse-equipment-schedule/gas"
+    },
+    {
+      "featureId": "hvac",
+      "status": "present",
+      "evidenceRef": "fictional-warehouse-equipment-schedule/hvac"
+    },
+    {
+      "featureId": "downspouts",
+      "status": "present",
+      "evidenceRef": "fictional-warehouse-equipment-schedule/downspouts",
+      "scope": "shared-serving-premises"
+    },
+    {
+      "featureId": "fire-sprinkler-heads",
+      "status": "present",
+      "evidenceRef": "fictional-warehouse-equipment-schedule/fire-sprinkler-heads",
+      "scope": "premises-only"
+    },
+    {
+      "featureId": "foam-sprinkler-system",
+      "status": "absent",
+      "evidenceRef": "fictional-warehouse-equipment-schedule/foam-sprinkler-system"
+    },
+    {
+      "featureId": "in-rack-sprinklers",
+      "status": "absent",
+      "evidenceRef": "fictional-warehouse-equipment-schedule/in-rack-sprinklers"
+    },
+    {
+      "featureId": "smoke-detectors",
+      "status": "present",
+      "evidenceRef": "fictional-warehouse-equipment-schedule/smoke-detectors"
+    }
+  ],
+  "expensePools": [
+    {
+      "id": "cam",
+      "kind": "cam",
+      "capitalPolicy": "excluded"
+    },
+    {
+      "id": "operating",
+      "kind": "operating-expenses",
+      "capitalPolicy": "excluded",
+      "capitalExceptions": [
+        {
+          "featureId": "hvac",
+          "evidenceRef": "fictional-lease-instructions/hvac-capital-replacement-exception"
+        }
+      ]
+    }
+  ]
+}

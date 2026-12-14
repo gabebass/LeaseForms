@@ -1,0 +1,15 @@
+{
+  "id": "leaseforms.maintenance.library@0.4.3-bespoke",
+  "baseLibraryId": "leaseforms.maintenance.library@0.4.2",
+  "versions": [
+    {
+      "id": "leaseforms.maintenance.feature-maintenance-and-repair@1",
+      "variantId": "leaseforms.maintenance.feature-maintenance-and-repair",
+      "familyId": "crelease.maintenance",
+      "status": "draft",
+      "sourceRefs": [],
+      "requiresSlots": ["feature-priority"],
+      "text": "{feature}. {maintain} shall perform and pay for routine maintenance. {repair} shall perform and pay for repairs."
+    }
+  ]
+}

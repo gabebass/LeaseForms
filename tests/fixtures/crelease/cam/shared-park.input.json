@@ -1,0 +1,40 @@
+{
+  "transaction": {
+    "id": "shared-park",
+    "revisionId": "shared-park@1",
+    "status": "draft",
+    "parties": [],
+    "premises": {
+      "id": "shared-park-premises",
+      "multiTenant": false
+    },
+    "commonAreaCosts": {
+      "participation": {
+        "value": "shared",
+        "evidenceRef": "fictional/park/site-plan"
+      },
+      "sharedCostItems": [
+        "private-roads",
+        "parking",
+        "stormwater-facilities"
+      ],
+      "billing": {
+        "value": "separate-cam",
+        "evidenceRef": "fictional/park/approved-deal-terms"
+      },
+      "allocation": {
+        "method": "fixed-share",
+        "percentagePoints": "20",
+        "evidenceRef": "fictional/park/cost-allocation-schedule"
+      }
+    },
+    "expensePools": [
+      {
+        "id": "cam",
+        "kind": "cam",
+        "capitalPolicy": "excluded"
+      }
+    ],
+    "facts": []
+  }
+}

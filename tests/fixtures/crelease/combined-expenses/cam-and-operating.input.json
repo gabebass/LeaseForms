@@ -1,0 +1,73 @@
+{
+  "transaction": {
+    "id": "park-building-expenses",
+    "revisionId": "park-building-expenses@1",
+    "status": "draft",
+    "parties": [],
+    "premises": {
+      "id": "park-building-suite",
+      "multiTenant": true
+    },
+    "commonAreaCosts": {
+      "participation": {
+        "value": "shared",
+        "evidenceRef": "fictional/park/site-plan"
+      },
+      "sharedCostItems": [
+        "private-roads",
+        "parking",
+        "stormwater-facilities",
+        "common-area-utilities"
+      ],
+      "billing": {
+        "value": "separate-cam",
+        "evidenceRef": "fictional/park/approved-deal-terms"
+      },
+      "allocation": {
+        "method": "fixed-share",
+        "percentagePoints": "20",
+        "evidenceRef": "fictional/park/cost-allocation-schedule"
+      }
+    },
+    "expensePools": [
+      {
+        "id": "cam",
+        "kind": "cam",
+        "capitalPolicy": "excluded"
+      },
+      {
+        "id": "building-operating",
+        "kind": "operating-expenses",
+        "capitalPolicy": "excluded"
+      }
+    ],
+    "facts": [],
+    "operatingExpenseRecovery": {
+      "billing": {
+        "value": "separate-recovery",
+        "evidenceRef": "fictional/park/approved-building-expense-terms"
+      },
+      "poolId": "building-operating",
+      "costItems": [
+        {
+          "category": "utilities",
+          "scope": "building"
+        },
+        {
+          "category": "property-insurance",
+          "scope": "building"
+        },
+        {
+          "category": "real-estate-taxes",
+          "scope": "building"
+        }
+      ],
+      "allocation": {
+        "method": "rentable-area-share",
+        "premisesRentableSquareFeet": 10000,
+        "buildingRentableSquareFeet": 40000,
+        "evidenceRef": "fictional/building/rentable-area-schedule"
+      }
+    }
+  }
+}

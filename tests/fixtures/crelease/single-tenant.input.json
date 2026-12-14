@@ -1,0 +1,60 @@
+{
+  "transaction": {
+    "id": "single-lease",
+    "revisionId": "single-lease@1",
+    "premises": {
+      "id": "single-premises",
+      "multiTenant": false
+    }
+  },
+  "decisions": [
+    {
+      "id": "single-d1",
+      "path": "maintenance.interior",
+      "scopeId": "single-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-instructions/single-tenant/maintenance.interior"
+    },
+    {
+      "id": "single-d2",
+      "path": "maintenance.structure-roof-exterior",
+      "scopeId": "single-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-instructions/single-tenant/maintenance.structure-roof-exterior"
+    },
+    {
+      "id": "single-d3",
+      "path": "maintenance.building-systems",
+      "scopeId": "single-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-instructions/single-tenant/maintenance.building-systems"
+    },
+    {
+      "id": "single-d4",
+      "path": "maintenance.landscape",
+      "scopeId": "single-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-instructions/single-tenant/maintenance.landscape"
+    },
+    {
+      "id": "single-d5",
+      "path": "premises.multiTenant",
+      "scopeId": "single-premises",
+      "status": "confirmed",
+      "value": false,
+      "evidenceRef": "fictional-instructions/single-tenant/premises.multiTenant"
+    },
+    {
+      "id": "single-d6",
+      "path": "maintenance.hvacServiceAgreement",
+      "scopeId": "single-premises",
+      "status": "confirmed",
+      "value": false,
+      "evidenceRef": "fictional-instructions/single-tenant/maintenance.hvacServiceAgreement"
+    }
+  ]
+}

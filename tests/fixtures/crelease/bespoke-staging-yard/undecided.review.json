@@ -1,0 +1,69 @@
+{
+  "baselineDocumentSha256": "8a9853f8f3588f19586060b81353cbac096ae226eb51b2c3b75487a999ab4a94",
+  "observedDocumentSha256": "8a9853f8f3588f19586060b81353cbac096ae226eb51b2c3b75487a999ab4a94",
+  "transactionRevisionId": "multi-lease@staging-yard-undecided",
+  "baselineReleaseIssues": [
+    {
+      "code": "shared-feed-allocation-review",
+      "severity": "review",
+      "message": "Confirm responsibility and payment for excluded shared feeds elsewhere in the lease."
+    },
+    {
+      "code": "landscape-watering-cost-review",
+      "severity": "review",
+      "message": "The tenant waters the landscape. Confirm the intended cost allocation."
+    },
+    {
+      "code": "hvac-service-cadence-unresolved",
+      "severity": "block",
+      "message": "The source lease says semi-annual service and the interview guidance says quarterly. Confirm cadence before release."
+    },
+    {
+      "severity": "block",
+      "slotId": "bespoke-temporary-staging-yard",
+      "bespokeClauseId": "temporary-staging-yard",
+      "code": "bespoke-placement-needed",
+      "message": "Choose where this bespoke provision belongs in the lease."
+    },
+    {
+      "code": "clause-approval-pending",
+      "severity": "block",
+      "message": "Selected source-derived clause versions require attorney approval."
+    },
+    {
+      "code": "assembly-profile-approval-pending",
+      "severity": "block",
+      "message": "The assembly profile requires approval before final release."
+    }
+  ],
+  "findings": [
+    {
+      "slotId": "bespoke-temporary-staging-yard",
+      "classification": "bespoke",
+      "proposedText": "Temporary staging-yard access. Landlord grants Tenant temporary access to the staging yard identified in the site plan for storage of materials during Tenant’s construction at the Leased Premises. Access ends when Tenant’s construction is complete. Tenant shall give Landlord at least two business days’ written notice before first using the yard. This requirement supplements the repair-request notice provision, which continues to govern repair requests.",
+      "bespoke": {
+        "id": "temporary-staging-yard",
+        "scopeId": "multi-lease",
+        "evidenceRef": "fictional/staging-yard-access-instructions",
+        "draftedBy": "fictional/deal-drafter",
+        "placement": {
+          "position": "undecided"
+        },
+        "approvalStatus": "placement-needed",
+        "effects": [
+          {
+            "slotId": "work-notice-and-liability",
+            "clauseVersionId": "r107.maintenance.work-notice-and-liability@source-1",
+            "relationship": "supplements",
+            "description": "Adds a written notice for first use of the staging yard. Existing written notice for repair requests continues to apply.",
+            "renderedText": "Notice of Needed Maintenance and Repairs. All requests for maintenance, repairs, and replacements that are the responsibility of Landlord under the terms of this Lease must be made in writing and delivered to Landlord in accordance with the notice provisions in this Lease. Tenant shall promptly notify Landlord of any work required to be performed by Landlord and Landlord is not responsible for any such work until Tenant notifies Landlord for the need thereof in writing. After receipt of such notice, Landlord will perform the required maintenance, repair, or replacement with reasonable diligence. Landlord’s liability for any defects, repairs, replacement, or maintenance for which Landlord is specifically responsible under this Lease shall be limited to the cost of performing the work. ",
+            "renderedSha256": "1f35eef3c1b33daca593e856d26fe36c89d44aff0ba31e9bf0d6067f1773ce27"
+          }
+        ]
+      },
+      "code": "bespoke-placement-needed",
+      "severity": "block",
+      "message": "Choose a location before approving this bespoke provision."
+    }
+  ]
+}

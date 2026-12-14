@@ -1,0 +1,408 @@
+{
+  "landlord-pays": {
+    "inputFile": "landlord-pays.input.json",
+    "replacementDecision": {
+      "id": "multi-hvac-replace-landlord-pays",
+      "path": "maintenance.features.hvac.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "landlord",
+        "invoicePayer": "landlord",
+        "recovery": {
+          "method": "none"
+        }
+      },
+      "evidenceRef": "fictional-lease-instructions/capital-landlord-pays"
+    },
+    "clauseInstances": [
+      {
+        "slotId": "feature-hvac",
+        "familyId": "crelease.maintenance",
+        "variantId": "leaseforms.maintenance.feature-allocation",
+        "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+        "classification": "unverified",
+        "renderedText": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
+        "renderedSha256": "8b840f716be40af559daf2cdf9f24522d020907a636027ce7de3d1a4fe6b035e",
+        "decisionIds": [
+          "multi-hvac-maintain",
+          "multi-hvac-repair",
+          "multi-hvac-replace-landlord-pays"
+        ],
+        "featureIds": [
+          "hvac"
+        ],
+        "actionAllocations": {
+          "maintain": {
+            "performer": "tenant",
+            "costBearer": "tenant",
+            "decisionId": "multi-hvac-maintain"
+          },
+          "repair": {
+            "performer": "tenant",
+            "costBearer": "tenant",
+            "decisionId": "multi-hvac-repair"
+          },
+          "replace": {
+            "performer": "landlord",
+            "invoicePayer": "landlord",
+            "recovery": {
+              "method": "none"
+            },
+            "decisionId": "multi-hvac-replace-landlord-pays"
+          }
+        },
+        "sourceRefs": []
+      }
+    ],
+    "expensePoolFindings": []
+  },
+  "tenant-pays": {
+    "inputFile": "tenant-pays.input.json",
+    "replacementDecision": {
+      "id": "multi-hvac-replace-tenant-pays",
+      "path": "maintenance.features.hvac.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "landlord",
+        "invoicePayer": "tenant",
+        "recovery": {
+          "method": "none"
+        }
+      },
+      "evidenceRef": "fictional-lease-instructions/capital-tenant-pays"
+    },
+    "clauseInstances": [
+      {
+        "slotId": "feature-hvac",
+        "familyId": "crelease.maintenance",
+        "variantId": "leaseforms.maintenance.feature-allocation",
+        "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+        "classification": "unverified",
+        "renderedText": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform replacement when necessary. Tenant shall pay the contractor directly. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
+        "renderedSha256": "ec24216c4d4b4c9f79f4b173b3548aa5d168b8a69c6d3ec0cc5265df65d7c3ad",
+        "decisionIds": [
+          "multi-hvac-maintain",
+          "multi-hvac-repair",
+          "multi-hvac-replace-tenant-pays"
+        ],
+        "featureIds": [
+          "hvac"
+        ],
+        "actionAllocations": {
+          "maintain": {
+            "performer": "tenant",
+            "costBearer": "tenant",
+            "decisionId": "multi-hvac-maintain"
+          },
+          "repair": {
+            "performer": "tenant",
+            "costBearer": "tenant",
+            "decisionId": "multi-hvac-repair"
+          },
+          "replace": {
+            "performer": "landlord",
+            "invoicePayer": "tenant",
+            "recovery": {
+              "method": "none"
+            },
+            "decisionId": "multi-hvac-replace-tenant-pays"
+          }
+        },
+        "sourceRefs": []
+      }
+    ],
+    "expensePoolFindings": []
+  },
+  "direct-amortized": {
+    "inputFile": "direct-amortized.input.json",
+    "replacementDecision": {
+      "id": "multi-hvac-replace-direct-amortized-useful-life",
+      "path": "maintenance.features.hvac.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "landlord",
+        "invoicePayer": "landlord",
+        "recovery": {
+          "method": "direct-amortized",
+          "interest": "none",
+          "amortizationBasis": "gaap-useful-life"
+        }
+      },
+      "evidenceRef": "fictional-lease-instructions/capital-direct-amortized"
+    },
+    "clauseInstances": [
+      {
+        "slotId": "feature-hvac",
+        "familyId": "crelease.maintenance",
+        "variantId": "leaseforms.maintenance.feature-allocation",
+        "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+        "classification": "unverified",
+        "renderedText": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform and pay for replacement when necessary.",
+        "renderedSha256": "74428509227329b113d2804d280408381a905a764b2785cbebfe7aac78136505",
+        "decisionIds": [
+          "multi-hvac-maintain",
+          "multi-hvac-repair",
+          "multi-hvac-replace-direct-amortized-useful-life"
+        ],
+        "featureIds": [
+          "hvac"
+        ],
+        "actionAllocations": {
+          "maintain": {
+            "performer": "tenant",
+            "costBearer": "tenant",
+            "decisionId": "multi-hvac-maintain"
+          },
+          "repair": {
+            "performer": "tenant",
+            "costBearer": "tenant",
+            "decisionId": "multi-hvac-repair"
+          },
+          "replace": {
+            "performer": "landlord",
+            "invoicePayer": "landlord",
+            "recovery": {
+              "method": "direct-amortized",
+              "interest": "none",
+              "amortizationBasis": "gaap-useful-life"
+            },
+            "decisionId": "multi-hvac-replace-direct-amortized-useful-life"
+          }
+        },
+        "sourceRefs": []
+      },
+      {
+        "slotId": "capital-recovery-hvac",
+        "familyId": "crelease.maintenance",
+        "variantId": "leaseforms.maintenance.direct-capital-recovery",
+        "clauseVersionId": "leaseforms.maintenance.direct-capital-recovery@2",
+        "classification": "unverified",
+        "renderedText": "HVAC systems replacement reimbursement. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Tenant shall pay only installments attributable to full calendar months within the initial term, due with Base Rent for each such month. Expiration or earlier termination does not shorten the amortization period or accelerate the unpaid balance. No installments carry into an extension. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses.",
+        "renderedSha256": "aecb190b714fb28e6d225325bb0643e83760d0647a8ce3b0fad2a1802cc6bce1",
+        "decisionIds": [
+          "multi-hvac-replace-direct-amortized-useful-life"
+        ],
+        "featureIds": [
+          "hvac"
+        ],
+        "recovery": {
+          "method": "direct-amortized",
+          "interest": "none",
+          "amortizationBasis": "gaap-useful-life"
+        },
+        "sourceRefs": []
+      }
+    ],
+    "expensePoolFindings": []
+  },
+  "operating-expenses": {
+    "inputFile": "operating-expenses.input.json",
+    "replacementDecision": {
+      "id": "multi-hvac-replace-operating-expenses-useful-life",
+      "path": "maintenance.features.hvac.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "landlord",
+        "invoicePayer": "landlord",
+        "recovery": {
+          "method": "expense-pool",
+          "poolId": "operating",
+          "shareBasis": "lease-pool-share",
+          "interest": "none",
+          "amortizationBasis": "gaap-useful-life"
+        }
+      },
+      "evidenceRef": "fictional-lease-instructions/capital-operating-expenses"
+    },
+    "clauseInstances": [
+      {
+        "slotId": "feature-hvac",
+        "familyId": "crelease.maintenance",
+        "variantId": "leaseforms.maintenance.feature-allocation",
+        "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+        "classification": "unverified",
+        "renderedText": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform and pay for replacement when necessary.",
+        "renderedSha256": "74428509227329b113d2804d280408381a905a764b2785cbebfe7aac78136505",
+        "decisionIds": [
+          "multi-hvac-maintain",
+          "multi-hvac-repair",
+          "multi-hvac-replace-operating-expenses-useful-life"
+        ],
+        "featureIds": [
+          "hvac"
+        ],
+        "actionAllocations": {
+          "maintain": {
+            "performer": "tenant",
+            "costBearer": "tenant",
+            "decisionId": "multi-hvac-maintain"
+          },
+          "repair": {
+            "performer": "tenant",
+            "costBearer": "tenant",
+            "decisionId": "multi-hvac-repair"
+          },
+          "replace": {
+            "performer": "landlord",
+            "invoicePayer": "landlord",
+            "recovery": {
+              "method": "expense-pool",
+              "poolId": "operating",
+              "shareBasis": "lease-pool-share",
+              "interest": "none",
+              "amortizationBasis": "gaap-useful-life"
+            },
+            "decisionId": "multi-hvac-replace-operating-expenses-useful-life"
+          }
+        },
+        "sourceRefs": []
+      },
+      {
+        "slotId": "capital-recovery-hvac",
+        "familyId": "crelease.maintenance",
+        "variantId": "leaseforms.maintenance.expense-pool-capital-recovery",
+        "clauseVersionId": "leaseforms.maintenance.expense-pool-capital-recovery@2",
+        "classification": "unverified",
+        "renderedText": "HVAC systems replacement recovery. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Landlord may include in Operating Expenses only the installments attributable to full calendar months within the lease term. Tenant shall pay only its allocable share of those installments under the Operating Expenses provision. Expiration or earlier termination does not shorten the amortization period or accelerate the unpaid balance. Landlord shall recover the cost only through this pool, with no direct reimbursement or duplicate charge through another expense pool. For this replacement only, the eligible installment may be included despite any capital-cost exclusion in Operating Expenses.",
+        "renderedSha256": "b2c91e76ed0d536469a3c723bbfdbe29e6bde80802e49fb552307ad2bdffa260",
+        "decisionIds": [
+          "multi-hvac-replace-operating-expenses-useful-life"
+        ],
+        "featureIds": [
+          "hvac"
+        ],
+        "recovery": {
+          "method": "expense-pool",
+          "poolId": "operating",
+          "shareBasis": "lease-pool-share",
+          "interest": "none",
+          "amortizationBasis": "gaap-useful-life"
+        },
+        "expensePool": {
+          "id": "operating",
+          "kind": "operating-expenses",
+          "capitalPolicy": "excluded",
+          "capitalExceptions": [
+            {
+              "featureId": "hvac",
+              "evidenceRef": "fictional-lease-instructions/hvac-capital-replacement-exception"
+            }
+          ]
+        },
+        "sourceRefs": []
+      }
+    ],
+    "expensePoolFindings": []
+  },
+  "cam-conflict": {
+    "inputFile": "cam-conflict.input.json",
+    "replacementDecision": {
+      "id": "multi-hvac-replace-cam-conflict-useful-life",
+      "path": "maintenance.features.hvac.replace",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": {
+        "performer": "landlord",
+        "invoicePayer": "landlord",
+        "recovery": {
+          "method": "expense-pool",
+          "poolId": "cam",
+          "shareBasis": "lease-pool-share",
+          "interest": "none",
+          "amortizationBasis": "gaap-useful-life"
+        }
+      },
+      "evidenceRef": "fictional-lease-instructions/capital-cam-conflict"
+    },
+    "clauseInstances": [
+      {
+        "slotId": "feature-hvac",
+        "familyId": "crelease.maintenance",
+        "variantId": "leaseforms.maintenance.feature-allocation",
+        "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+        "classification": "unverified",
+        "renderedText": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform and pay for replacement when necessary.",
+        "renderedSha256": "74428509227329b113d2804d280408381a905a764b2785cbebfe7aac78136505",
+        "decisionIds": [
+          "multi-hvac-maintain",
+          "multi-hvac-repair",
+          "multi-hvac-replace-cam-conflict-useful-life"
+        ],
+        "featureIds": [
+          "hvac"
+        ],
+        "actionAllocations": {
+          "maintain": {
+            "performer": "tenant",
+            "costBearer": "tenant",
+            "decisionId": "multi-hvac-maintain"
+          },
+          "repair": {
+            "performer": "tenant",
+            "costBearer": "tenant",
+            "decisionId": "multi-hvac-repair"
+          },
+          "replace": {
+            "performer": "landlord",
+            "invoicePayer": "landlord",
+            "recovery": {
+              "method": "expense-pool",
+              "poolId": "cam",
+              "shareBasis": "lease-pool-share",
+              "interest": "none",
+              "amortizationBasis": "gaap-useful-life"
+            },
+            "decisionId": "multi-hvac-replace-cam-conflict-useful-life"
+          }
+        },
+        "sourceRefs": []
+      },
+      {
+        "slotId": "capital-recovery-hvac",
+        "familyId": "crelease.maintenance",
+        "variantId": "leaseforms.maintenance.expense-pool-capital-recovery",
+        "clauseVersionId": "leaseforms.maintenance.expense-pool-capital-recovery@2",
+        "classification": "unverified",
+        "renderedText": "HVAC systems replacement recovery. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Landlord may include in Common Area Maintenance (CAM) only the installments attributable to full calendar months within the lease term. Tenant shall pay only its allocable share of those installments under the Common Area Maintenance (CAM) provision. Expiration or earlier termination does not shorten the amortization period or accelerate the unpaid balance. Landlord shall recover the cost only through this pool, with no direct reimbursement or duplicate charge through another expense pool.",
+        "renderedSha256": "05e23f2ee7dcec55c445161bf53eea054edf9cf63e313e69dd72f0dad13d6466",
+        "decisionIds": [
+          "multi-hvac-replace-cam-conflict-useful-life"
+        ],
+        "featureIds": [
+          "hvac"
+        ],
+        "recovery": {
+          "method": "expense-pool",
+          "poolId": "cam",
+          "shareBasis": "lease-pool-share",
+          "interest": "none",
+          "amortizationBasis": "gaap-useful-life"
+        },
+        "expensePool": {
+          "id": "cam",
+          "kind": "cam",
+          "capitalPolicy": "excluded"
+        },
+        "sourceRefs": []
+      }
+    ],
+    "expensePoolFindings": [
+      {
+        "code": "cam-capital-exclusion-conflict",
+        "severity": "block",
+        "message": "The selected recovery route is subject to a CAM capital-cost exclusion. An express exception for this feature is required.",
+        "featureIds": [
+          "hvac"
+        ],
+        "poolId": "cam",
+        "decisionIds": [
+          "multi-hvac-replace-cam-conflict-useful-life"
+        ]
+      }
+    ]
+  }
+}

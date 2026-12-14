@@ -1,0 +1,26 @@
+{
+  "transaction": {
+    "id": "standalone",
+    "revisionId": "standalone@1",
+    "status": "draft",
+    "parties": [],
+    "premises": {
+      "id": "standalone-premises",
+      "multiTenant": false
+    },
+    "commonAreaCosts": {
+      "participation": {
+        "value": "none",
+        "evidenceRef": "fictional/standalone/site-plan"
+      }
+    },
+    "expensePools": [
+      {
+        "id": "building-operating",
+        "kind": "operating-expenses",
+        "capitalPolicy": "excluded"
+      }
+    ],
+    "facts": []
+  }
+}

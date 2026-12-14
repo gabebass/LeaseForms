@@ -1,0 +1,21 @@
+{
+  "id": "leaseforms.maintenance.profile@0.3.0",
+  "baseProfileId": "leaseforms.maintenance.profile@0.2.0",
+  "libraryId": "leaseforms.maintenance.library@0.3.1",
+  "actionLabels": {
+    "hvac": "HVAC systems"
+  },
+  "requiredDecisionsToRemove": [
+    "maintenance.building-systems"
+  ],
+  "slotsToRemove": [
+    "landlord-systems",
+    "tenant-systems",
+    "all-tenant-summary"
+  ],
+  "checksToRemove": [
+    "all-tenant-maintenance-allocation",
+    "shared-feed-allocation-review",
+    "hvac-service-scope-conflict"
+  ]
+}

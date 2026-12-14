@@ -1,0 +1,105 @@
+{
+  "id": "leaseforms.intake.office@1",
+  "label": "Office",
+  "questions": [
+    {
+      "id": "multi-tenant",
+      "prompt": "Does the building have more than one tenant?",
+      "targetPath": "transaction.premises.multiTenant",
+      "options": [true, false]
+    },
+    {
+      "id": "shared-costs",
+      "prompt": "Do the premises participate in shared costs for areas or services such as lobbies, restrooms, elevators, parking, or security?",
+      "targetPath": "transaction.commonAreaCosts.participation.value",
+      "options": ["shared", "none"]
+    },
+    {
+      "id": "cam-billing",
+      "prompt": "Are the shared costs billed as separate CAM or included in Base Rent?",
+      "targetPath": "transaction.commonAreaCosts.billing.value",
+      "options": ["separate-cam", "base-rent"],
+      "askWhen": {"shared-costs": "shared"}
+    },
+    {
+      "id": "operating-expense-billing",
+      "prompt": "Will eligible building utilities, property insurance, or real estate taxes be recovered separately?",
+      "targetPath": "transaction.operatingExpenseRecovery.billing.value",
+      "options": ["separate-recovery", "no-separate-recovery"]
+    },
+    {
+      "id": "operating-expense-share-method",
+      "prompt": "What allocation method will the lease use for the tenant's share of building expenses?",
+      "targetPath": "transaction.operatingExpenseRecovery.allocation.method",
+      "options": ["rentable-area-share"],
+      "askWhen": {"operating-expense-billing": "separate-recovery"}
+    },
+    {
+      "id": "hvac-presence",
+      "prompt": "Is there HVAC serving the office premises?",
+      "targetPath": "transaction.premises.maintenanceFeatures[].status",
+      "featureId": "hvac",
+      "options": ["present", "absent", "unknown"]
+    },
+    {
+      "id": "hvac-scope",
+      "prompt": "Does that HVAC serve only the premises or is it shared with other premises?",
+      "targetPath": "transaction.premises.maintenanceFeatures[].scope",
+      "featureId": "hvac",
+      "options": ["premises-only", "shared-serving-premises"],
+      "askWhen": {"hvac-presence": "present"}
+    },
+    {
+      "id": "electrical-presence",
+      "prompt": "Are there electrical systems serving the office premises?",
+      "targetPath": "transaction.premises.maintenanceFeatures[].status",
+      "featureId": "electrical",
+      "options": ["present", "absent", "unknown"]
+    },
+    {
+      "id": "plumbing-presence",
+      "prompt": "Is there plumbing serving the office premises?",
+      "targetPath": "transaction.premises.maintenanceFeatures[].status",
+      "featureId": "plumbing",
+      "options": ["present", "absent", "unknown"]
+    },
+    {
+      "id": "lifts-presence",
+      "prompt": "Are there elevators or lifts serving the premises?",
+      "targetPath": "transaction.premises.maintenanceFeatures[].status",
+      "featureId": "lifts",
+      "options": ["present", "absent", "unknown"]
+    },
+    {
+      "id": "lifts-scope",
+      "prompt": "Do the elevators or lifts serve only the premises or are they shared?",
+      "targetPath": "transaction.premises.maintenanceFeatures[].scope",
+      "featureId": "lifts",
+      "options": ["premises-only", "shared-serving-premises"],
+      "askWhen": {"lifts-presence": "present"}
+    },
+    {
+      "id": "sprinklers-presence",
+      "prompt": "Are there fire sprinkler heads serving the premises?",
+      "targetPath": "transaction.premises.maintenanceFeatures[].status",
+      "featureId": "fire-sprinkler-heads",
+      "options": ["present", "absent", "unknown"]
+    },
+    {
+      "id": "maintenance-allocation-mode",
+      "prompt": "Should the lease also specify how capital replacement costs are funded or recovered?",
+      "targetPath": "transaction.maintenanceAllocationMode",
+      "options": ["per-feature", "per-feature-with-recovery"]
+    }
+  ],
+  "suggestedDefaults": {
+    "maintenance-allocation-mode": {
+      "value": "per-feature",
+      "reason": "Start by assigning maintenance, repair, and replacement separately. Add capital recovery elections when the deal calls for them."
+    },
+    "operating-expense-share-method": {
+      "value": "rentable-area-share",
+      "reason": "When building expenses are separately recovered, consider a share based on confirmed premises and building rentable areas."
+    }
+  }
+}

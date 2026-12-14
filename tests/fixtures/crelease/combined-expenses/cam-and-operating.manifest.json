@@ -1,0 +1,106 @@
+{
+  "transactionRevisionId": "park-building-expenses@1",
+  "cam": {
+    "transactionRevisionId": "park-building-expenses@1",
+    "libraryId": "leaseforms.cam.library@0.1.0",
+    "ruleVersion": "leaseforms.cam.eligibility@1",
+    "buildingMultiTenant": true,
+    "commonAreaCosts": {
+      "participation": {
+        "value": "shared",
+        "evidenceRef": "fictional/park/site-plan"
+      },
+      "sharedCostItems": [
+        "private-roads",
+        "parking",
+        "stormwater-facilities",
+        "common-area-utilities"
+      ],
+      "billing": {
+        "value": "separate-cam",
+        "evidenceRef": "fictional/park/approved-deal-terms"
+      },
+      "allocation": {
+        "method": "fixed-share",
+        "percentagePoints": "20",
+        "evidenceRef": "fictional/park/cost-allocation-schedule"
+      }
+    },
+    "outcome": "separate-cam",
+    "separateCamCharge": true,
+    "instance": {
+      "slotId": "cam-charges",
+      "familyId": "leaseforms.common-area-costs",
+      "clauseVersionId": "leaseforms.cam.separate-fixed-share@1",
+      "renderedText": "Common Area Maintenance. Tenant shall pay as Additional Rent 20% of the costs incurred by Landlord to operate and maintain the private roads, shared parking areas, shared stormwater facilities, and common-area utility systems serving the premises, subject to the Common Area Maintenance exclusions set out in this Lease.",
+      "renderedSha256": "6881fc34552bee4e5c66dd2917da333c79fd8e957a43d91fc3241e94bb65c221",
+      "status": "draft"
+    },
+    "releaseIssues": [
+      {
+        "code": "cam-clause-approval-pending",
+        "severity": "block",
+        "message": "The selected CAM clause is a draft pending approval."
+      }
+    ]
+  },
+  "operatingExpenses": {
+    "libraryId": "leaseforms.operating-expenses.library@0.1.0",
+    "ruleVersion": "leaseforms.operating-expenses.recovery@1",
+    "outcome": "separate-recovery",
+    "operatingExpenseRecovery": {
+      "billing": {
+        "value": "separate-recovery",
+        "evidenceRef": "fictional/park/approved-building-expense-terms"
+      },
+      "poolId": "building-operating",
+      "costItems": [
+        {
+          "category": "utilities",
+          "scope": "building"
+        },
+        {
+          "category": "property-insurance",
+          "scope": "building"
+        },
+        {
+          "category": "real-estate-taxes",
+          "scope": "building"
+        }
+      ],
+      "allocation": {
+        "method": "rentable-area-share",
+        "premisesRentableSquareFeet": 10000,
+        "buildingRentableSquareFeet": 40000,
+        "evidenceRef": "fictional/building/rentable-area-schedule"
+      }
+    },
+    "instance": {
+      "slotId": "operating-expense-recovery",
+      "familyId": "leaseforms.operating-expenses",
+      "clauseVersionId": "leaseforms.operating-expenses.building-proportionate-share@1",
+      "renderedText": "Operating Expenses. Tenant shall pay as Additional Rent its proportionate share of the following building costs actually incurred by Landlord: utilities serving the building outside the common areas, building property insurance, and real estate taxes attributable to the building and its parcel. Tenant’s share is the rentable area of the premises (10,000 square feet) divided by the total rentable area of the building (40,000 square feet). Operating Expenses under this provision exclude common-area costs, amounts included in Base Rent, and amounts billed to Tenant under another provision or paid directly by Tenant. If an invoice covers both building and common-area costs, Landlord shall allocate and document the eligible building portion before applying Tenant’s share.",
+      "renderedSha256": "6c73c2689e83f0874147252739a1939b175b763269e7d580deed8f9c6125cc6e",
+      "status": "draft"
+    },
+    "releaseIssues": [
+      {
+        "code": "operating-expense-clause-approval-pending",
+        "severity": "block",
+        "message": "The selected Operating Expenses clause is a draft pending approval."
+      }
+    ]
+  },
+  "releaseIssues": [
+    {
+      "code": "cam-clause-approval-pending",
+      "severity": "block",
+      "message": "The selected CAM clause is a draft pending approval."
+    },
+    {
+      "code": "operating-expense-clause-approval-pending",
+      "severity": "block",
+      "message": "The selected Operating Expenses clause is a draft pending approval."
+    }
+  ]
+}
