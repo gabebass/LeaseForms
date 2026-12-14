@@ -64,7 +64,7 @@ export default function FeedbackBoard({ version, label, returnPath, viewer, avai
         required minLength={10} maxLength={2000} rows={4} placeholder="Keep feedback about the clause. Leave out private deal details." />
       <button className="primary" disabled={busy || body.trim().length < 10}>Submit feedback</button>
     </form>}
-    {available && !viewer && <Link className="primary inline" href={"/sign-in?next=" + encodeURIComponent(returnPath)}>Sign in to post</Link>}
+    {available && !viewer && <Link className="primary discussion-signin" href={"/sign-in?next=" + encodeURIComponent(returnPath)}>Sign in to post</Link>}
     {!available && <p className="notice">Posting is awaiting setup. Browsing and version comparison are available.</p>}
     {message && <p className="notice" role="status">{message}</p>}
     {loadFailed ? <p className="muted">Discussion is temporarily unavailable.</p>
