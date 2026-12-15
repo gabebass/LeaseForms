@@ -32,6 +32,7 @@ export default async function ClausePage({ params, searchParams }: {
   const viewer = signInEnabled ? (await auth())?.standardViewer : undefined;
   async function logout() { "use server"; await signOut({ redirectTo: selectedPath }); }
   const changes = view === "compare" && previous ? compare(previous.text, version.text) : undefined;
+  const explanation = collection.explanation?.trim();
 
   return <>
     <header className="topbar"><div className="topbar-inner">
@@ -89,7 +90,11 @@ export default async function ClausePage({ params, searchParams }: {
             </div>
             <div className="clause-footer"><span>Clause version ID</span><code>{version.id}</code></div>
           </section>
-          <WorkedExample versions={view === "compare" && previous ? [previous, version] : [version]} />
+          {explanation && <section id="explanation" className="paper discussion explanation" aria-labelledby="explanation-heading">
+            <h2 id="explanation-heading">Explanation</h2>
+            <p className="explanation-text">{explanation}</p>
+            <WorkedExample versions={view === "compare" && previous ? [previous, version] : [version]} />
+          </section>}
           <FeedbackBoard key={version.id} version={version.id} label={label(version)} returnPath={selectedPath}
             viewer={viewer && { moderator: viewer.moderator }} available={discussionReady() && signInEnabled} />
         </div>

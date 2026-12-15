@@ -3,6 +3,7 @@
     "slug": "direct-reimbursement",
     "title": "Direct reimbursement",
     "description": "Landlord replaces and pays up front. Tenant reimburses eligible installments directly.",
+    "explanation": "The tenant reimburses the landlord directly for eligible HVAC replacement costs. The clause version determines how installments are calculated and whether they continue into an extension.",
     "familyId": "crelease.maintenance",
     "versions": [
       {
@@ -39,6 +40,7 @@
     "slug": "operating-expense-recovery",
     "title": "Operating expense recovery",
     "description": "Landlord pays up front and recovers eligible installments through the selected expense pool.",
+    "explanation": "",
     "familyId": "crelease.maintenance",
     "versions": [
       {
@@ -66,6 +68,7 @@
     "slug": "replacement-responsibility",
     "title": "Replacement responsibility",
     "description": "The lease identifies who performs HVAC work and who pays the replacement invoice.",
+    "explanation": "",
     "familyId": "crelease.maintenance",
     "versions": [
       {

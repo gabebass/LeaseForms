@@ -21,8 +21,7 @@ export default function WorkedExample({ versions }: { versions: Version[] }) {
     { label: "Lease is extended for five years", months: (id: string) => monthsWithExtension[id] },
   ];
 
-  return <section id="worked-example" className="paper discussion worked-example" aria-labelledby="worked-example-heading">
-    <h2 id="worked-example-heading">Worked example</h2>
+  return <div id="worked-example" className="worked-example">
     <p>Assume a {dollars.format(replacementCost)} net HVAC replacement cost, a ten-year useful life, and three full years
       remaining once installments begin. The scheduled installment is {dollars.format(installment)} per month.</p>
     <table aria-label="Total tenant reimbursement by lease outcome">
@@ -36,5 +35,5 @@ export default function WorkedExample({ versions }: { versions: Version[] }) {
       )}</tbody>
     </table>
     <p className="muted">The monthly installment stays the same. Any remaining balance stays unbilled when the lease ends.</p>
-  </section>;
+  </div>;
 }

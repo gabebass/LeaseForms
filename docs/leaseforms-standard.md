@@ -16,9 +16,11 @@ consumes the committed catalog and requires Node.js without a separate Python
 build step.
 
 The latest sample wording comes from the Python assembly examples. Historical
-previews are labeled illustrations and use fictional deal terms. The Direct
-reimbursement example shows the payment outcomes for v2 and v3 using the same
-fictional HVAC replacement, with and without a five-year extension.
+previews are labeled illustrations and use fictional deal terms. Each public
+clause variant can have an Explanation. Set its explanation in
+`scripts/export_standard_catalog.py` and run `npm run catalog` to publish it
+with the catalog. A blank explanation hides the section. Direct reimbursement
+also shows the v2 and v3 payment outcomes for the same fictional HVAC replacement.
 
 ## Run locally
 

@@ -17,13 +17,15 @@ def main():
     source = {item["id"]: item for item in load(SOURCE)["versions"]}
     examples = load(FIXTURES)
     variants = []
-    for slug, name, key, description in [
+    for slug, name, key, description, explanation in [
         ("direct-reimbursement", "Direct reimbursement", "direct-amortized",
-         "Landlord replaces and pays up front. Tenant reimburses eligible installments directly."),
+         "Landlord replaces and pays up front. Tenant reimburses eligible installments directly.",
+         "The tenant reimburses the landlord directly for eligible HVAC replacement costs. "
+         "The clause version determines how installments are calculated and whether they continue into an extension."),
         ("operating-expense-recovery", "Operating expense recovery", "operating-expenses",
-         "Landlord pays up front and recovers eligible installments through the selected expense pool."),
+         "Landlord pays up front and recovers eligible installments through the selected expense pool.", ""),
         ("replacement-responsibility", "Replacement responsibility", "landlord-pays",
-         "The lease identifies who performs HVAC work and who pays the replacement invoice."),
+         "The lease identifies who performs HVAC work and who pays the replacement invoice.", ""),
     ]:
         slots = examples[key]["clauseInstances"]
         item = next(i for i in slots if i["slotId"] == (
@@ -54,7 +56,8 @@ def main():
                 for label, fixture in [("Landlord pays", "landlord-pays"), ("Tenant pays contractor", "tenant-pays")]
             ]
         variants.append({"slug": slug, "title": name, "description": description,
-                         "familyId": current["familyId"], "versions": versions, "alternatives": alternatives})
+                         "explanation": explanation, "familyId": current["familyId"],
+                         "versions": versions, "alternatives": alternatives})
     TARGET.parent.mkdir(exist_ok=True)
     TARGET.write_text(json.dumps(variants, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
