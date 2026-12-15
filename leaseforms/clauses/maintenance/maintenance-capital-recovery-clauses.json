@@ -1,5 +1,5 @@
 {
-  "id": "leaseforms.maintenance.library@0.4.2",
+  "id": "leaseforms.maintenance.library@0.4.3",
   "baseLibraryId": "leaseforms.maintenance.library@0.3.1",
   "versions": [
     {
@@ -44,6 +44,14 @@
       "status": "draft",
       "sourceRefs": [],
       "text": "{feature} replacement recovery. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Landlord may include in {pool} only the installments attributable to full calendar months within the lease term. Tenant shall pay only its allocable share of those installments under the {pool} provision. Expiration or earlier termination does not shorten the amortization period or accelerate the unpaid balance. Landlord shall recover the cost only through this pool, with no direct reimbursement or duplicate charge through another expense pool.{exception}"
+    },
+    {
+      "id": "leaseforms.maintenance.direct-capital-recovery@3",
+      "variantId": "leaseforms.maintenance.direct-capital-recovery",
+      "familyId": "crelease.maintenance",
+      "status": "draft",
+      "sourceRefs": [],
+      "text": "{feature} replacement reimbursement. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Tenant shall pay only the scheduled installments attributable to full calendar months within the Term, including any renewal or extension of this Lease that takes effect. Each installment is due with Base Rent for the applicable month. The amortization schedule continues without adjustment during any such renewal or extension. Upon expiration or earlier termination of this Lease, no further installments shall accrue, and the remaining unamortized balance shall not become due. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses."
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "id": "leaseforms.maintenance.library@0.4.3-bespoke",
-  "baseLibraryId": "leaseforms.maintenance.library@0.4.2",
+  "id": "leaseforms.maintenance.library@0.4.4-bespoke",
+  "baseLibraryId": "leaseforms.maintenance.library@0.4.3",
   "versions": [
     {
       "id": "leaseforms.maintenance.feature-maintenance-and-repair@1",

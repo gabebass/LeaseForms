@@ -104,12 +104,13 @@ def capital_recovery_issues(catalog, decisions, pools, transaction):
                'poolId': pool_id, 'decisionIds': [election['id']]}
 
 
-def capital_profile(base, config, *, historical=False):
+def capital_profile(base, config, *, profile_id=None):
     if base['id'] != config['baseProfileId']:
         raise ValueError('Capital recovery requires its pinned maintenance profile')
     profile = deepcopy(base)
-    profile.update(id=config['previousProfileId'] if historical else config['id'], capitalRecovery=True)
-    revision = 1 if historical else 2
+    profile_id = profile_id or config['id']
+    profile.update(id=profile_id, capitalRecovery=True)
+    versions = config['recoveryVersions'][profile_id]
     slots = []
     for slot in profile['slots']:
         slots.append(slot)
@@ -122,8 +123,8 @@ def capital_profile(base, config, *, historical=False):
             'requiresFeature': feature,
             'recoveryDecision': slot['actionParameters']['replace'],
             'select': [
-                {'versionId': f'leaseforms.maintenance.direct-capital-recovery@{revision}', 'when': {}, 'recoveryMethod': 'direct-amortized'},
-                {'versionId': f'leaseforms.maintenance.expense-pool-capital-recovery@{revision}', 'when': {}, 'recoveryMethod': 'expense-pool'},
+                {'versionId': versions[method], 'when': {}, 'recoveryMethod': method}
+                for method in ('direct-amortized', 'expense-pool')
             ],
         })
     profile['slots'] = slots

@@ -114,3 +114,9 @@ textarea { resize: vertical; min-height: 88px; }
   .account span { display: none; }
 }
 .discussion-signin { margin-top: 12px; }
+
+.worked-example { scroll-margin-top: 16px; }
+.worked-example table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+.worked-example th, .worked-example td { text-align: left; border-bottom: 1px solid var(--line); padding: 8px 8px 8px 0; vertical-align: top; }
+.worked-example td { white-space: nowrap; }
+.worked-example th[scope="row"] { font-weight: 500; }

@@ -24,7 +24,7 @@ CAM has its own capital-cost exclusion in these examples. The separate Operating
 
 > HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform and pay for replacement when necessary.
 
-> HVAC systems replacement reimbursement. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Tenant shall pay only installments attributable to full calendar months within the initial term, due with Base Rent for each such month. Expiration or earlier termination does not shorten the amortization period or accelerate the unpaid balance. No installments carry into an extension. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses.
+> HVAC systems replacement reimbursement. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Tenant shall pay only the scheduled installments attributable to full calendar months within the Term, including any renewal or extension of this Lease that takes effect. Each installment is due with Base Rent for the applicable month. The amortization schedule continues without adjustment during any such renewal or extension. Upon expiration or earlier termination of this Lease, no further installments shall accrue, and the remaining unamortized balance shall not become due. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses.
 
 
 ## Landlord pays and recovers through Operating Expenses
@@ -38,7 +38,16 @@ CAM has its own capital-cost exclusion in these examples. The separate Operating
 
 ## Illustration with three years remaining
 
-Assume a replacement has a $24,000 eligible net cost, a ten-year estimated useful life, and 36 full billable months left after it is placed in service. The straight-line installment is $200 a month. Under direct reimbursement the tenant pays $7,200 over the 36 months. Under Operating Expenses the pool receives the same $200 per eligible month, and a tenant with a 25% share pays $50 per month, or $1,800 over 36 months. The lease-end balance is not accelerated. The ten-year useful life and 25% expense share are illustrative facts.
+Assume an HVAC replacement has a $24,000 eligible net cost, a ten-year estimated useful life, and 36 full billable months remaining once installments begin. The straight-line installment is $200 a month.
+
+| Lease outcome | Direct reimbursement v3 |
+| --- | --- |
+| Lease expires without an extension | Tenant pays $7,200 over 36 months. |
+| Lease is extended for five years | Tenant pays $200 a month for 60 more months, or $19,200 over all 96 months. |
+
+The ten-year schedule continues at $200 a month. No further installments accrue after the Term ends and the remaining balance does not become due. Under v2 the tenant pays $7,200 in either case because installments stop at the end of the initial term.
+
+Under the Operating Expenses example, a tenant with a 25% share pays $50 per eligible month, or $1,800 over the same first 36 months.
 
 ## Conflict probe using the excluded CAM pool
 

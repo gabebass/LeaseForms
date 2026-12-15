@@ -178,10 +178,10 @@
         "slotId": "capital-recovery-hvac",
         "familyId": "crelease.maintenance",
         "variantId": "leaseforms.maintenance.direct-capital-recovery",
-        "clauseVersionId": "leaseforms.maintenance.direct-capital-recovery@2",
+        "clauseVersionId": "leaseforms.maintenance.direct-capital-recovery@3",
         "classification": "unverified",
-        "renderedText": "HVAC systems replacement reimbursement. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Tenant shall pay only installments attributable to full calendar months within the initial term, due with Base Rent for each such month. Expiration or earlier termination does not shorten the amortization period or accelerate the unpaid balance. No installments carry into an extension. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses.",
-        "renderedSha256": "aecb190b714fb28e6d225325bb0643e83760d0647a8ce3b0fad2a1802cc6bce1",
+        "renderedText": "HVAC systems replacement reimbursement. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Tenant shall pay only the scheduled installments attributable to full calendar months within the Term, including any renewal or extension of this Lease that takes effect. Each installment is due with Base Rent for the applicable month. The amortization schedule continues without adjustment during any such renewal or extension. Upon expiration or earlier termination of this Lease, no further installments shall accrue, and the remaining unamortized balance shall not become due. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses.",
+        "renderedSha256": "192bb2f316dc701ab85d7f3696d3caa0c2f4ac389f81f5a2315a50fd1d318687",
         "decisionIds": [
           "multi-hvac-replace-direct-amortized-useful-life"
         ],

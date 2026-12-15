@@ -17,7 +17,9 @@ class MaintenanceRecoveryTest(unittest.TestCase):
         for layer in (features, load_clause_records('maintenance/maintenance-action-clauses.json', actions),
                       load_clause_records('maintenance/maintenance-capital-recovery-clauses.json', capital)):
             self.library = extend_library(self.library, layer)
-        self.profile = capital_profile(action_profile(read_json(PROFILES / 'maintenance/maintenance-feature-profile.json'), actions), capital)
+        self.base = action_profile(read_json(PROFILES / 'maintenance/maintenance-feature-profile.json'), actions)
+        self.capital = capital
+        self.profile = capital_profile(self.base, capital)
 
     def test_four_options_reproduce_linked_clauses(self):
         results = read_json(self.examples / 'results.json')
@@ -32,16 +34,31 @@ class MaintenanceRecoveryTest(unittest.TestCase):
                     self.assertIn('Landlord shall perform replacement', hvac[0]['renderedText'])
                     self.assertIn('Tenant shall pay the contractor directly', hvac[0]['renderedText'])
                 if name == 'direct-amortized':
-                    self.assertIn('full calendar months within the initial term', hvac[1]['renderedText'])
+                    self.assertEqual(hvac[1]['clauseVersionId'], 'leaseforms.maintenance.direct-capital-recovery@3')
+                    self.assertIn('including any renewal or extension of this Lease that takes effect', hvac[1]['renderedText'])
+                    self.assertIn('amortization schedule continues without adjustment', hvac[1]['renderedText'])
+                    self.assertIn('no further installments shall accrue', hvac[1]['renderedText'])
+                    self.assertIn('remaining unamortized balance shall not become due', hvac[1]['renderedText'])
                     self.assertIn('excluded from CAM and Operating Expenses', hvac[1]['renderedText'])
                 if name == 'operating-expenses':
                     self.assertIn('full calendar months within the lease term', hvac[1]['renderedText'])
                     self.assertEqual(hvac[1]['expensePool']['kind'], 'operating-expenses')
                 if name in ('direct-amortized', 'operating-expenses'):
                     self.assertIn('estimated useful life', hvac[1]['renderedText'])
+                    self.assertEqual(hvac[1]['recovery']['amortizationBasis'], 'gaap-useful-life')
+                if name == 'operating-expenses':
+                    self.assertEqual(hvac[1]['clauseVersionId'], 'leaseforms.maintenance.expense-pool-capital-recovery@2')
                     self.assertIn('does not shorten the amortization period or accelerate the unpaid balance',
                                   hvac[1]['renderedText'])
-                    self.assertEqual(hvac[1]['recovery']['amortizationBasis'], 'gaap-useful-life')
+
+    def test_previous_profile_retains_direct_reimbursement_v2(self):
+        bundle = read_json(self.examples / 'direct-amortized.input.json')
+        profile = capital_profile(self.base, self.capital, profile_id='leaseforms.maintenance.profile@0.4.1')
+        markdown, manifest = assemble(bundle, self.library, profile)
+        recovery = next(item for item in manifest['instances'] if item['slotId'] == 'capital-recovery-hvac')
+        self.assertEqual(recovery['clauseVersionId'], 'leaseforms.maintenance.direct-capital-recovery@2')
+        self.assertIn('No installments carry into an extension.', recovery['renderedText'])
+        self.assertEqual(review(manifest, markdown, profile)['findings'], [])
 
     def test_cam_exclusion_applies_on_direct_pool_or_incorporation(self):
         risk = read_json(self.examples / 'cam-conflict.input.json')

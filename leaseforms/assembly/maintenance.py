@@ -487,12 +487,11 @@ def main():
                 profile = read_json(PROFILES / 'maintenance/maintenance-feature-profile.json')
                 config = read_json(PROFILES / 'maintenance/maintenance-actions-profile.json')
                 capital_config = read_json(PROFILES / 'maintenance/maintenance-capital-recovery-profile.json')
-                capital_profiles = (capital_config['id'], capital_config['previousProfileId'])
+                capital_profiles = capital_config['recoveryVersions']
                 if manifest['profileId'] in (config['id'], *capital_profiles):
                     profile = action_profile(profile, config)
                 if manifest['profileId'] in capital_profiles:
-                    profile = capital_profile(profile, capital_config,
-                                              historical=manifest['profileId'] == capital_config['previousProfileId'])
+                    profile = capital_profile(profile, capital_config, profile_id=manifest['profileId'])
             report = review(manifest, args.returned.read_text(encoding='utf-8'), profile)
             write_text(args.report, json_text(report))
     except (ValueError, KeyError, OSError) as error:

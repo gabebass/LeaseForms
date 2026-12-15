@@ -16,7 +16,9 @@ consumes the committed catalog and requires Node.js without a separate Python
 build step.
 
 The latest sample wording comes from the Python assembly examples. Historical
-previews are labeled illustrations and use fictional deal terms.
+previews are labeled illustrations and use fictional deal terms. The Direct
+reimbursement example shows the payment outcomes for v2 and v3 using the same
+fictional HVAC replacement, with and without a five-year extension.
 
 ## Run locally
 

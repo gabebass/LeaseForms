@@ -5,6 +5,7 @@ import { variants, type Version } from "@/standard/catalog";
 import { compare } from "@/standard/diff";
 import { discussionReady } from "@/standard/discussion";
 import FeedbackBoard from "./feedback";
+import WorkedExample from "./worked-example";
 
 type Query = { v?: string; view?: string; from?: string };
 const label = (version: Version) => "v" + version.number;
@@ -88,6 +89,7 @@ export default async function ClausePage({ params, searchParams }: {
             </div>
             <div className="clause-footer"><span>Clause version ID</span><code>{version.id}</code></div>
           </section>
+          <WorkedExample versions={view === "compare" && previous ? [previous, version] : [version]} />
           <FeedbackBoard key={version.id} version={version.id} label={label(version)} returnPath={selectedPath}
             viewer={viewer && { moderator: viewer.moderator }} available={discussionReady() && signInEnabled} />
         </div>
