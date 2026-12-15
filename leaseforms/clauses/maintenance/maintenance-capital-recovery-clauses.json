@@ -1,5 +1,5 @@
 {
-  "id": "leaseforms.maintenance.library@0.4.3",
+  "id": "leaseforms.maintenance.library@0.4.4",
   "baseLibraryId": "leaseforms.maintenance.library@0.3.1",
   "versions": [
     {
@@ -52,6 +52,18 @@
       "status": "draft",
       "sourceRefs": [],
       "text": "{feature} replacement reimbursement. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Tenant shall pay only the scheduled installments attributable to full calendar months within the Term, including any renewal or extension of this Lease that takes effect. Each installment is due with Base Rent for the applicable month. The amortization schedule continues without adjustment during any such renewal or extension. Upon expiration or earlier termination of this Lease, no further installments shall accrue, and the remaining unamortized balance shall not become due. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses."
+    },
+    {
+      "id": "leaseforms.maintenance.feature-allocation@3",
+      "variantId": "leaseforms.maintenance.feature-allocation",
+      "familyId": "crelease.maintenance",
+      "status": "draft",
+      "sourceRefs": [],
+      "requiresSlots": [
+        "feature-priority"
+      ],
+      "text": "{feature}. {maintain} shall perform and pay for routine maintenance. {repair} shall perform and pay for repairs. {replacement}",
+      "tenantPaysContractorNeglectQualifier": false
     }
   ]
 }

@@ -16,6 +16,14 @@ function path(slug: string, version: Version, view?: string, from?: Version) {
   return "/" + slug + "?" + query.toString();
 }
 
+function compareVersions(previous: Version, version: Version) {
+  const before = new Map(previous.alternatives.map(({ label, text }) => [label, text]));
+  const after = new Map(version.alternatives.map(({ label, text }) => [label, text]));
+  const labels = new Set([...before.keys(), ...after.keys()]);
+  if (!labels.size) return [{ title: "", ...compare(previous.text, version.text) }];
+  return [...labels].map((title) => ({ title, ...compare(before.get(title) ?? "", after.get(title) ?? "") }));
+}
+
 export default async function ClausePage({ params, searchParams }: {
   params: Promise<{ variant: string }>, searchParams: Promise<Query>,
 }) {
@@ -31,7 +39,7 @@ export default async function ClausePage({ params, searchParams }: {
   const selectedPath = path(variant, version, view, view === "compare" ? previous : undefined);
   const viewer = signInEnabled ? (await auth())?.standardViewer : undefined;
   async function logout() { "use server"; await signOut({ redirectTo: selectedPath }); }
-  const changes = view === "compare" && previous ? compare(previous.text, version.text) : undefined;
+  const comparisons = view === "compare" && previous ? compareVersions(previous, version) : [];
   const explanation = collection.explanation?.trim();
 
   return <>
@@ -72,20 +80,23 @@ export default async function ClausePage({ params, searchParams }: {
               {view === "preview" && <>
                 <div className="view-label">Sample lease wording <span>{label(version)}</span></div>
                 <p className="muted inset">{version.previewBasis === "historical-illustration" ? "Illustration using the historical draft with fictional deal terms." : "Rendered by LeaseForms using fictional deal terms."}</p>
-                {collection.alternatives.length ? collection.alternatives.map((item) =>
+                {version.alternatives.length ? version.alternatives.map((item) =>
                   <div key={item.label} className="alternate"><h3>{item.label}</h3><p className="legal">{item.text}</p></div>)
                   : <p className="legal">{version.preview}</p>}
               </>}
-              {view === "compare" && previous && changes && <>
+              {view === "compare" && previous && <>
                 <div className="view-label">Version comparison <span>{label(previous)} → {label(version)}</span></div>
-                <div className="compare-grid">
-                  <div><h3>From {label(previous)}</h3><p className="legal">
-                    {changes.previous.map((part, index) => part.changed ? <del key={index}>{part.text}</del> : <span key={index}>{part.text}</span>)}
-                  </p></div>
-                  <div><h3>To {label(version)}</h3><p className="legal">
-                    {changes.current.map((part, index) => part.changed ? <ins key={index}>{part.text}</ins> : <span key={index}>{part.text}</span>)}
-                  </p></div>
-                </div>
+                {comparisons.map((changes) => <div key={changes.title} className="alternate">
+                  {changes.title && <h3>{changes.title}</h3>}
+                  <div className="compare-grid">
+                    <div><h3>From {label(previous)}</h3><p className="legal">
+                      {changes.previous.map((part, index) => part.changed ? <del key={index}>{part.text}</del> : <span key={index}>{part.text}</span>)}
+                    </p></div>
+                    <div><h3>To {label(version)}</h3><p className="legal">
+                      {changes.current.map((part, index) => part.changed ? <ins key={index}>{part.text}</ins> : <span key={index}>{part.text}</span>)}
+                    </p></div>
+                  </div>
+                </div>)}
               </>}
             </div>
             <div className="clause-footer"><span>Clause version ID</span><code>{version.id}</code></div>

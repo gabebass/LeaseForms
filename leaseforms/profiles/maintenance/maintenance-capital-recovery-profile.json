@@ -1,19 +1,27 @@
 {
-  "id": "leaseforms.maintenance.profile@0.4.2",
+  "id": "leaseforms.maintenance.profile@0.4.3",
   "baseProfileId": "leaseforms.maintenance.profile@0.3.0",
-  "libraryId": "leaseforms.maintenance.library@0.4.3",
-  "recoveryVersions": {
+  "libraryId": "leaseforms.maintenance.library@0.4.4",
+  "clauseVersions": {
     "leaseforms.maintenance.profile@0.4.0": {
+      "feature-allocation": "leaseforms.maintenance.feature-allocation@2",
       "direct-amortized": "leaseforms.maintenance.direct-capital-recovery@1",
       "expense-pool": "leaseforms.maintenance.expense-pool-capital-recovery@1"
     },
     "leaseforms.maintenance.profile@0.4.1": {
+      "feature-allocation": "leaseforms.maintenance.feature-allocation@2",
       "direct-amortized": "leaseforms.maintenance.direct-capital-recovery@2",
       "expense-pool": "leaseforms.maintenance.expense-pool-capital-recovery@2"
     },
     "leaseforms.maintenance.profile@0.4.2": {
+      "feature-allocation": "leaseforms.maintenance.feature-allocation@2",
       "direct-amortized": "leaseforms.maintenance.direct-capital-recovery@3",
       "expense-pool": "leaseforms.maintenance.expense-pool-capital-recovery@2"
+    },
+    "leaseforms.maintenance.profile@0.4.3": {
+      "direct-amortized": "leaseforms.maintenance.direct-capital-recovery@3",
+      "expense-pool": "leaseforms.maintenance.expense-pool-capital-recovery@2",
+      "feature-allocation": "leaseforms.maintenance.feature-allocation@3"
     }
   }
 }

@@ -180,7 +180,9 @@ def assemble(bundle, library, profile, *, final=False):
         if parameters:
             choices = {action: decisions[path]['value'] for action, path in parameters.items()}
             allocation = choices.get('replace') if capital else None
-            sentence = replacement_sentence(allocation) if allocation else None
+            sentence = replacement_sentence(
+                allocation, tenant_pays_contractor_neglect_qualifier=version.get('tenantPaysContractorNeglectQualifier', True),
+            ) if allocation else None
             text = action_clause(template, slot['requiresFeature'], catalog, choices, replacement=sentence)
             context['actionAllocations'] = {
                 action: {'performer': party, 'costBearer': party, 'decisionId': decisions[parameters[action]]['id']}
@@ -487,7 +489,7 @@ def main():
                 profile = read_json(PROFILES / 'maintenance/maintenance-feature-profile.json')
                 config = read_json(PROFILES / 'maintenance/maintenance-actions-profile.json')
                 capital_config = read_json(PROFILES / 'maintenance/maintenance-capital-recovery-profile.json')
-                capital_profiles = capital_config['recoveryVersions']
+                capital_profiles = capital_config['clauseVersions']
                 if manifest['profileId'] in (config['id'], *capital_profiles):
                     profile = action_profile(profile, config)
                 if manifest['profileId'] in capital_profiles:

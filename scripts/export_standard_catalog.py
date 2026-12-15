@@ -34,7 +34,8 @@ def main():
          "The lease identifies who performs HVAC work and who pays the replacement invoice.",
          "Assume a $24,000 HVAC contractor invoice for an ordinary replacement. "
          "The landlord arranges the replacement in both options.\n\n"
-         "Landlord pays. The landlord pays the contractor, and the tenant pays $0 toward replacement.\n\n"
+         "Landlord pays. The landlord pays the contractor, and the tenant pays $0 toward ordinary replacement. "
+         "The tenant neglect qualifier applies if tenant neglect or omission necessitates replacement.\n\n"
          "Tenant pays contractor. The tenant pays the full $24,000 directly to the contractor."),
     ]:
         slots = examples[key]["clauseInstances"]
@@ -46,7 +47,20 @@ def main():
             if record["variantId"] != current["variantId"]:
                 continue
             is_current = record["id"] == current["id"]
-            if is_current:
+            alternatives = []
+            if key == "landlord-pays":
+                option_text = (
+                    {fixture: next(i["renderedText"] for i in examples[fixture]["clauseInstances"]
+                                   if i["slotId"] == "feature-hvac")
+                     for fixture in ("landlord-pays", "tenant-pays")}
+                    if is_current else examples["historicalReplacementExamples"][record["id"]]
+                )
+                alternatives = [
+                    {"label": label, "text": option_text[fixture]}
+                    for label, fixture in [("Landlord pays", "landlord-pays"), ("Tenant pays contractor", "tenant-pays")]
+                ]
+                preview = option_text["landlord-pays"]
+            elif is_current:
                 preview = item["renderedText"]
             else:
                 preview = record["text"].format(
@@ -57,17 +71,11 @@ def main():
                 "id": record["id"], "number": record["id"].split("@")[-1],
                 "status": record["status"], "current": is_current, "text": record["text"],
                 "preview": preview, "previewBasis": "assembled-fixture" if is_current else "historical-illustration",
+                "alternatives": alternatives,
             })
-        alternatives = []
-        if key == "landlord-pays":
-            alternatives = [
-                {"label": label, "text": next(i["renderedText"] for i in examples[fixture]["clauseInstances"]
-                                              if i["slotId"] == "feature-hvac")}
-                for label, fixture in [("Landlord pays", "landlord-pays"), ("Tenant pays contractor", "tenant-pays")]
-            ]
         variants.append({"slug": slug, "title": name, "description": description,
                          "explanation": explanation, "familyId": current["familyId"],
-                         "versions": versions, "alternatives": alternatives})
+                         "versions": versions})
     TARGET.parent.mkdir(exist_ok=True)
     TARGET.write_text(json.dumps(variants, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 

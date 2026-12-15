@@ -1,6 +1,6 @@
 # HVAC capital replacement examples
 
-Each fictional case keeps routine maintenance and repairs with the tenant. The landlord performs HVAC replacement in all four options. The invoice payer and recovery election determine the replacement and recovery clauses.
+Each fictional case keeps routine maintenance and repairs with the tenant. The landlord performs HVAC replacement in all four options. The invoice payer and recovery election determine the replacement and recovery clauses. Replacement responsibility v3 keeps the express Tenant neglect qualifier when the landlord pays the invoice. The tenant-paid option assigns the invoice directly to the tenant regardless of the reason for replacement.
 
 CAM has its own capital-cost exclusion in these examples. The separate Operating Expenses pool also generally excludes capital costs, with a confirmed, HVAC-specific exception for the operating-expense example. That exception does not change the CAM pool.
 
@@ -15,7 +15,7 @@ CAM has its own capital-cost exclusion in these examples. The separate Operating
 
 [Input](../../../../tests/fixtures/crelease/capital-replacement/tenant-pays.input.json)
 
-> HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform replacement when necessary. Tenant shall pay the contractor directly. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.
+> HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform replacement when necessary. Tenant shall pay the contractor directly. The invoice payer bears that cost without reimbursement or pass-through under this Lease.
 
 
 ## Landlord pays and tenant reimburses useful-life installments

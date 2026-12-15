@@ -30,9 +30,13 @@ class MaintenanceRecoveryTest(unittest.TestCase):
                 self.assertEqual(hvac, results[name]['clauseInstances'])
                 self.assertEqual(review(manifest, markdown, self.profile)['findings'], [])
                 self.assertEqual([i for i in manifest['releaseIssues'] if i.get('poolId')], [])
+                self.assertEqual(hvac[0]['clauseVersionId'], 'leaseforms.maintenance.feature-allocation@3')
+                if name == 'landlord-pays':
+                    self.assertIn('subject to the express Tenant neglect provisions', hvac[0]['renderedText'])
                 if name == 'tenant-pays':
                     self.assertIn('Landlord shall perform replacement', hvac[0]['renderedText'])
                     self.assertIn('Tenant shall pay the contractor directly', hvac[0]['renderedText'])
+                    self.assertNotIn('Tenant neglect', hvac[0]['renderedText'])
                 if name == 'direct-amortized':
                     self.assertEqual(hvac[1]['clauseVersionId'], 'leaseforms.maintenance.direct-capital-recovery@3')
                     self.assertIn('including any renewal or extension of this Lease that takes effect', hvac[1]['renderedText'])
@@ -59,6 +63,17 @@ class MaintenanceRecoveryTest(unittest.TestCase):
         self.assertEqual(recovery['clauseVersionId'], 'leaseforms.maintenance.direct-capital-recovery@2')
         self.assertIn('No installments carry into an extension.', recovery['renderedText'])
         self.assertEqual(review(manifest, markdown, profile)['findings'], [])
+
+    def test_previous_profile_retains_both_replacement_responsibility_v2_options(self):
+        profile = capital_profile(self.base, self.capital, profile_id='leaseforms.maintenance.profile@0.4.2')
+        archived = read_json(self.examples / 'results.json')['historicalReplacementExamples']
+        for name in ('landlord-pays', 'tenant-pays'):
+            with self.subTest(name=name):
+                markdown, manifest = assemble(read_json(self.examples / f'{name}.input.json'), self.library, profile)
+                hvac = next(i for i in manifest['instances'] if i['slotId'] == 'feature-hvac')
+                self.assertEqual(hvac['clauseVersionId'], 'leaseforms.maintenance.feature-allocation@2')
+                self.assertEqual(hvac['renderedText'], archived[hvac['clauseVersionId']][name])
+                self.assertEqual(review(manifest, markdown, profile)['findings'], [])
 
     def test_cam_exclusion_applies_on_direct_pool_or_incorporation(self):
         risk = read_json(self.examples / 'cam-conflict.input.json')

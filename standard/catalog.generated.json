@@ -13,7 +13,8 @@
         "current": true,
         "text": "{feature} replacement reimbursement. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Tenant shall pay only the scheduled installments attributable to full calendar months within the Term, including any renewal or extension of this Lease that takes effect. Each installment is due with Base Rent for the applicable month. The amortization schedule continues without adjustment during any such renewal or extension. Upon expiration or earlier termination of this Lease, no further installments shall accrue, and the remaining unamortized balance shall not become due. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses.",
         "preview": "HVAC systems replacement reimbursement. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Tenant shall pay only the scheduled installments attributable to full calendar months within the Term, including any renewal or extension of this Lease that takes effect. Each installment is due with Base Rent for the applicable month. The amortization schedule continues without adjustment during any such renewal or extension. Upon expiration or earlier termination of this Lease, no further installments shall accrue, and the remaining unamortized balance shall not become due. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses.",
-        "previewBasis": "assembled-fixture"
+        "previewBasis": "assembled-fixture",
+        "alternatives": []
       },
       {
         "id": "leaseforms.maintenance.direct-capital-recovery@2",
@@ -22,7 +23,8 @@
         "current": false,
         "text": "{feature} replacement reimbursement. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Tenant shall pay only installments attributable to full calendar months within the initial term, due with Base Rent for each such month. Expiration or earlier termination does not shorten the amortization period or accelerate the unpaid balance. No installments carry into an extension. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses.",
         "preview": "HVAC systems replacement reimbursement. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Tenant shall pay only installments attributable to full calendar months within the initial term, due with Base Rent for each such month. Expiration or earlier termination does not shorten the amortization period or accelerate the unpaid balance. No installments carry into an extension. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses.",
-        "previewBasis": "historical-illustration"
+        "previewBasis": "historical-illustration",
+        "alternatives": []
       },
       {
         "id": "leaseforms.maintenance.direct-capital-recovery@1",
@@ -31,10 +33,10 @@
         "current": false,
         "text": "{feature} replacement reimbursement. Tenant shall reimburse Landlord for the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement. Tenant shall pay that net amount, without interest, in equal installments over the full calendar months remaining in the initial term after the replacement is placed in service. The first installment is due with Base Rent for the first such month. If no full calendar month remains, no reimbursement is due under this provision. Future installments cease on earlier termination without acceleration and do not carry into an extension. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses.",
         "preview": "HVAC systems replacement reimbursement. Tenant shall reimburse Landlord for the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement. Tenant shall pay that net amount, without interest, in equal installments over the full calendar months remaining in the initial term after the replacement is placed in service. The first installment is due with Base Rent for the first such month. If no full calendar month remains, no reimbursement is due under this provision. Future installments cease on earlier termination without acceleration and do not carry into an extension. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses.",
-        "previewBasis": "historical-illustration"
+        "previewBasis": "historical-illustration",
+        "alternatives": []
       }
-    ],
-    "alternatives": []
+    ]
   },
   {
     "slug": "operating-expense-recovery",
@@ -50,7 +52,8 @@
         "current": true,
         "text": "{feature} replacement recovery. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Landlord may include in {pool} only the installments attributable to full calendar months within the lease term. Tenant shall pay only its allocable share of those installments under the {pool} provision. Expiration or earlier termination does not shorten the amortization period or accelerate the unpaid balance. Landlord shall recover the cost only through this pool, with no direct reimbursement or duplicate charge through another expense pool.{exception}",
         "preview": "HVAC systems replacement recovery. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Landlord may include in Operating Expenses only the installments attributable to full calendar months within the lease term. Tenant shall pay only its allocable share of those installments under the Operating Expenses provision. Expiration or earlier termination does not shorten the amortization period or accelerate the unpaid balance. Landlord shall recover the cost only through this pool, with no direct reimbursement or duplicate charge through another expense pool. For this replacement only, the eligible installment may be included despite any capital-cost exclusion in Operating Expenses.",
-        "previewBasis": "assembled-fixture"
+        "previewBasis": "assembled-fixture",
+        "alternatives": []
       },
       {
         "id": "leaseforms.maintenance.expense-pool-capital-recovery@1",
@@ -59,36 +62,55 @@
         "current": false,
         "text": "{feature} replacement recovery. Landlord may include in {pool} the equal monthly installments of the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement. The net cost is amortized without interest over {months} months beginning with the first full calendar month after the replacement is placed in service. Tenant shall pay only the share allocable to Tenant under the {pool} provision for installments attributable to the lease term. Unrecovered amounts do not accelerate at expiration or earlier termination. Landlord shall recover the cost only through this pool, with no direct reimbursement or duplicate charge through another expense pool.{exception}",
         "preview": "HVAC systems replacement recovery. Landlord may include in Operating Expenses the equal monthly installments of the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement. The net cost is amortized without interest over 120 months beginning with the first full calendar month after the replacement is placed in service. Tenant shall pay only the share allocable to Tenant under the Operating Expenses provision for installments attributable to the lease term. Unrecovered amounts do not accelerate at expiration or earlier termination. Landlord shall recover the cost only through this pool, with no direct reimbursement or duplicate charge through another expense pool. For this replacement only, the eligible installment may be included despite any capital-cost exclusion in Operating Expenses.",
-        "previewBasis": "historical-illustration"
+        "previewBasis": "historical-illustration",
+        "alternatives": []
       }
-    ],
-    "alternatives": []
+    ]
   },
   {
     "slug": "replacement-responsibility",
     "title": "Replacement responsibility",
     "description": "The lease identifies who performs HVAC work and who pays the replacement invoice.",
-    "explanation": "Assume a $24,000 HVAC contractor invoice for an ordinary replacement. The landlord arranges the replacement in both options.\n\nLandlord pays. The landlord pays the contractor, and the tenant pays $0 toward replacement.\n\nTenant pays contractor. The tenant pays the full $24,000 directly to the contractor.",
+    "explanation": "Assume a $24,000 HVAC contractor invoice for an ordinary replacement. The landlord arranges the replacement in both options.\n\nLandlord pays. The landlord pays the contractor, and the tenant pays $0 toward ordinary replacement. The tenant neglect qualifier applies if tenant neglect or omission necessitates replacement.\n\nTenant pays contractor. The tenant pays the full $24,000 directly to the contractor.",
     "familyId": "crelease.maintenance",
     "versions": [
       {
-        "id": "leaseforms.maintenance.feature-allocation@2",
-        "number": "2",
+        "id": "leaseforms.maintenance.feature-allocation@3",
+        "number": "3",
         "status": "draft",
         "current": true,
         "text": "{feature}. {maintain} shall perform and pay for routine maintenance. {repair} shall perform and pay for repairs. {replacement}",
         "preview": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
-        "previewBasis": "assembled-fixture"
-      }
-    ],
-    "alternatives": [
-      {
-        "label": "Landlord pays",
-        "text": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section."
+        "previewBasis": "assembled-fixture",
+        "alternatives": [
+          {
+            "label": "Landlord pays",
+            "text": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section."
+          },
+          {
+            "label": "Tenant pays contractor",
+            "text": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform replacement when necessary. Tenant shall pay the contractor directly. The invoice payer bears that cost without reimbursement or pass-through under this Lease."
+          }
+        ]
       },
       {
-        "label": "Tenant pays contractor",
-        "text": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform replacement when necessary. Tenant shall pay the contractor directly. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section."
+        "id": "leaseforms.maintenance.feature-allocation@2",
+        "number": "2",
+        "status": "draft",
+        "current": false,
+        "text": "{feature}. {maintain} shall perform and pay for routine maintenance. {repair} shall perform and pay for repairs. {replacement}",
+        "preview": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
+        "previewBasis": "historical-illustration",
+        "alternatives": [
+          {
+            "label": "Landlord pays",
+            "text": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section."
+          },
+          {
+            "label": "Tenant pays contractor",
+            "text": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform replacement when necessary. Tenant shall pay the contractor directly. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section."
+          }
+        ]
       }
     ]
   }

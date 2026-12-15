@@ -110,13 +110,13 @@ def capital_profile(base, config, *, profile_id=None):
     profile = deepcopy(base)
     profile_id = profile_id or config['id']
     profile.update(id=profile_id, capitalRecovery=True)
-    versions = config['recoveryVersions'][profile_id]
+    versions = config['clauseVersions'][profile_id]
     slots = []
     for slot in profile['slots']:
         slots.append(slot)
         if not slot.get('actionParameters'):
             continue
-        slot['select'][0]['versionId'] = 'leaseforms.maintenance.feature-allocation@2'
+        slot['select'][0]['versionId'] = versions['feature-allocation']
         feature = slot['requiresFeature']
         slots.append({
             'id': f'capital-recovery-{feature}',
@@ -131,14 +131,18 @@ def capital_profile(base, config, *, profile_id=None):
     return profile
 
 
-def replacement_sentence(allocation):
+def replacement_sentence(allocation, *, tenant_pays_contractor_neglect_qualifier=True):
     performer, payer = (allocation[key].title() for key in ('performer', 'invoicePayer'))
     if performer == payer:
         sentence = f'{performer} shall perform and pay for replacement when necessary.'
     else:
         sentence = f'{performer} shall perform replacement when necessary. {payer} shall pay the contractor directly.'
     if allocation['recovery']['method'] == 'none':
-        sentence += ' The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.'
+        sentence += ' The invoice payer bears that cost without reimbursement or pass-through under this Lease'
+        tenant_pays_contractor = payer == 'Tenant' and performer != payer
+        if not tenant_pays_contractor or tenant_pays_contractor_neglect_qualifier:
+            sentence += ', subject to the express Tenant neglect provisions of this section'
+        sentence += '.'
     return sentence
 
 

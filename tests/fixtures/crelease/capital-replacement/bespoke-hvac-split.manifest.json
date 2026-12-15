@@ -4,10 +4,10 @@
   "transactionId": "multi-lease",
   "transactionRevisionId": "multi-lease@hvac-bespoke-split",
   "inputSha256": "845af84ec251e805e33d12b098336651ab8d9d430d57ba9651ab36981dc9cb7b",
-  "profileId": "leaseforms.maintenance.profile@0.4.2",
-  "profileSha256": "ed7078e570c332f523b94e57b7195448a738e71b42506f11de110cecceeed35b",
-  "libraryId": "leaseforms.maintenance.library@0.4.4-bespoke",
-  "librarySha256": "c68b6183b283cabdf5a5c60b7f693cc1e407e82c2713f52698a15cb37f171196",
+  "profileId": "leaseforms.maintenance.profile@0.4.3",
+  "profileSha256": "3eaec788ed9c8fcde13bc6be70e9b0d5b7af7e639c4b01a8e62d34ce9f23eb04",
+  "libraryId": "leaseforms.maintenance.library@0.4.5-bespoke",
+  "librarySha256": "83f9924a3d197397980cc3fe892493eeb71b6513e2af0dbaa1dc7eaa5c4d6dd2",
   "documentSha256": "200f247469800c7f95947db897031ec5784908fc8cd1c3e474ef1ff665432585",
   "decisions": [
     {
@@ -360,7 +360,7 @@
       "slotId": "feature-loading-docks",
       "familyId": "crelease.maintenance",
       "variantId": "leaseforms.maintenance.feature-allocation",
-      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@3",
       "classification": "unverified",
       "renderedText": "Loading docks. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
       "renderedSha256": "a325ea6191ad1b9de1c0de1d3be994d514f581b1c09e157e7f496452d4dfacc5",
@@ -398,7 +398,7 @@
       "slotId": "feature-dock-bumpers",
       "familyId": "crelease.maintenance",
       "variantId": "leaseforms.maintenance.feature-allocation",
-      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@3",
       "classification": "unverified",
       "renderedText": "Dock bumpers. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
       "renderedSha256": "087fbc47dd295cde5eb957e14dec1855d47c7ffc260cd3d14fa8af15cd5b7f62",
@@ -436,7 +436,7 @@
       "slotId": "feature-overhead-doors",
       "familyId": "crelease.maintenance",
       "variantId": "leaseforms.maintenance.feature-allocation",
-      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@3",
       "classification": "unverified",
       "renderedText": "Overhead doors. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
       "renderedSha256": "ea579c8606881e8e0393fb8cf14e49f6308a47fdcc4a04b51006725816846334",
@@ -474,7 +474,7 @@
       "slotId": "feature-electrical",
       "familyId": "crelease.maintenance",
       "variantId": "leaseforms.maintenance.feature-allocation",
-      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@3",
       "classification": "unverified",
       "renderedText": "Electrical systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
       "renderedSha256": "968a424254f84dcc4bff303b2f455fcbdb1ac1486c58af4c0dbe1496723244eb",
@@ -561,7 +561,7 @@
       "slotId": "feature-fire-sprinkler-heads",
       "familyId": "crelease.maintenance",
       "variantId": "leaseforms.maintenance.feature-allocation",
-      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@3",
       "classification": "unverified",
       "renderedText": "Fire sprinkler heads. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
       "renderedSha256": "e63721e86ae0b6db8fbc5626a595f6a3a2838f6a1e155c5b641fba67754f2da3",
@@ -599,7 +599,7 @@
       "slotId": "feature-smoke-detectors",
       "familyId": "crelease.maintenance",
       "variantId": "leaseforms.maintenance.feature-allocation",
-      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@3",
       "classification": "unverified",
       "renderedText": "Smoke detectors. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
       "renderedSha256": "195aaa6276811544b34a51d540f4ecade4d86c5c92c27d3a84dfd62a23d1cc4f",
@@ -829,7 +829,7 @@
     {
       "slotId": "feature-loading-docks",
       "state": "selected",
-      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@3",
       "decisionIds": [
         "multi-loading-docks-maintain",
         "multi-loading-docks-repair",
@@ -872,7 +872,7 @@
     {
       "slotId": "feature-dock-bumpers",
       "state": "selected",
-      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@3",
       "decisionIds": [
         "multi-dock-bumpers-maintain",
         "multi-dock-bumpers-repair",
@@ -931,7 +931,7 @@
     {
       "slotId": "feature-overhead-doors",
       "state": "selected",
-      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@3",
       "decisionIds": [
         "multi-overhead-doors-maintain",
         "multi-overhead-doors-repair",
@@ -1006,7 +1006,7 @@
     {
       "slotId": "feature-electrical",
       "state": "selected",
-      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@3",
       "decisionIds": [
         "multi-electrical-maintain",
         "multi-electrical-repair",
@@ -1119,7 +1119,7 @@
     {
       "slotId": "feature-fire-sprinkler-heads",
       "state": "selected",
-      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@3",
       "decisionIds": [
         "multi-fire-sprinkler-heads-maintain",
         "multi-fire-sprinkler-heads-repair",
@@ -1194,7 +1194,7 @@
     {
       "slotId": "feature-smoke-detectors",
       "state": "selected",
-      "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+      "clauseVersionId": "leaseforms.maintenance.feature-allocation@3",
       "decisionIds": [
         "multi-smoke-detectors-maintain",
         "multi-smoke-detectors-repair",

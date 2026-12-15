@@ -20,7 +20,7 @@
         "slotId": "feature-hvac",
         "familyId": "crelease.maintenance",
         "variantId": "leaseforms.maintenance.feature-allocation",
-        "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+        "clauseVersionId": "leaseforms.maintenance.feature-allocation@3",
         "classification": "unverified",
         "renderedText": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
         "renderedSha256": "8b840f716be40af559daf2cdf9f24522d020907a636027ce7de3d1a4fe6b035e",
@@ -78,10 +78,10 @@
         "slotId": "feature-hvac",
         "familyId": "crelease.maintenance",
         "variantId": "leaseforms.maintenance.feature-allocation",
-        "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+        "clauseVersionId": "leaseforms.maintenance.feature-allocation@3",
         "classification": "unverified",
-        "renderedText": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform replacement when necessary. Tenant shall pay the contractor directly. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
-        "renderedSha256": "ec24216c4d4b4c9f79f4b173b3548aa5d168b8a69c6d3ec0cc5265df65d7c3ad",
+        "renderedText": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform replacement when necessary. Tenant shall pay the contractor directly. The invoice payer bears that cost without reimbursement or pass-through under this Lease.",
+        "renderedSha256": "eedc957fe48a8ecdabe72b52e460d6529643ee4b7c621f9989542582a8da4295",
         "decisionIds": [
           "multi-hvac-maintain",
           "multi-hvac-repair",
@@ -138,7 +138,7 @@
         "slotId": "feature-hvac",
         "familyId": "crelease.maintenance",
         "variantId": "leaseforms.maintenance.feature-allocation",
-        "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+        "clauseVersionId": "leaseforms.maintenance.feature-allocation@3",
         "classification": "unverified",
         "renderedText": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform and pay for replacement when necessary.",
         "renderedSha256": "74428509227329b113d2804d280408381a905a764b2785cbebfe7aac78136505",
@@ -223,7 +223,7 @@
         "slotId": "feature-hvac",
         "familyId": "crelease.maintenance",
         "variantId": "leaseforms.maintenance.feature-allocation",
-        "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+        "clauseVersionId": "leaseforms.maintenance.feature-allocation@3",
         "classification": "unverified",
         "renderedText": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform and pay for replacement when necessary.",
         "renderedSha256": "74428509227329b113d2804d280408381a905a764b2785cbebfe7aac78136505",
@@ -323,7 +323,7 @@
         "slotId": "feature-hvac",
         "familyId": "crelease.maintenance",
         "variantId": "leaseforms.maintenance.feature-allocation",
-        "clauseVersionId": "leaseforms.maintenance.feature-allocation@2",
+        "clauseVersionId": "leaseforms.maintenance.feature-allocation@3",
         "classification": "unverified",
         "renderedText": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform and pay for replacement when necessary.",
         "renderedSha256": "74428509227329b113d2804d280408381a905a764b2785cbebfe7aac78136505",
@@ -404,5 +404,11 @@
         ]
       }
     ]
+  },
+  "historicalReplacementExamples": {
+    "leaseforms.maintenance.feature-allocation@2": {
+      "landlord-pays": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform and pay for replacement when necessary. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section.",
+      "tenant-pays": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform replacement when necessary. Tenant shall pay the contractor directly. The invoice payer bears that cost without reimbursement or pass-through under this Lease, subject to the express Tenant neglect provisions of this section."
+    }
   }
 }
