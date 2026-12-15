@@ -23,9 +23,19 @@ def main():
          "The tenant reimburses the landlord directly for eligible HVAC replacement costs. "
          "The clause version determines how installments are calculated and whether they continue into an extension."),
         ("operating-expense-recovery", "Operating expense recovery", "operating-expenses",
-         "Landlord pays up front and recovers eligible installments through the selected expense pool.", ""),
+         "Landlord pays up front and recovers eligible installments through the selected expense pool.",
+         "The landlord pays for the HVAC replacement. If the lease allows this cost in Operating Expenses, "
+         "the tenant pays its share of each eligible installment through Operating Expenses.\n\n"
+         "Assume a $24,000 eligible net cost, 120 monthly installments, and a 25% tenant share. "
+         "The landlord includes $200 per eligible month in the pool. The tenant pays $50 a month, or $1,800 over "
+         "36 eligible months. In v2, the 120 months represent an assumed ten-year useful life. "
+         "In the v1 preview, 120 months is the stated amortization period."),
         ("replacement-responsibility", "Replacement responsibility", "landlord-pays",
-         "The lease identifies who performs HVAC work and who pays the replacement invoice.", ""),
+         "The lease identifies who performs HVAC work and who pays the replacement invoice.",
+         "Assume a $24,000 HVAC contractor invoice for an ordinary replacement. "
+         "The landlord arranges the replacement in both options.\n\n"
+         "Landlord pays. The landlord pays the contractor, and the tenant pays $0 toward replacement.\n\n"
+         "Tenant pays contractor. The tenant pays the full $24,000 directly to the contractor."),
     ]:
         slots = examples[key]["clauseInstances"]
         item = next(i for i in slots if i["slotId"] == (
