@@ -1,3 +1,4 @@
+import { migrateFields } from "./fields.mjs";
 import { rekey } from "./rekey.mjs";
 import { readFileSync, mkdirSync } from "node:fs";
 import { createServer } from "node:http";
@@ -14,6 +15,7 @@ await db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
 import { migrateVisibility } from "./visibility.mjs";
 await rekey(db);
 await migrateVisibility(db);
+await migrateFields(db);
 const server = createServer(async (req, res) => {
   if (req.method !== "GET" || !["/catalog", "/clauses"].includes(req.url)) return res.writeHead(404).end();
   try {

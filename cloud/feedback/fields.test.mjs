@@ -1,0 +1,40 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { PGlite } from "@electric-sql/pglite";
+import { migrate } from "./migrate.mjs";
+import { importR107 } from "./import-r107.mjs";
+import { rekey } from "./rekey.mjs";
+import { migrateVisibility } from "./visibility.mjs";
+import { migrateFields } from "./fields.mjs";
+import { clauseResponse } from "./clauses.mjs";
+
+test("shared fields preserve reader snapshots, ordering, type safety and revision pins", async t => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  await migrate(db);
+  await importR107(db);
+  await db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
+  await rekey(db);
+  await migrateVisibility(db);
+  const before = await Promise.all(["/catalog","/clauses"].map(path => clauseResponse(db,path)));
+  assert.equal((await migrateFields(db,true)).definitions,127);
+  assert.equal((await db.query("SELECT to_regclass('standard_clause_fields') AS tbl")).rows[0].tbl,null);
+  const stats = await migrateFields(db);
+  assert.equal(stats.bindings,210);
+  assert.equal(stats.versions,56);
+  assert.equal((await migrateFields(db)).created,false);
+  assert.deepEqual(await Promise.all(["/catalog","/clauses"].map(path => clauseResponse(db,path))),before);
+  const count = await db.query("SELECT count(*) FROM standard_clause_fields WHERE field_id='Lessor Type'");
+  assert.equal(Number(count.rows[0].count),2);
+  await assert.rejects(db.query("DELETE FROM standard_field_definitions WHERE field_id='Lessor Type'"),/revision/);
+  await assert.rejects(db.query("SELECT standard_resolve_fields($1)", ['{"unknown":1}']),/Unknown/);
+  await db.query(`INSERT INTO standard_field_definitions VALUES ('Lessor Type',2,'multipleChoice','["Example"]')`);
+  await db.query(`INSERT INTO standard_clause_versions(id,library_path,position,family_id,wording,metadata)
+    SELECT 'test@2',library_path,100,family_id,wording,'{"hotdocs":{"fieldRefs":{"Lessor Type":2}}}'
+    FROM standard_clause_versions WHERE id='leaseforms.preamble@1'`);
+  const result = await db.query(`SELECT id,metadata #> '{hotdocs,fields,Lessor Type,options}' AS options
+    FROM standard_clause_versions WHERE id IN ('leaseforms.preamble@1','test@2') ORDER BY id`);
+  assert.deepEqual(result.rows.map(row=>row.options),[["Individual","Entity"],["Example"]]);
+  assert.equal((await migrateFields(db)).bindings,211);
+});

@@ -117,6 +117,25 @@ new table and rolled back its creation. Ownership stays with the creator.
 
 See [PostgreSQL default privileges](https://www.postgresql.org/docs/16/sql-alterdefaultprivileges.html).
 
+## Shared field library
+
+Run `node cloud/feedback/fields.mjs` after the visibility migration with the same PostgreSQL environment. The default transaction rolls back. Use `--apply` to commit. The marker `shared-fields-v1` makes reruns verify the existing library. Local SQL startup applies this step automatically. In Cloud SQL the application role `leaseforms_feedback` created the objects in `public`. Verification confirmed table privileges for `postgres`.
+
+Each row in `standard_field_definitions` defines a field ID and immutable revision with its type and ordered answer options. Each row in `standard_clause_fields` pins one revision and position per clause version. The initial migration verified 210 bindings and 127 definitions against the existing snapshots, including field order. The migration stops on conflicting definitions.
+
+Use this query to list fields and the clauses that reference them.
+
+```sql
+SELECT d.field_id, d.revision, d.field_type, d.options,
+       array_agg(c.version_id ORDER BY c.version_id) FILTER (WHERE c.version_id IS NOT NULL) AS clauses
+FROM standard_field_definitions d
+LEFT JOIN standard_clause_fields c ON (c.field_id,c.field_revision)=(d.field_id,d.revision)
+GROUP BY d.field_id,d.revision
+ORDER BY d.field_id,d.revision;
+```
+
+The SQL insert trigger inherits the parent's ordered references on publication. For new clauses an importer can supply an ordered JSON object such as `{"Lessor Type":1,"Lessor Name":1}` under `metadata.hotdocs.fieldRefs`. Supply compatible visibility rules separately. The trigger resolves the shared definitions into the frozen `fields` snapshot used by existing clients. Omit the snapshot when changing references. Conflicting snapshots are rejected. Use a new field revision and a new reviewed clause version for type or choice changes. Labels, guidance and conditions remain per clause. This library stores definitions only. Separate deal intake work is needed to store answers by party and occurrence.
+
 ## Clause question visibility
 
 In **Manage clauses**, choose a configurable clause and open **Questions**. Choose an existing field, edit its label and guidance, then choose **Always**, **When conditions match** or **Never**. Conditions within a group must all match. Alternative groups let any group match. Only existing elections in this clause can drive a condition. Check the preview for unanswered details and omitted wording, especially after hiding a question. Reset restores the selected question from the base version.

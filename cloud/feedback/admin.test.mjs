@@ -1,3 +1,4 @@
+import { migrateFields } from "./fields.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -18,6 +19,7 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   await db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
   await rekey(db);
   await migrateVisibility(db);
+  await migrateFields(db);
   const owner = randomUUID(), other = randomUUID();
   for (const id of [owner, other])
     await db.query("INSERT INTO standard_accounts VALUES ($1,$2,'Test','unused',true)", [id, id]);
