@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 
+from leaseforms.assembly.approval import approved_version
 from leaseforms.assembly.cam import confirmed_value, join_labels, render_cam
 
 
@@ -64,7 +65,7 @@ def render_operating_expenses(transaction, library):
         instance = {'slotId': 'operating-expense-recovery', 'familyId': version['familyId'],
                     'clauseVersionId': version['id'], 'renderedText': text,
                     'renderedSha256': sha256(text.encode('utf-8')).hexdigest(), 'status': version['status']}
-        if version['status'] != 'approved':
+        if not approved_version(version):
             issues.append({'code': 'operating-expense-clause-approval-pending', 'severity': 'block',
                            'message': 'The selected Operating Expenses clause is a draft pending approval.'})
     return {'libraryId': library['id'], 'ruleVersion': library['ruleVersion'], 'outcome': outcome,

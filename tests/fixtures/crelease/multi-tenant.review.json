@@ -19,11 +19,6 @@
       "message": "The source lease says semi-annual service and the interview guidance says quarterly. Confirm cadence before release."
     },
     {
-      "code": "clause-approval-pending",
-      "severity": "block",
-      "message": "Selected source-derived clause versions require attorney approval."
-    },
-    {
       "code": "assembly-profile-approval-pending",
       "severity": "block",
       "message": "The assembly profile requires approval before final release."
@@ -35,8 +30,8 @@
       "severity": "block",
       "slotId": "tenant-systems",
       "clauseVersionId": "r107.maintenance.systems-tenant-multi@source-1",
-      "baselineClassification": "unverified",
-      "classification": "unverified",
+      "baselineClassification": "standard-election",
+      "classification": "modified-standard",
       "message": "The returned tenant systems clause deletes the shared feeder or bus pipe and line exclusion.",
       "expectedSha256": "ba718a7b0a478b928ac7e6c0d14ccf7333d8c9a2a096f1307bb35861fe8ce8a4",
       "observedSha256": "ecf1479557f2c3c59e3b365e9f8612414594572c590803ca09c628e4fbbf28d6",

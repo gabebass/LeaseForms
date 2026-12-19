@@ -253,6 +253,19 @@
         "status": {"enum": ["draft", "agreed", "executed", "amended"]}, "signedDate": {"$ref": "#/$defs/date"},
         "maintenanceAllocationMode": {"enum": ["per-feature", "per-feature-with-recovery"]},
         "expensePools": {"type": "array", "items": {"$ref": "#/$defs/expensePool"}},
+        "security": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "deposit": {
+              "type": "object", "additionalProperties": false,
+              "properties": {
+                "required": {"type": "boolean"},
+                "amountText": {"type": "string"},
+                "evidenceRef": {"type": "string"}
+              }
+            }
+          }
+        },
         "commonAreaCosts": {"$ref": "#/$defs/commonAreaCosts"},
         "operatingExpenseRecovery": {"$ref": "#/$defs/operatingExpenseRecovery"},
         "parties": {"type": "array", "items": {"$ref": "#/$defs/party"}},

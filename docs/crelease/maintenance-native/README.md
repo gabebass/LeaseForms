@@ -8,7 +8,7 @@ The maintenance section assembles from a native [versioned clause library](../..
 - [Multi-tenant preview](multi-tenant.md) and [manifest](../../../tests/fixtures/crelease/multi-tenant.manifest.json). The landlord handles structure and landscape. The tenant handles interior and covered building systems. The systems clause includes the shared-feed exclusion, and the HVAC service agreement is included.
 - [Returned multi-tenant draft](multi-tenant-returned.md) and [review report](../../../tests/fixtures/crelease/multi-tenant.review.json). The returned draft removes the shared-feed exclusion. Review raises a blocking `shared-feed-exclusion-deleted` finding at the `tenant-systems` slot. The report includes the expected clause version, the original property-type and systems elections, the removed text, and the exact before-and-after comparison.
 
-The library holds 20 source-derived clause versions. The profile keeps the single- and multi-tenant systems variants in the same lease structure, with separate landlord and tenant lead-ins. The manifests pin the exact input, profile, library and output digests, and record which slots were selected or omitted. Every source-derived clause in these examples remains pending approval. The multi-tenant example also carries a release blocker for the semi-annual clause versus quarterly source guidance. Release approval is independent of whether a returned draft matches its baseline.
+The library holds 20 source-derived clause versions. The profile keeps the single- and multi-tenant systems variants in the same lease structure, with separate landlord and tenant lead-ins. The manifests pin the exact input, profile, library and output digests, and record which slots were selected or omitted. The owner approved the unchanged R107 wording under the [baseline policy](../approval-policy.md). The multi-tenant example also carries a release blocker for the semi-annual clause versus quarterly source guidance. Release approval is independent of whether a returned draft matches its baseline.
 
 ## Premises features
 
@@ -44,8 +44,8 @@ $out = Join-Path ([System.IO.Path]::GetTempPath()) ("crelease-bespoke-" + [guid]
 New-Item -ItemType Directory -Path $out | Out-Null
 python -m leaseforms.assembly.maintenance assemble "$fixture" "$out/draft.md" "$out/draft.manifest.json"
 python -m leaseforms.assembly.maintenance review "$out/draft.manifest.json" "$out/draft.md" "$out/review.json"
-# After reviewing the exact draft, use your reviewer ID and approval reference.
-python -m leaseforms.assembly.maintenance approve-bespoke "$fixture" hvac-replacement-split "$out/approved.input.json" --reviewer "reviewer-id" --evidence "approval-reference"
+# After the owner approves the exact draft, record the owner decision and evidence reference.
+python -m leaseforms.assembly.maintenance approve-bespoke "$fixture" hvac-replacement-split "$out/approved.input.json" --reviewer "owner" --evidence "approval-reference"
 python -m leaseforms.assembly.maintenance assemble "$out/approved.input.json" "$out/approved.md" "$out/approved.manifest.json"
 ```
 

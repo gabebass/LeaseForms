@@ -48,15 +48,9 @@
       "clauseVersionId": "leaseforms.cam.separate-fixed-share@1",
       "renderedText": "Common Area Maintenance. Tenant shall pay as Additional Rent 20% of the costs incurred by Landlord to operate and maintain the private roads, shared parking areas, and shared stormwater facilities serving the premises, subject to the Common Area Maintenance exclusions set out in this Lease.",
       "renderedSha256": "4625466a6c8ea537e87a461090b4ecbc4784098df199adc0a76a93ae2a587b5e",
-      "status": "draft"
+      "status": "approved"
     },
-    "releaseIssues": [
-      {
-        "code": "cam-clause-approval-pending",
-        "severity": "block",
-        "message": "The selected CAM clause is a draft pending approval."
-      }
-    ]
+    "releaseIssues": []
   },
   "multi-tenant-base-rent": {
     "transactionRevisionId": "multi-tenant-base-rent@1",
@@ -86,14 +80,8 @@
       "clauseVersionId": "leaseforms.cam.included-in-base-rent@1",
       "renderedText": "Common-area costs included in Base Rent. Base Rent includes the costs of operating and maintaining the common hallways, common restrooms, and shared parking areas serving the premises. Landlord shall not charge Tenant separately for those costs through Common Area Maintenance, Operating Expenses, or any other additional charge.",
       "renderedSha256": "179ea1fa1f607a3d0f28323d46228f4382cb9d50c216ab866c43a617501271c1",
-      "status": "draft"
+      "status": "approved"
     },
-    "releaseIssues": [
-      {
-        "code": "cam-clause-approval-pending",
-        "severity": "block",
-        "message": "The selected CAM clause is a draft pending approval."
-      }
-    ]
+    "releaseIssues": []
   }
 }

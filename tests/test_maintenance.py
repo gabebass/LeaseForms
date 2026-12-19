@@ -65,11 +65,10 @@ class MaintenanceTest(unittest.TestCase):
             assemble(self.multi, self.library, self.profile)
 
     def test_final_release_requires_approval_and_resolved_checks(self):
-        with self.assertRaisesRegex(ValueError, 'clause-approval-pending'):
+        with self.assertRaisesRegex(ValueError, 'assembly-profile-approval-pending'):
             assemble(self.single, self.library, self.profile, final=True)
-        for version in self.library['versions']:
-            version.update(status='approved', approvalRef='test-only',
-                           approvedTextSha256=fingerprint(version['text']))
+        _, preview = assemble(self.single, self.library, self.profile)
+        self.assertNotIn('clause-approval-pending', [i['code'] for i in preview['releaseIssues']])
         self.profile.update(status='approved', approvalRef='test-only')
         _, result = assemble(self.single, self.library, self.profile, final=True)
         self.assertEqual(result['mode'], 'final')

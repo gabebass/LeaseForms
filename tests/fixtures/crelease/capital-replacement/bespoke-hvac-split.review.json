@@ -27,12 +27,7 @@
       "slotId": "bespoke-hvac-replacement-split",
       "bespokeClauseId": "hvac-replacement-split",
       "targetPath": "maintenance.features.hvac.replace",
-      "message": "Reviewer approval is required for this bespoke replacement clause."
-    },
-    {
-      "code": "clause-approval-pending",
-      "severity": "block",
-      "message": "Selected source-derived clause versions require attorney approval."
+      "message": "Owner approval is required for this bespoke replacement clause."
     },
     {
       "code": "assembly-profile-approval-pending",

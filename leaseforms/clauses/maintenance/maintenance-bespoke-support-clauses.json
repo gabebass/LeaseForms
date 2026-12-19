@@ -6,10 +6,15 @@
       "id": "leaseforms.maintenance.feature-maintenance-and-repair@1",
       "variantId": "leaseforms.maintenance.feature-maintenance-and-repair",
       "familyId": "crelease.maintenance",
-      "status": "draft",
+      "status": "approved",
       "sourceRefs": [],
-      "requiresSlots": ["feature-priority"],
-      "text": "{feature}. {maintain} shall perform and pay for routine maintenance. {repair} shall perform and pay for repairs."
+      "requiresSlots": [
+        "feature-priority"
+      ],
+      "text": "{feature}. {maintain} shall perform and pay for routine maintenance. {repair} shall perform and pay for repairs.",
+      "reviewerId": "owner",
+      "approvalRef": "owner-2026-12-18-all-26",
+      "approvedTextSha256": "5311e4ef5ecd0c76b9d9430c294b7b40806e21f51e1626fcbd4e4fd16aa8006b"
     }
   ]
 }

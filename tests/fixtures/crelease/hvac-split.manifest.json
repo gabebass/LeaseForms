@@ -7,7 +7,7 @@
   "profileId": "leaseforms.maintenance.profile@0.3.0",
   "profileSha256": "be64da275cba78cacf04956ac69ff388287d426977fb3829b3cc3c0c9d6a6fb2",
   "libraryId": "leaseforms.maintenance.library@0.3.1",
-  "librarySha256": "b662f286f445bb3ce1c7e97cd4028cff183172a9e81788db340866a583348dd7",
+  "librarySha256": "361726c3a1e0397e006fcdda2d7ac4efe0519363f4ee311c294d8a6219d455d9",
   "documentSha256": "d2ef5cfa3fe32a65b84dc8126c0641e73016f09f733630aa10dfd87456b62b1d",
   "decisions": [
     {
@@ -225,7 +225,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "r107.maintenance.heading",
       "clauseVersionId": "r107.maintenance.heading@source-1",
-      "classification": "unverified",
+      "classification": "standard",
       "renderedText": "MAINTENANCE AND REPAIRS. ",
       "renderedSha256": "e75b99c0a64f9a50bdfb43aad43d4f210dd6f4bedc8ffbb49053770ce5d82be2",
       "decisionIds": [],
@@ -238,7 +238,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "r107.maintenance.landlord-intro",
       "clauseVersionId": "r107.maintenance.landlord-intro@source-1",
-      "classification": "unverified",
+      "classification": "standard",
       "renderedText": "Landlord’s Duty to Maintain, Repair and Replace. Landlord shall, at Landlord’s own cost, maintain and make all necessary repairs and replacements to the following:",
       "renderedSha256": "32b5dfd02eaecce50c30d5dcc1fe42725910810df29f302e98bc7cc05427654f",
       "decisionIds": [],
@@ -251,7 +251,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "r107.maintenance.structure-landlord",
       "clauseVersionId": "r107.maintenance.structure-landlord@source-1",
-      "classification": "unverified",
+      "classification": "standard-election",
       "renderedText": "The foundation, base floor, exterior walls, and roof of the Leased Premises.",
       "renderedSha256": "00400e226f06ca1ad27034a3d43de3b66369f7efaf2f8ce5a33abaef1b0f8b36",
       "decisionIds": [
@@ -266,7 +266,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "r107.maintenance.landscape-landlord",
       "clauseVersionId": "r107.maintenance.landscape-landlord@source-1",
-      "classification": "unverified",
+      "classification": "standard-election",
       "renderedText": "All landscaping, including but not limited to the yard being mowed and the shrubbery trimmed. Provided, however, the Tenant shall be responsible for keeping the lawn and landscaping adequately watered. ",
       "renderedSha256": "f62cfcfe5f97b7ac822082e2a547b74f6a8d5e574b0846abb023e10a13fb0c16",
       "decisionIds": [
@@ -281,7 +281,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "r107.maintenance.tenant-intro",
       "clauseVersionId": "r107.maintenance.tenant-intro@source-1",
-      "classification": "unverified",
+      "classification": "standard",
       "renderedText": "Tenant’s Duty to Maintain, Repair and Replace. Tenant shall, at Tenant’s own cost, maintain and make all necessary repairs and replacements (with material of the same or better quality as that to be repaired or replaced) to the following:",
       "renderedSha256": "e061076ce31d2607e017b0fdccd2db0ed630df47deb427a0ffe14375cbbbbf66",
       "decisionIds": [],
@@ -294,7 +294,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "leaseforms.maintenance.interior-tenant",
       "clauseVersionId": "leaseforms.maintenance.interior-tenant@action-1",
-      "classification": "unverified",
+      "classification": "standard-election",
       "renderedText": "The interior of the Leased Premises, including lights, windows, window glass, plate glass, doors, store fronts, floor surface and coverings, carpeting, interior walls, wall coverings, partitions and finish work, ceilings, bathrooms, kitchens, and fixtures in the Leased Premises or used in connection therewith, subject to the specific allocations below.",
       "renderedSha256": "10a282fb79e10ad42821b48423f5deae4dec2331b99457e91d24c114901eb9aa",
       "decisionIds": [
@@ -309,7 +309,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "r107.maintenance.tenant-residual",
       "clauseVersionId": "r107.maintenance.tenant-residual@source-1",
-      "classification": "unverified",
+      "classification": "standard",
       "renderedText": "All other items in the Leased Premises or used in connection therewith that Landlord is not expressly obligated to maintain, repair, or replace pursuant to the terms of this Lease, including but not limited to:",
       "renderedSha256": "729425a3eb338369277e3d451b3b0e33de4d24230d592db5c6bf6ee7601823f4",
       "decisionIds": [],
@@ -322,7 +322,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "leaseforms.maintenance.feature-priority",
       "clauseVersionId": "leaseforms.maintenance.feature-priority@1",
-      "classification": "unverified",
+      "classification": "standard",
       "renderedText": "Specific equipment responsibilities. For the equipment listed below, the following allocations control over the general and residual maintenance, repair, and replacement duties in this section. The specific duties concerning smoke detectors, HVAC filters, and any HVAC service agreement, and the provisions concerning Tenant’s neglect or omission, continue to apply where applicable.",
       "renderedSha256": "a42866e40f4d664c7bf7c2c5932a09b988d7e0ecee30e9919652c77023e1371f",
       "decisionIds": [],
@@ -333,7 +333,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "leaseforms.maintenance.feature-allocation",
       "clauseVersionId": "leaseforms.maintenance.feature-allocation@1",
-      "classification": "unverified",
+      "classification": "parameterized",
       "renderedText": "Loading docks. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary.",
       "renderedSha256": "d0d942454362f9c7520de1d79dfb22ac6f1892997fe326845777417d8bde5c8a",
       "decisionIds": [
@@ -368,7 +368,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "leaseforms.maintenance.feature-allocation",
       "clauseVersionId": "leaseforms.maintenance.feature-allocation@1",
-      "classification": "unverified",
+      "classification": "parameterized",
       "renderedText": "Dock bumpers. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary.",
       "renderedSha256": "b80bbcd7ec629788ee5b47b590dac1cc4e68b01f21e0a8d0cedb1035569a4818",
       "decisionIds": [
@@ -403,7 +403,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "leaseforms.maintenance.feature-allocation",
       "clauseVersionId": "leaseforms.maintenance.feature-allocation@1",
-      "classification": "unverified",
+      "classification": "parameterized",
       "renderedText": "Overhead doors. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary.",
       "renderedSha256": "4a6ddf657f6ba31bef865c667d48a13a04f4c383da280d0064fd25e66ac09177",
       "decisionIds": [
@@ -438,7 +438,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "leaseforms.maintenance.feature-allocation",
       "clauseVersionId": "leaseforms.maintenance.feature-allocation@1",
-      "classification": "unverified",
+      "classification": "parameterized",
       "renderedText": "Electrical systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary.",
       "renderedSha256": "4d4fc6c56d2cb6c1fb187289d8ee922cedbc1b2834c205e401467d9b2c529065",
       "decisionIds": [
@@ -473,7 +473,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "leaseforms.maintenance.feature-allocation",
       "clauseVersionId": "leaseforms.maintenance.feature-allocation@1",
-      "classification": "unverified",
+      "classification": "parameterized",
       "renderedText": "HVAC systems. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Landlord shall perform and pay for replacement when necessary.",
       "renderedSha256": "74428509227329b113d2804d280408381a905a764b2785cbebfe7aac78136505",
       "decisionIds": [
@@ -508,7 +508,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "leaseforms.maintenance.feature-allocation",
       "clauseVersionId": "leaseforms.maintenance.feature-allocation@1",
-      "classification": "unverified",
+      "classification": "parameterized",
       "renderedText": "Fire sprinkler heads. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary.",
       "renderedSha256": "355a4ad675725d92678295b5a73013eb729c5a1146c67b28b64be519bf88a990",
       "decisionIds": [
@@ -543,7 +543,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "leaseforms.maintenance.feature-allocation",
       "clauseVersionId": "leaseforms.maintenance.feature-allocation@1",
-      "classification": "unverified",
+      "classification": "parameterized",
       "renderedText": "Smoke detectors. Tenant shall perform and pay for routine maintenance. Tenant shall perform and pay for repairs. Tenant shall perform and pay for replacement when necessary.",
       "renderedSha256": "242b2b757fab805ef8061e6bba2084d3e7fe589f0ba42980aac422357bc1bd4e",
       "decisionIds": [
@@ -578,7 +578,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "leaseforms.maintenance.shared-feed-boundary",
       "clauseVersionId": "leaseforms.maintenance.shared-feed-boundary@1",
-      "classification": "unverified",
+      "classification": "parameterized",
       "renderedText": "Shared feeds. The specific building systems allocations cover portions of pipes, lines, ducts, wires, cables, or conduits within the Leased Premises installed by or serving Tenant, but do not include feeder or bus pipes or lines provided by Landlord to serve more than one tenant, whether along the periphery or contained within the Leased Premises.",
       "renderedSha256": "2014b1194771c12423c75d4d05573078ee4ac377a15e47ededc44b56ef5d651c",
       "decisionIds": [
@@ -603,7 +603,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "r107.maintenance.smoke-detectors",
       "clauseVersionId": "r107.maintenance.smoke-detectors@feature-1",
-      "classification": "unverified",
+      "classification": "standard-election",
       "renderedText": "Smoke detectors. Tenant agrees to be solely responsible to check smoke detectors every thirty (30) days and notify Landlord immediately if smoke detectors are not functioning properly. Tenant shall replace batteries in smoke detectors as needed to insure they operate properly.",
       "renderedSha256": "263e89e47fe9d3aba97a12d89cb6477e66e182e9bddfb732d6336364f6f32710",
       "decisionIds": [
@@ -621,7 +621,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "r107.maintenance.hvac-filters",
       "clauseVersionId": "r107.maintenance.hvac-filters@source-1",
-      "classification": "unverified",
+      "classification": "standard-election",
       "renderedText": "HVAC filters.  Tenant is responsible for changing HVAC filters regularly (at least every three months), and shall be responsible for any HVAC servicing fees if excessively dirty HVAC filters are present at any time. Tenant shall also be responsible for damage to HVAC systems caused by dirty or missing HVAC filters. ",
       "renderedSha256": "c8e1cf0389384b553f1c2805c631a1867865a7190347aa72126b5ffcb7c05948",
       "decisionIds": [
@@ -639,7 +639,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "r107.maintenance.bulbs",
       "clauseVersionId": "r107.maintenance.bulbs@source-1",
-      "classification": "unverified",
+      "classification": "standard",
       "renderedText": "Light bulbs. Tenant is responsible for supplying and changing light bulbs as needed. ",
       "renderedSha256": "d16b040e1e1e3b213994a6e6aaacd120682564f26c7b67cc3b099e4e3ccfd251",
       "decisionIds": [],
@@ -652,7 +652,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "r107.maintenance.neglect-and-cost-recovery",
       "clauseVersionId": "r107.maintenance.neglect-and-cost-recovery@source-1",
-      "classification": "unverified",
+      "classification": "standard",
       "renderedText": "Tenant’s Obligations, Neglect and Omissions. All maintenance, repairs, and replacements performed by or at the direction of Tenant shall be done in a good and workmanlike manner and in accordance with the terms of this Lease and applicable laws. Notwithstanding anything to the contrary herein, Tenant shall be responsible for any maintenance, repair, or replacement (with material of the same or better quality as that to be repaired or replaced) necessitated by the Tenant's neglect or omission and that of Tenant’s agents, employees, invitees, licensees, or visitors. If Tenant fails to perform its obligations of maintenance, repair, or replacement hereunder, Landlord is authorized to come onto the Leased Premises, make such repairs, said Tenant shall thereupon reimburse and compensate the Landlord within thirty (30) days after rendition of a statement by the Landlord, for the total cost of such repair. Such cost shall be considered Additional Rent.",
       "renderedSha256": "0ccd22ae76926a1fb8895b54d5ecf5d73e6b560dac1b0d39205d9e486ea0dfc1",
       "decisionIds": [],
@@ -665,7 +665,7 @@
       "familyId": "crelease.maintenance",
       "variantId": "r107.maintenance.work-notice-and-liability",
       "clauseVersionId": "r107.maintenance.work-notice-and-liability@source-1",
-      "classification": "unverified",
+      "classification": "standard",
       "renderedText": "Notice of Needed Maintenance and Repairs. All requests for maintenance, repairs, and replacements that are the responsibility of Landlord under the terms of this Lease must be made in writing and delivered to Landlord in accordance with the notice provisions in this Lease. Tenant shall promptly notify Landlord of any work required to be performed by Landlord and Landlord is not responsible for any such work until Tenant notifies Landlord for the need thereof in writing. After receipt of such notice, Landlord will perform the required maintenance, repair, or replacement with reasonable diligence. Landlord’s liability for any defects, repairs, replacement, or maintenance for which Landlord is specifically responsible under this Lease shall be limited to the cost of performing the work. ",
       "renderedSha256": "1f35eef3c1b33daca593e856d26fe36c89d44aff0ba31e9bf0d6067f1773ce27",
       "decisionIds": [],
@@ -1112,11 +1112,6 @@
       "featureIds": [
         "downspouts"
       ]
-    },
-    {
-      "code": "clause-approval-pending",
-      "severity": "block",
-      "message": "Selected source-derived clause versions require attorney approval."
     },
     {
       "code": "assembly-profile-approval-pending",

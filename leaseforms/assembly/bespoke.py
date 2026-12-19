@@ -5,6 +5,8 @@ from hashlib import sha256
 import json
 import re
 
+from leaseforms.assembly.approval import OWNER_BATCH
+
 
 SECTIONS = {'additional-provisions': 'Additional Provisions'}
 SECTION_POSITIONS = ('section', 'undecided')
@@ -87,6 +89,8 @@ def drafting_clauses(bundle, requirements, capital):
 def approve_clause(bundle, clause_id, reviewer, evidence):
     for key, value in [('reviewerId', reviewer), ('evidenceRef', evidence)]:
         required_text({key: value}, key)
+    if reviewer != 'owner':
+        raise ValueError('Owner approval is required for bespoke wording')
     approved = deepcopy(bundle)
     matches = [clause for clause in approved.get('bespokeClauses', []) if clause['id'] == clause_id]
     if len(matches) != 1:
@@ -110,6 +114,12 @@ def approval_status(clause, draft_digest):
         raise ValueError('Bespoke approval must be a record')
     required_text(approval, 'reviewerId')
     required_text(approval, 'evidenceRef')
+    if approval['reviewerId'] != 'owner':
+        return 'pending'
+    if approval['evidenceRef'] == OWNER_BATCH['id']:
+        entry = OWNER_BATCH['entries'].get(clause.get('id'), {})
+        if entry.get('draftSha256') != draft_digest:
+            return 'stale'
     return 'approved' if approval.get('reviewedDraftSha256') == draft_digest else 'stale'
 
 
@@ -136,12 +146,12 @@ def render_bespoke(record, draft_digest, anchor, issues, replaced=None, effects=
                  'severity': 'block', 'slotId': slot, 'bespokeClauseId': record['id']}
         if 'targetPath' in record:
             issue.update(targetPath=record['targetPath'],
-                         message='Reviewer approval is required for this bespoke replacement clause.')
+                         message='Owner approval is required for this bespoke replacement clause.')
         else:
             issue.update(placement=record['placement'],
-                         message=('Reviewer approval is required for the bespoke wording, placement, and recorded effects.'
+                         message=('Owner approval is required for the bespoke wording, placement, and recorded effects.'
                                   if position in SECTION_POSITIONS else
-                                  'Reviewer approval is required for this bespoke clause and its placement.'))
+                                  'Owner approval is required for this bespoke clause and its placement.'))
         issues.append(issue)
     return {'slotId': slot, 'familyId': anchor['familyId'] if anchor else None, 'clauseVersionId': None,
             'classification': 'bespoke', 'renderedText': record['text'],

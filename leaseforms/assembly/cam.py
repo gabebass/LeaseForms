@@ -4,6 +4,8 @@ from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 import re
 
+from leaseforms.assembly.approval import approved_version
+
 
 SHARED_COST_ITEMS = {
     'private-roads': 'private roads',
@@ -83,7 +85,7 @@ def render_cam(transaction, library):
                     'familyId': version['familyId'], 'clauseVersionId': version_id,
                     'renderedText': text, 'renderedSha256': sha256(text.encode('utf-8')).hexdigest(),
                     'status': version['status']}
-        if version['status'] != 'approved':
+        if not approved_version(version):
             issues.append({'code': 'cam-clause-approval-pending', 'severity': 'block',
                            'message': 'The selected CAM clause is a draft pending approval.'})
     return {'transactionRevisionId': transaction['revisionId'], 'libraryId': library['id'],

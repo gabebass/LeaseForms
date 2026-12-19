@@ -21,7 +21,7 @@ Both scenarios retain the tenant’s residual duties, smoke detector checks and 
 
 ## 2. Versioned clause family
 
-Both examples use `r107.maintenance`. Each substantive fragment has a stable proposed variant ID and a source-captured version. Versions such as `r107.maintenance.systems-tenant-single@source-1` and `r107.maintenance.systems-tenant-multi@source-1` share the same family and originate at P0147. They differ because the multi-tenant variant includes the nested parenthetical. The lead-ins at P0113 and P0136 supply the actor, duties and expense language for their respective items. A complete clause comparison must retain that context. The assembly also pins both the source fingerprint and each projected text digest.
+Both examples use `r107.maintenance`. Each substantive fragment has a stable proposed variant ID and an approved R107 version. Versions such as `r107.maintenance.systems-tenant-single@source-1` and `r107.maintenance.systems-tenant-multi@source-1` share the same family and originate at P0147. They differ because the multi-tenant variant includes the nested parenthetical. The lead-ins at P0113 and P0136 supply the actor, duties and expense language for their respective items. A complete clause comparison must retain that context. The assembly also pins both the source fingerprint and each projected text digest.
 
 P0131 is an explicit four-way conjunction. It includes P0133 only after all four answers are `Tenant`. An unanswered or unresolved allocation should block an unattended generation decision. It cannot silently become an all-tenant election or be filled by inferring the other party from the absence of an item.
 
@@ -51,6 +51,6 @@ The HVAC service agreement shows why source provenance matters. The component’
 
 ### Returned-text comparison
 
-The machine-readable comparison probe simulates deletion of the shared-feed exclusion from the multi-tenant P0147 instance. Its observed text digest differs from the expected projection with the same confirmed elections. The manifest-style finding flags the deletion for review, even though the rest of the text still matches. In a published flow, a verified edit to an approved baseline would classify as `modified-standard`. These examples use captured source candidates, so the instances remain `unverified` and the probe reports a departure from the captured text.
+The machine-readable comparison probe simulates deletion of the shared-feed exclusion from the multi-tenant P0147 instance. Its observed text digest differs from the expected projection with the same confirmed elections. The manifest-style finding flags the deletion for review, even though the rest of the text still matches. The deletion is a blocking `modified-standard` change requiring owner approval.
 
-The worked projections exercise R107’s text branches and omit formatting-dependent numbering and pagination. Actual HotDocs assembly, hidden-answer behavior, and approval of a published clause baseline remain open.
+The worked projections exercise R107’s text branches and omit formatting-dependent numbering and pagination. Actual HotDocs assembly and hidden-answer behavior remain open.

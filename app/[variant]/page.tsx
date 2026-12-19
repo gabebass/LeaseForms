@@ -52,7 +52,7 @@ export default async function ClausePage({ params, searchParams }: {
       <div className="intro">
         <div className="crumb"><span>Clause library</span><span aria-hidden="true">/</span><span>Maintenance &amp; repairs</span></div>
         <h1>HVAC capital replacement</h1>
-        <p>Read the draft clauses, compare revisions, and see what the wording looks like in a sample lease.</p>
+        <p>Read the clauses, compare revisions, and see what the wording looks like in a sample lease.</p>
       </div>
       <div className="workspace">
         <aside className="rail">
@@ -79,7 +79,7 @@ export default async function ClausePage({ params, searchParams }: {
               {view === "wording" && <><div className="view-label">Clause text <span>{label(version)}</span></div><p className="legal">{version.text}</p></>}
               {view === "preview" && <>
                 <div className="view-label">Sample lease wording <span>{label(version)}</span></div>
-                <p className="muted inset">{version.previewBasis === "historical-illustration" ? "Illustration using the historical draft with fictional deal terms." : "Rendered by LeaseForms using fictional deal terms."}</p>
+                <p className="muted inset">{version.previewBasis === "historical-illustration" ? "Illustration using the historical version with fictional deal terms." : "Rendered by LeaseForms using fictional deal terms."}</p>
                 {version.alternatives.length ? version.alternatives.map((item) =>
                   <div key={item.label} className="alternate"><h3>{item.label}</h3><p className="legal">{item.text}</p></div>)
                   : <p className="legal">{version.preview}</p>}
@@ -114,7 +114,7 @@ export default async function ClausePage({ params, searchParams }: {
           <nav aria-label="Version history">{collection.versions.map((entry) =>
             <Link key={entry.id} href={path(variant, entry, view)} className={"history-row " + (entry.id === version.id ? "current" : "")}
               aria-current={entry.id === version.id ? "page" : undefined}>
-              <span className="version-chip">{label(entry)}</span><span><strong>{entry.current ? "Current draft" : "Earlier draft"}</strong>
+              <span className="version-chip">{label(entry)}</span><span><strong>{entry.current ? "Current version" : "Earlier version"}</strong>
                 <small>{entry.current ? "Current working language" : "Archived wording"}</small></span>
             </Link>
           )}</nav>
@@ -122,6 +122,6 @@ export default async function ClausePage({ params, searchParams }: {
         </aside>
       </div>
     </main>
-    <footer className="footer">LeaseForms Standard <span>Public draft prototype</span></footer>
+    <footer className="footer">LeaseForms Standard <span>Public prototype</span></footer>
   </>;
 }

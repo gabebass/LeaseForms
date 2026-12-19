@@ -41,7 +41,7 @@ class BespokeReplacementTest(unittest.TestCase):
             self.assemble(final=True)
 
     def test_approval_is_pinned_to_the_draft_and_does_not_change_classification(self):
-        self.bundle = approve_clause(self.bundle, 'hvac-replacement-split', 'fixture/reviewer', 'fixture/signoff')
+        self.bundle = approve_clause(self.bundle, 'hvac-replacement-split', 'owner', 'fixture/signoff')
         text, manifest = self.assemble()
         bespoke = next(item for item in manifest['instances'] if item['classification'] == 'bespoke')
         self.assertEqual(bespoke['bespoke']['approvalStatus'], 'approved')

@@ -37,7 +37,7 @@ class BespokePlacementTest(unittest.TestCase):
         insert = self.bundle['bespokeClauses'][0]
         insert['placement']['position'] = 'after'
         self.bundle['bespokeClauses'] = [insert]
-        self.bundle = approve_clause(self.bundle, insert['id'], 'fixture/reviewer', 'fixture/signoff')
+        self.bundle = approve_clause(self.bundle, insert['id'], 'owner', 'fixture/signoff')
         text, manifest = self.assemble()
         instances = manifest['instances']
         self.assertEqual([item['slotId'] for item in instances[-2:]], [self.anchor, 'bespoke-maintenance-contacts'])

@@ -74,7 +74,7 @@ export default async function SignIn({ searchParams }: {
         <button className="primary" name="role" value="visitor">Try as a reader</button>
         <button className="outline" name="role" value="reviewer">Try as an editor</button>
       </form>}
-      {!signInEnabled && <p className="notice">Sign-in is awaiting configuration. You can still read and compare the draft clauses.</p>}
+      {!signInEnabled && <p className="notice">Sign-in is awaiting configuration. You can still read and compare the clauses.</p>}
     </div>
   </main>;
 }

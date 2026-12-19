@@ -1,0 +1,95 @@
+{
+  "transaction": {
+    "id": "multi-lease",
+    "revisionId": "multi-lease@bespoke-placement",
+    "premises": {
+      "id": "multi-premises",
+      "multiTenant": true
+    }
+  },
+  "decisions": [
+    {
+      "id": "multi-d1",
+      "path": "maintenance.interior",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-instructions/multi-tenant/maintenance.interior"
+    },
+    {
+      "id": "multi-d2",
+      "path": "maintenance.structure-roof-exterior",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "landlord",
+      "evidenceRef": "fictional-instructions/multi-tenant/maintenance.structure-roof-exterior"
+    },
+    {
+      "id": "multi-d3",
+      "path": "maintenance.building-systems",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "tenant",
+      "evidenceRef": "fictional-instructions/multi-tenant/maintenance.building-systems"
+    },
+    {
+      "id": "multi-d4",
+      "path": "maintenance.landscape",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": "landlord",
+      "evidenceRef": "fictional-instructions/multi-tenant/maintenance.landscape"
+    },
+    {
+      "id": "multi-d5",
+      "path": "premises.multiTenant",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": true,
+      "evidenceRef": "fictional-instructions/multi-tenant/premises.multiTenant"
+    },
+    {
+      "id": "multi-d6",
+      "path": "maintenance.hvacServiceAgreement",
+      "scopeId": "multi-premises",
+      "status": "confirmed",
+      "value": true,
+      "evidenceRef": "fictional-instructions/multi-tenant/maintenance.hvacServiceAgreement"
+    }
+  ],
+  "bespokeClauses": [
+    {
+      "scopeId": "multi-lease",
+      "draftedBy": "fictional/deal-drafter",
+      "evidenceRef": "fictional/deal-instructions/maintenance-notices",
+      "id": "maintenance-contacts",
+      "placement": {
+        "position": "before",
+        "slotId": "work-notice-and-liability"
+      },
+      "text": "Maintenance contacts. Each party shall designate a contact for scheduling maintenance work and promptly notify the other party of any change. Formal notices remain subject to the notice provisions of this Lease.",
+      "approval": {
+        "reviewerId": "owner",
+        "evidenceRef": "owner-2026-12-18-all-26",
+        "reviewedDraftSha256": "8cbfe0acd4c9f17ef91161c9b6fc04885f8dbe479460ab57e2c39a9815d9fb45"
+      }
+    },
+    {
+      "scopeId": "multi-lease",
+      "draftedBy": "fictional/deal-drafter",
+      "evidenceRef": "fictional/deal-instructions/maintenance-notices",
+      "id": "repair-notice-response",
+      "placement": {
+        "position": "replace",
+        "slotId": "work-notice-and-liability",
+        "replacesClauseVersionId": "r107.maintenance.work-notice-and-liability@source-1"
+      },
+      "text": "Repair requests. Tenant shall promptly notify Landlord in writing when work allocated to Landlord is needed. Landlord shall acknowledge the request within five business days after receipt and proceed with reasonable diligence to perform the work.",
+      "approval": {
+        "reviewerId": "owner",
+        "evidenceRef": "owner-2026-12-18-all-26",
+        "reviewedDraftSha256": "8cbfe0acd4c9f17ef91161c9b6fc04885f8dbe479460ab57e2c39a9815d9fb45"
+      }
+    }
+  ]
+}

@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 INVENTORY = json.loads((ROOT / 'source-inventory.json').read_text(encoding='utf-8'))
+BASELINE = json.loads((ROOT.parents[1] / 'leaseforms/r107-baseline.json').read_text(encoding='utf-8'))
 DOC, COMPONENTS = INVENTORY['sources']
 PREFIX = 'word/document.xml#'
 FAMILY = 'r107.maintenance'
@@ -176,7 +177,10 @@ def make_example(key, multi, allocation, service):
         if number == 147:
             relevant.extend(g['id'] for g in GROUPS if g['id'].startswith(p['locator'] + ':'))
         refs = sorted({d for branch in relevant for d in manifest_decisions[branch]})
-        version = {'id': version_id, 'variantId': f'{FAMILY}.{variant}', 'status': 'source-captured',
+        if BASELINE['versions'][version_id]['sha256'] != digest(text):
+            raise ValueError(f'R107 approval does not cover {version_id}')
+        version = {'id': version_id, 'variantId': f'{FAMILY}.{variant}', 'status': 'approved',
+                   'approvalEventIds': ['owner-r107-baseline'],
                    'sourceRefs': [p['locator']], 'branchIds': sorted(set(relevant) & known_groups.keys()),
                    'parameters': [], 'templateText': text, 'templateSha256': digest(text)}
         if number in (116, 120, 124, 128, 133):
@@ -187,11 +191,11 @@ def make_example(key, multi, allocation, service):
             version['dependencyIds'] = [f'{FAMILY}.tenant-residual@source-1']
         versions.append(version)
         instances.append({'id': f'{key}-p{number:04}', 'anchor': {'part': 'word/document.xml', 'key': variant},
-                          'familyId': FAMILY, 'clauseVersionId': version_id, 'classification': 'unverified',
+                          'familyId': FAMILY, 'clauseVersionId': version_id, 'classification': 'standard-election' if refs else 'standard',
                           'renderedText': text, 'renderedSha256': digest(text), 'expectedSha256': digest(text),
                           'selectedArmIds': arm_ids, 'decisionIds': refs, 'sourceIds': ['r107-input']})
 
-    checks = [{'code': 'source-baseline-awaits-approval', 'status': 'unverified', 'subjectId': FAMILY},
+    checks = [{'code': 'source-baseline-approved', 'status': 'pass', 'subjectId': FAMILY},
               {'code': 'selected-and-omitted-branches-accounted-for', 'status': 'pass', 'subjectId': FAMILY},
               {'code': 'residual-and-causation-overrides-review', 'status': 'warning', 'subjectId': f'{key}-p0154'}]
     if multi:
@@ -239,7 +243,7 @@ def main():
             'expectedSha256': systems['expectedSha256'], 'observedSha256': digest(observed),
             'observedText': observed, 'removedText': removed,
             'check': {'code': 'shared-feed-exclusion-deleted', 'status': 'block', 'subjectId': systems['id']},
-            'classification': 'unverified', 'departureFromSourceCandidate': True,
+            'classification': 'modified-standard', 'departureFromSourceCandidate': True,
         },
     }
     (ROOT / 'maintenance-examples.json').write_text(json.dumps(example, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

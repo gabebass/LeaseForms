@@ -116,7 +116,8 @@
         {
           "id": "r107.rent.fixed-monthly@source-1",
           "variantId": "r107.rent.fixed-monthly",
-          "status": "source-captured",
+          "status": "approved",
+          "approvalEventIds": ["owner-r107-baseline"],
           "sourceRefs": [
             "word/document.xml#P0033"
           ],
@@ -228,7 +229,7 @@
           "part": "word/document.xml",
           "key": "base-rent-slot"
         },
-        "classification": "unverified",
+        "classification": "parameterized",
         "familyId": "r107.rent",
         "clauseVersionId": "r107.rent.fixed-monthly@source-1",
         "renderedText": "Base Rent. As “Base Rent”, $2,500.00 per month for the Term (collectively with “Additional Rent” referred to herein as “Rent”) ",
@@ -265,7 +266,7 @@
         },
         {
           "code": "clause-baseline-approval",
-          "status": "unverified",
+          "status": "pass",
           "subjectId": "base-rent-01"
         },
         {

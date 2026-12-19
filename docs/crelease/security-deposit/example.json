@@ -1,0 +1,13 @@
+{
+  "transaction": {
+    "id": "example",
+    "revisionId": "example-1",
+    "security": {
+      "deposit": {
+        "required": true,
+        "amountText": "Ten Thousand ($10,000) Dollars",
+        "evidenceRef": "example/term-sheet/4"
+      }
+    }
+  }
+}

@@ -4,14 +4,20 @@
     {
       "id": "leaseforms.cam.separate-fixed-share@1",
       "familyId": "leaseforms.common-area-costs",
-      "status": "draft",
-      "text": "Common Area Maintenance. Tenant shall pay as Additional Rent {share}% of the costs incurred by Landlord to operate and maintain the {shared_items} serving the premises, subject to the Common Area Maintenance exclusions set out in this Lease."
+      "status": "approved",
+      "text": "Common Area Maintenance. Tenant shall pay as Additional Rent {share}% of the costs incurred by Landlord to operate and maintain the {shared_items} serving the premises, subject to the Common Area Maintenance exclusions set out in this Lease.",
+      "reviewerId": "owner",
+      "approvalRef": "owner-2026-12-18-all-26",
+      "approvedTextSha256": "a19c0ae719846ab693812f72b63e02beb6db4dfc098ffec2bc89d35badfc6795"
     },
     {
       "id": "leaseforms.cam.included-in-base-rent@1",
       "familyId": "leaseforms.common-area-costs",
-      "status": "draft",
-      "text": "Common-area costs included in Base Rent. Base Rent includes the costs of operating and maintaining the {shared_items} serving the premises. Landlord shall not charge Tenant separately for those costs through Common Area Maintenance, Operating Expenses, or any other additional charge."
+      "status": "approved",
+      "text": "Common-area costs included in Base Rent. Base Rent includes the costs of operating and maintaining the {shared_items} serving the premises. Landlord shall not charge Tenant separately for those costs through Common Area Maintenance, Operating Expenses, or any other additional charge.",
+      "reviewerId": "owner",
+      "approvalRef": "owner-2026-12-18-all-26",
+      "approvedTextSha256": "2b5b49e095034873bb0a7691d96357a5d00fe7d59c910f5dae0e4dbd6db67324"
     }
   ]
 }

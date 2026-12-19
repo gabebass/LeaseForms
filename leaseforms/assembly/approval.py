@@ -1,0 +1,30 @@
+"""Owner approval records for native clause templates."""
+
+from hashlib import sha256
+import json
+from pathlib import Path
+
+
+BASELINE = json.loads((Path(__file__).resolve().parents[1] / 'r107-baseline.json').read_text(encoding='utf-8'))
+
+
+OWNER_BATCH = json.loads((Path(__file__).resolve().parents[1] / 'owner-2026-12-18-all-26.json').read_text(encoding='utf-8'))
+
+
+def approved_version(version):
+    if version['status'] != 'approved':
+        return False
+    digest = sha256(version['text'].encode('utf-8')).hexdigest()
+    reference = version.get('approvalRef')
+    if reference == 'owner-r107-baseline':
+        authorized = BASELINE['versions'].get(version['id'], {}).get('sha256') == digest
+    elif reference == OWNER_BATCH['id']:
+        entry = OWNER_BATCH['entries'].get(version['id'], {})
+        authorized = (version.get('reviewerId') == 'owner' and 'draftSha256' not in entry
+                      and entry.get('sha256') == digest)
+    else:
+        authorized = (version.get('reviewerId') == 'owner' and
+                      isinstance(reference, str) and reference.strip())
+    if not authorized or version.get('approvedTextSha256') != digest:
+        raise ValueError(f"Approval evidence or text digest mismatch for {version['id']}")
+    return True

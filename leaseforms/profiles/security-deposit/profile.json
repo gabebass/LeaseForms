@@ -1,0 +1,30 @@
+{
+  "id": "leaseforms.security-deposit.profile@1",
+  "libraryId": "leaseforms.security-deposit.library@1",
+  "status": "draft",
+  "slots": [
+    {
+      "id": "security-deposit",
+      "versionId": "r107.security-deposit@source-1",
+      "when": "security.deposit.required"
+    }
+  ],
+  "materialTextChecks": [
+    {
+      "slotId": "security-deposit",
+      "versionId": "r107.security-deposit@source-1",
+      "text": "forty-five (45) days after the later of",
+      "code": "deposit-refund-changed",
+      "message": "Review the deposit refund deadline.",
+      "changeMessage": "Review the deposit refund deadline."
+    },
+    {
+      "slotId": "security-deposit",
+      "versionId": "r107.security-deposit@source-1",
+      "text": "thirty (30) days written notice",
+      "code": "deposit-replenishment-changed",
+      "message": "Review the replenishment notice period.",
+      "changeMessage": "Review the replenishment notice period."
+    }
+  ]
+}

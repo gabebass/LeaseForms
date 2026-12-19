@@ -19,11 +19,6 @@
       "message": "The source lease says semi-annual service and the interview guidance says quarterly. Confirm cadence before release."
     },
     {
-      "code": "clause-approval-pending",
-      "severity": "block",
-      "message": "Selected source-derived clause versions require attorney approval."
-    },
-    {
       "code": "assembly-profile-approval-pending",
       "severity": "block",
       "message": "The assembly profile requires approval before final release."

@@ -3,7 +3,10 @@
   "version": {
     "id": "leaseforms.operating-expenses.building-proportionate-share@1",
     "familyId": "leaseforms.operating-expenses",
-    "status": "draft",
-    "text": "Operating Expenses. Tenant shall pay as Additional Rent its proportionate share of the following building costs actually incurred by Landlord: {items}. Tenant’s share is the rentable area of the premises ({numerator} square feet) divided by the total rentable area of the building ({denominator} square feet). Operating Expenses under this provision exclude common-area costs, amounts included in Base Rent, and amounts billed to Tenant under another provision or paid directly by Tenant. If an invoice covers both building and common-area costs, Landlord shall allocate and document the eligible building portion before applying Tenant’s share."
+    "status": "approved",
+    "text": "Operating Expenses. Tenant shall pay as Additional Rent its proportionate share of the following building costs actually incurred by Landlord: {items}. Tenant’s share is the rentable area of the premises ({numerator} square feet) divided by the total rentable area of the building ({denominator} square feet). Operating Expenses under this provision exclude common-area costs, amounts included in Base Rent, and amounts billed to Tenant under another provision or paid directly by Tenant. If an invoice covers both building and common-area costs, Landlord shall allocate and document the eligible building portion before applying Tenant’s share.",
+    "reviewerId": "owner",
+    "approvalRef": "owner-2026-12-18-all-26",
+    "approvedTextSha256": "987806fe4c7f7f5a079f0181615da9468356a7776c335bc24cb2d1e15bd3f4e5"
   }
 }

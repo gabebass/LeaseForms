@@ -77,7 +77,7 @@
         }
       ],
       "approval": {
-        "reviewerId": "fictional/deal-reviewer",
+        "reviewerId": "owner",
         "evidenceRef": "fictional/approval-of-staging-yard-wording-placement-and-effect",
         "reviewedDraftSha256": "530872ca88b17da38bccee2cc97ef893737a70bb391db64d230ac9166aa3ea16"
       }

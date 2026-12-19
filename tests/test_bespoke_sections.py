@@ -44,7 +44,7 @@ class BespokeSectionsTest(unittest.TestCase):
         self.assertEqual(finding['code'], 'bespoke-placement-needed')
         self.assertIn('staging-yard access', finding['proposedText'])
         with self.assertRaisesRegex(ValueError, 'location before approving'):
-            approve_clause(bundle, 'temporary-staging-yard', 'test/reviewer', 'test/approval')
+            approve_clause(bundle, 'temporary-staging-yard', 'owner', 'test/approval')
         with self.assertRaisesRegex(ValueError, 'bespoke-placement-needed'):
             assemble(bundle, self.library, self.profile, final=True)
 
@@ -80,8 +80,8 @@ class BespokeSectionsTest(unittest.TestCase):
         text, manifest = assemble(bundle, self.library, self.profile)
         self.assertEqual(review(manifest, text, self.profile)['findings'][0]['code'], 'bespoke-effects-needed')
         with self.assertRaisesRegex(ValueError, 'Record the effects'):
-            approve_clause(bundle, provision['id'], 'test/reviewer', 'test/approval')
+            approve_clause(bundle, provision['id'], 'owner', 'test/approval')
         provision['effects'] = []
-        approved = approve_clause(bundle, provision['id'], 'test/reviewer', 'test/approval')
+        approved = approve_clause(bundle, provision['id'], 'owner', 'test/approval')
         text, manifest = assemble(approved, self.library, self.profile)
         self.assertEqual(review(manifest, text, self.profile)['findings'], [])

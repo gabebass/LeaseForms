@@ -1,0 +1,94 @@
+{
+  "source": "R107 - Commercial Lease Agreement.docx",
+  "sourceSha256": "a488149d2c782a4cded2fae49abbc99ec9155b4b36a83b0c82834a77707fab3e",
+  "versions": {
+    "r107.maintenance.heading@source-1": {
+      "paragraph": 111,
+      "sha256": "e75b99c0a64f9a50bdfb43aad43d4f210dd6f4bedc8ffbb49053770ce5d82be2"
+    },
+    "r107.maintenance.landlord-intro@source-1": {
+      "paragraph": 113,
+      "sha256": "32b5dfd02eaecce50c30d5dcc1fe42725910810df29f302e98bc7cc05427654f"
+    },
+    "r107.maintenance.interior-landlord@source-1": {
+      "paragraph": 116,
+      "sha256": "9cc9a070740f291856f73a5fd6f8eceb927a56569b98bf44272d8caa4683144f"
+    },
+    "r107.maintenance.structure-landlord@source-1": {
+      "paragraph": 120,
+      "sha256": "00400e226f06ca1ad27034a3d43de3b66369f7efaf2f8ce5a33abaef1b0f8b36"
+    },
+    "r107.maintenance.systems-landlord@source-1": {
+      "paragraph": 124,
+      "sha256": "ba718a7b0a478b928ac7e6c0d14ccf7333d8c9a2a096f1307bb35861fe8ce8a4"
+    },
+    "r107.maintenance.landscape-landlord@source-1": {
+      "paragraph": 128,
+      "sha256": "f62cfcfe5f97b7ac822082e2a547b74f6a8d5e574b0846abb023e10a13fb0c16"
+    },
+    "r107.maintenance.tenant-intro@source-1": {
+      "paragraph": 136,
+      "sha256": "e061076ce31d2607e017b0fdccd2db0ed630df47deb427a0ffe14375cbbbbf66"
+    },
+    "r107.maintenance.tenant-residual@source-1": {
+      "paragraph": 154,
+      "sha256": "729425a3eb338369277e3d451b3b0e33de4d24230d592db5c6bf6ee7601823f4"
+    },
+    "r107.maintenance.smoke-detectors@source-1": {
+      "paragraph": 156,
+      "sha256": "b0573f6d8a9858271afff2eb3105161660aa674006446b9fdbe9b346355eecc2"
+    },
+    "r107.maintenance.hvac-filters@source-1": {
+      "paragraph": 158,
+      "sha256": "c8e1cf0389384b553f1c2805c631a1867865a7190347aa72126b5ffcb7c05948"
+    },
+    "r107.maintenance.bulbs@source-1": {
+      "paragraph": 160,
+      "sha256": "d16b040e1e1e3b213994a6e6aaacd120682564f26c7b67cc3b099e4e3ccfd251"
+    },
+    "r107.maintenance.hvac-service-agreement@source-1": {
+      "paragraph": 163,
+      "sha256": "f278e6e93c496567caf00eccf4cc9085c50228490677cf0a40e615844e3d84cb"
+    },
+    "r107.maintenance.neglect-and-cost-recovery@source-1": {
+      "paragraph": 166,
+      "sha256": "0ccd22ae76926a1fb8895b54d5ecf5d73e6b560dac1b0d39205d9e486ea0dfc1"
+    },
+    "r107.maintenance.work-notice-and-liability@source-1": {
+      "paragraph": 168,
+      "sha256": "1f35eef3c1b33daca593e856d26fe36c89d44aff0ba31e9bf0d6067f1773ce27"
+    },
+    "r107.maintenance.all-tenant-no-landlord-items@source-1": {
+      "paragraph": 133,
+      "sha256": "01cf72dac9db5d49c589af205de9293768b9f9addefd96ae08567225aeab2105"
+    },
+    "r107.maintenance.interior-tenant@source-1": {
+      "paragraph": 139,
+      "sha256": "9cc9a070740f291856f73a5fd6f8eceb927a56569b98bf44272d8caa4683144f"
+    },
+    "r107.maintenance.structure-tenant@source-1": {
+      "paragraph": 143,
+      "sha256": "00400e226f06ca1ad27034a3d43de3b66369f7efaf2f8ce5a33abaef1b0f8b36"
+    },
+    "r107.maintenance.systems-tenant-single@source-1": {
+      "paragraph": 147,
+      "sha256": "823beda7a8ad7ed65e1e1e53a95f19862472bdcaba77432c61efa839af455a7a"
+    },
+    "r107.maintenance.landscape-tenant@source-1": {
+      "paragraph": 151,
+      "sha256": "5aeca2315111bd550fb1ec96604e91af9318a6d0880e3f3473b0eb5eea21c8f9"
+    },
+    "r107.maintenance.systems-tenant-multi@source-1": {
+      "paragraph": 147,
+      "sha256": "ba718a7b0a478b928ac7e6c0d14ccf7333d8c9a2a096f1307bb35861fe8ce8a4"
+    },
+    "r107.security-deposit@source-1": {
+      "paragraph": 104,
+      "sha256": "62fc8da788c381ca40cf549f37c5a29367769c85ba2a52d1a18e2256392b445d"
+    },
+    "r107.rent.fixed-monthly@source-1": {
+      "paragraph": 33,
+      "sha256": "481679dc78c8b11947c43bf7387114da975e9ba74961da014f7be457805e235b"
+    }
+  }
+}

@@ -6,64 +6,85 @@
       "id": "leaseforms.maintenance.feature-allocation@2",
       "variantId": "leaseforms.maintenance.feature-allocation",
       "familyId": "crelease.maintenance",
-      "status": "draft",
-      "sourceRefs": [],
-      "requiresSlots": [
-        "feature-priority"
-      ],
-      "text": "{feature}. {maintain} shall perform and pay for routine maintenance. {repair} shall perform and pay for repairs. {replacement}"
-    },
-    {
-      "id": "leaseforms.maintenance.direct-capital-recovery@1",
-      "variantId": "leaseforms.maintenance.direct-capital-recovery",
-      "familyId": "crelease.maintenance",
-      "status": "draft",
-      "sourceRefs": [],
-      "text": "{feature} replacement reimbursement. Tenant shall reimburse Landlord for the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement. Tenant shall pay that net amount, without interest, in equal installments over the full calendar months remaining in the initial term after the replacement is placed in service. The first installment is due with Base Rent for the first such month. If no full calendar month remains, no reimbursement is due under this provision. Future installments cease on earlier termination without acceleration and do not carry into an extension. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses."
-    },
-    {
-      "id": "leaseforms.maintenance.expense-pool-capital-recovery@1",
-      "variantId": "leaseforms.maintenance.expense-pool-capital-recovery",
-      "familyId": "crelease.maintenance",
-      "status": "draft",
-      "sourceRefs": [],
-      "text": "{feature} replacement recovery. Landlord may include in {pool} the equal monthly installments of the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement. The net cost is amortized without interest over {months} months beginning with the first full calendar month after the replacement is placed in service. Tenant shall pay only the share allocable to Tenant under the {pool} provision for installments attributable to the lease term. Unrecovered amounts do not accelerate at expiration or earlier termination. Landlord shall recover the cost only through this pool, with no direct reimbursement or duplicate charge through another expense pool.{exception}"
-    },
-    {
-      "id": "leaseforms.maintenance.direct-capital-recovery@2",
-      "variantId": "leaseforms.maintenance.direct-capital-recovery",
-      "familyId": "crelease.maintenance",
-      "status": "draft",
-      "sourceRefs": [],
-      "text": "{feature} replacement reimbursement. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Tenant shall pay only installments attributable to full calendar months within the initial term, due with Base Rent for each such month. Expiration or earlier termination does not shorten the amortization period or accelerate the unpaid balance. No installments carry into an extension. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses."
-    },
-    {
-      "id": "leaseforms.maintenance.expense-pool-capital-recovery@2",
-      "variantId": "leaseforms.maintenance.expense-pool-capital-recovery",
-      "familyId": "crelease.maintenance",
-      "status": "draft",
-      "sourceRefs": [],
-      "text": "{feature} replacement recovery. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Landlord may include in {pool} only the installments attributable to full calendar months within the lease term. Tenant shall pay only its allocable share of those installments under the {pool} provision. Expiration or earlier termination does not shorten the amortization period or accelerate the unpaid balance. Landlord shall recover the cost only through this pool, with no direct reimbursement or duplicate charge through another expense pool.{exception}"
-    },
-    {
-      "id": "leaseforms.maintenance.direct-capital-recovery@3",
-      "variantId": "leaseforms.maintenance.direct-capital-recovery",
-      "familyId": "crelease.maintenance",
-      "status": "draft",
-      "sourceRefs": [],
-      "text": "{feature} replacement reimbursement. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Tenant shall pay only the scheduled installments attributable to full calendar months within the Term, including any renewal or extension of this Lease that takes effect. Each installment is due with Base Rent for the applicable month. The amortization schedule continues without adjustment during any such renewal or extension. Upon expiration or earlier termination of this Lease, no further installments shall accrue, and the remaining unamortized balance shall not become due. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses."
-    },
-    {
-      "id": "leaseforms.maintenance.feature-allocation@3",
-      "variantId": "leaseforms.maintenance.feature-allocation",
-      "familyId": "crelease.maintenance",
-      "status": "draft",
+      "status": "approved",
       "sourceRefs": [],
       "requiresSlots": [
         "feature-priority"
       ],
       "text": "{feature}. {maintain} shall perform and pay for routine maintenance. {repair} shall perform and pay for repairs. {replacement}",
-      "tenantPaysContractorNeglectQualifier": false
+      "reviewerId": "owner",
+      "approvalRef": "owner-2026-12-18-all-26",
+      "approvedTextSha256": "7feef7381c42166adb2f44f69a2ba162f6df089ef5142715472b340cc40fa66b"
+    },
+    {
+      "id": "leaseforms.maintenance.direct-capital-recovery@1",
+      "variantId": "leaseforms.maintenance.direct-capital-recovery",
+      "familyId": "crelease.maintenance",
+      "status": "approved",
+      "sourceRefs": [],
+      "text": "{feature} replacement reimbursement. Tenant shall reimburse Landlord for the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement. Tenant shall pay that net amount, without interest, in equal installments over the full calendar months remaining in the initial term after the replacement is placed in service. The first installment is due with Base Rent for the first such month. If no full calendar month remains, no reimbursement is due under this provision. Future installments cease on earlier termination without acceleration and do not carry into an extension. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses.",
+      "reviewerId": "owner",
+      "approvalRef": "owner-2026-12-18-all-26",
+      "approvedTextSha256": "32906ce95be005f1ebd7d5baff8a5b5de78ca89b7a14df820569adf59cd7f92e"
+    },
+    {
+      "id": "leaseforms.maintenance.expense-pool-capital-recovery@1",
+      "variantId": "leaseforms.maintenance.expense-pool-capital-recovery",
+      "familyId": "crelease.maintenance",
+      "status": "approved",
+      "sourceRefs": [],
+      "text": "{feature} replacement recovery. Landlord may include in {pool} the equal monthly installments of the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement. The net cost is amortized without interest over {months} months beginning with the first full calendar month after the replacement is placed in service. Tenant shall pay only the share allocable to Tenant under the {pool} provision for installments attributable to the lease term. Unrecovered amounts do not accelerate at expiration or earlier termination. Landlord shall recover the cost only through this pool, with no direct reimbursement or duplicate charge through another expense pool.{exception}",
+      "reviewerId": "owner",
+      "approvalRef": "owner-2026-12-18-all-26",
+      "approvedTextSha256": "3efe4db87c7633fe78ccd08c5b663b5ed5f6de5dd524962a4fed10b1df89593d"
+    },
+    {
+      "id": "leaseforms.maintenance.direct-capital-recovery@2",
+      "variantId": "leaseforms.maintenance.direct-capital-recovery",
+      "familyId": "crelease.maintenance",
+      "status": "approved",
+      "sourceRefs": [],
+      "text": "{feature} replacement reimbursement. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Tenant shall pay only installments attributable to full calendar months within the initial term, due with Base Rent for each such month. Expiration or earlier termination does not shorten the amortization period or accelerate the unpaid balance. No installments carry into an extension. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses.",
+      "reviewerId": "owner",
+      "approvalRef": "owner-2026-12-18-all-26",
+      "approvedTextSha256": "98846276084fa06d20c59a07df5858aef4f2b13466fd1829475839cf38c6a17a"
+    },
+    {
+      "id": "leaseforms.maintenance.expense-pool-capital-recovery@2",
+      "variantId": "leaseforms.maintenance.expense-pool-capital-recovery",
+      "familyId": "crelease.maintenance",
+      "status": "approved",
+      "sourceRefs": [],
+      "text": "{feature} replacement recovery. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Landlord may include in {pool} only the installments attributable to full calendar months within the lease term. Tenant shall pay only its allocable share of those installments under the {pool} provision. Expiration or earlier termination does not shorten the amortization period or accelerate the unpaid balance. Landlord shall recover the cost only through this pool, with no direct reimbursement or duplicate charge through another expense pool.{exception}",
+      "reviewerId": "owner",
+      "approvalRef": "owner-2026-12-18-all-26",
+      "approvedTextSha256": "2dd6e64acebb6c479adc4d6f7687a20f70de05c304fce0e283465720792ba168"
+    },
+    {
+      "id": "leaseforms.maintenance.direct-capital-recovery@3",
+      "variantId": "leaseforms.maintenance.direct-capital-recovery",
+      "familyId": "crelease.maintenance",
+      "status": "approved",
+      "sourceRefs": [],
+      "text": "{feature} replacement reimbursement. Landlord shall amortize the invoiced replacement cost actually paid by Landlord, less warranty proceeds, insurance proceeds, rebates, and other credits or reimbursements attributable to the replacement, in equal monthly installments without interest over the replacement item’s estimated useful life determined in accordance with United States generally accepted accounting principles (GAAP). Amortization begins with the first full calendar month after the item is placed in service. Tenant shall pay only the scheduled installments attributable to full calendar months within the Term, including any renewal or extension of this Lease that takes effect. Each installment is due with Base Rent for the applicable month. The amortization schedule continues without adjustment during any such renewal or extension. Upon expiration or earlier termination of this Lease, no further installments shall accrue, and the remaining unamortized balance shall not become due. The cost is recoverable only through these installments and is excluded from CAM and Operating Expenses.",
+      "reviewerId": "owner",
+      "approvalRef": "owner-2026-12-18-all-26",
+      "approvedTextSha256": "693f49febbba82451d8f46d9afaebedcd01eb9af61d10735c2d58a6a59e10c32"
+    },
+    {
+      "id": "leaseforms.maintenance.feature-allocation@3",
+      "variantId": "leaseforms.maintenance.feature-allocation",
+      "familyId": "crelease.maintenance",
+      "status": "approved",
+      "sourceRefs": [],
+      "requiresSlots": [
+        "feature-priority"
+      ],
+      "text": "{feature}. {maintain} shall perform and pay for routine maintenance. {repair} shall perform and pay for repairs. {replacement}",
+      "tenantPaysContractorNeglectQualifier": false,
+      "reviewerId": "owner",
+      "approvalRef": "owner-2026-12-18-all-26",
+      "approvedTextSha256": "7feef7381c42166adb2f44f69a2ba162f6df089ef5142715472b340cc40fa66b"
     }
   ]
 }

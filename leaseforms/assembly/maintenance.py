@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 
+from leaseforms.assembly.approval import approved_version
 from leaseforms.assembly.bespoke import apply_placements, approve_clause, drafting_clauses, render_bespoke, review_digest
 from leaseforms.assembly.cam import render_cam
 from leaseforms.assembly.maintenance_actions import action_clause, action_profile, action_requirements, feature_label
@@ -201,9 +202,7 @@ def assemble(bundle, library, profile, *, final=False):
             text = feature_text(template, slot, catalog, facts)
         if not text.strip() or MARKER in text:
             raise ValueError(f'Invalid clause text for {version["id"]}')
-        approved = version['status'] == 'approved'
-        if approved and (not version.get('approvalRef') or version.get('approvedTextSha256') != fingerprint(template)):
-            raise ValueError(f'Approval evidence or text digest mismatch for {version["id"]}')
+        approved = approved_version(version)
         classification = 'unverified'
         if approved:
             classification = ('parameterized' if slot.get('featureList') or parameters or recovery_path
@@ -225,7 +224,7 @@ def assemble(bundle, library, profile, *, final=False):
     instances, outcomes, unplaced = apply_placements(placements, instances, outcomes, issues, draft_digest)
     if any(i['classification'] == 'unverified' and i.get('kind') != 'section-heading' for i in instances):
         issues.append({'code': 'clause-approval-pending', 'severity': 'block',
-                       'message': 'Selected source-derived clause versions require attorney approval.'})
+                       'message': 'New or revised clause wording requires owner approval.'})
     if profile['status'] != 'approved' or not profile.get('approvalRef'):
         issues.append({'code': 'assembly-profile-approval-pending', 'severity': 'block',
                        'message': 'The assembly profile requires approval before final release.'})
@@ -395,9 +394,9 @@ def review(manifest, observed, profile):
                 code, message = protection['code'], protection['message']
             else:
                 code = 'protected-clause-text-changed'
-                message = 'The original exclusion text is absent. Review how the revised wording allocates shared feeds.'
+                message = protection.get('changeMessage', 'The original exclusion text is absent. Review how the revised wording allocates shared feeds.')
         findings.append({
-            'code': code, 'severity': 'block' if protection or actual is None else 'review',
+            'code': code, 'severity': 'block',
             'slotId': slot, 'clauseVersionId': item['clauseVersionId'],
             'baselineClassification': item['classification'],
             'classification': 'modified-standard' if item['classification'] != 'unverified' and actual is not None else 'unverified',
@@ -412,10 +411,10 @@ def review(manifest, observed, profile):
                                       fromfile='expected', tofile='returned', lineterm='')),
         })
     for slot in sorted(sections.keys() - slots.keys()):
-        findings.append({'code': 'unexpected-clause', 'severity': 'review', 'slotId': slot,
+        findings.append({'code': 'unexpected-clause', 'severity': 'block', 'slotId': slot,
                          'message': 'The returned clause has no pinned baseline.'})
     if observed_order != expected_order:
-        findings.append({'code': 'clause-order-changed', 'severity': 'review',
+        findings.append({'code': 'clause-order-changed', 'severity': 'block',
                          'message': 'Relative placement of the pinned clauses changed.'})
     return {'baselineDocumentSha256': manifest['documentSha256'], 'observedDocumentSha256': fingerprint(observed),
             'transactionRevisionId': manifest['transactionRevisionId'],

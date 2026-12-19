@@ -1,0 +1,117 @@
+{
+  "id": "owner-2026-12-18-all-26",
+  "reviewerId": "owner",
+  "instruction": "approve all of them",
+  "scope": "All listed versions and fictional provisions, including displayed alternatives. No change to profile selection or actual lease terms.",
+  "entries": {
+    "leaseforms.cam.separate-fixed-share@1": {
+      "item": "E1",
+      "sha256": "a19c0ae719846ab693812f72b63e02beb6db4dfc098ffec2bc89d35badfc6795"
+    },
+    "leaseforms.cam.included-in-base-rent@1": {
+      "item": "E2",
+      "sha256": "2b5b49e095034873bb0a7691d96357a5d00fe7d59c910f5dae0e4dbd6db67324"
+    },
+    "leaseforms.maintenance.interior-landlord@action-1": {
+      "item": "A1",
+      "sha256": "10a282fb79e10ad42821b48423f5deae4dec2331b99457e91d24c114901eb9aa"
+    },
+    "leaseforms.maintenance.interior-tenant@action-1": {
+      "item": "A2",
+      "sha256": "10a282fb79e10ad42821b48423f5deae4dec2331b99457e91d24c114901eb9aa"
+    },
+    "leaseforms.maintenance.feature-priority@1": {
+      "item": "A3",
+      "sha256": "a42866e40f4d664c7bf7c2c5932a09b988d7e0ecee30e9919652c77023e1371f"
+    },
+    "leaseforms.maintenance.feature-allocation@1": {
+      "item": "A4",
+      "sha256": "f70b7a19f572015d0b1d326eac25fc3d219b5ecafb0035bd87a3b83abfbb4dd3"
+    },
+    "leaseforms.maintenance.shared-feed-boundary@1": {
+      "item": "A5",
+      "sha256": "2014b1194771c12423c75d4d05573078ee4ac377a15e47ededc44b56ef5d651c"
+    },
+    "leaseforms.maintenance.feature-maintenance-and-repair@1": {
+      "item": "A6",
+      "sha256": "5311e4ef5ecd0c76b9d9430c294b7b40806e21f51e1626fcbd4e4fd16aa8006b"
+    },
+    "leaseforms.maintenance.feature-allocation@2": {
+      "item": "H1",
+      "sha256": "7feef7381c42166adb2f44f69a2ba162f6df089ef5142715472b340cc40fa66b"
+    },
+    "leaseforms.maintenance.direct-capital-recovery@1": {
+      "item": "H2",
+      "sha256": "32906ce95be005f1ebd7d5baff8a5b5de78ca89b7a14df820569adf59cd7f92e"
+    },
+    "leaseforms.maintenance.expense-pool-capital-recovery@1": {
+      "item": "H4",
+      "sha256": "3efe4db87c7633fe78ccd08c5b663b5ed5f6de5dd524962a4fed10b1df89593d"
+    },
+    "leaseforms.maintenance.direct-capital-recovery@2": {
+      "item": "H3",
+      "sha256": "98846276084fa06d20c59a07df5858aef4f2b13466fd1829475839cf38c6a17a"
+    },
+    "leaseforms.maintenance.expense-pool-capital-recovery@2": {
+      "item": "C3",
+      "sha256": "2dd6e64acebb6c479adc4d6f7687a20f70de05c304fce0e283465720792ba168"
+    },
+    "leaseforms.maintenance.direct-capital-recovery@3": {
+      "item": "C2",
+      "sha256": "693f49febbba82451d8f46d9afaebedcd01eb9af61d10735c2d58a6a59e10c32"
+    },
+    "leaseforms.maintenance.feature-allocation@3": {
+      "item": "C1",
+      "sha256": "7feef7381c42166adb2f44f69a2ba162f6df089ef5142715472b340cc40fa66b"
+    },
+    "r107.maintenance.interior-landlord@feature-1": {
+      "item": "F1",
+      "sha256": "a64025c7988fcce735f17395f4944ad9e074f9e250fc70812856be66f03f99f2"
+    },
+    "r107.maintenance.interior-tenant@feature-1": {
+      "item": "F2",
+      "sha256": "a64025c7988fcce735f17395f4944ad9e074f9e250fc70812856be66f03f99f2"
+    },
+    "r107.maintenance.systems-landlord@feature-1": {
+      "item": "F3",
+      "sha256": "2ee32f9525b97f7be38de7c3c791a7d85ca99331b5c0c7e04eada870322218e0"
+    },
+    "r107.maintenance.systems-tenant-single@feature-1": {
+      "item": "F4",
+      "sha256": "8f0333797869482e0b85ddaaa0973a0be9458520b4403b9f31f67f6075f43bbf"
+    },
+    "r107.maintenance.systems-tenant-multi@feature-1": {
+      "item": "F5",
+      "sha256": "2ee32f9525b97f7be38de7c3c791a7d85ca99331b5c0c7e04eada870322218e0"
+    },
+    "r107.maintenance.smoke-detectors@feature-1": {
+      "item": "F6",
+      "sha256": "263e89e47fe9d3aba97a12d89cb6477e66e182e9bddfb732d6336364f6f32710"
+    },
+    "leaseforms.operating-expenses.building-proportionate-share@1": {
+      "item": "E3",
+      "sha256": "987806fe4c7f7f5a079f0181615da9468356a7776c335bc24cb2d1e15bd3f4e5"
+    },
+    "maintenance-contacts": {
+      "item": "B2",
+      "sha256": "87ba6628a6965e0e528bb10d8f48043f527b17822ff3a1e7b762fc20e352d820",
+      "draftSha256": "8cbfe0acd4c9f17ef91161c9b6fc04885f8dbe479460ab57e2c39a9815d9fb45"
+    },
+    "repair-notice-response": {
+      "item": "B3",
+      "sha256": "27ebf888f52223d001c07b6013b608ed28fc8003d31f9fe06db72c0a9bce55f2",
+      "draftSha256": "8cbfe0acd4c9f17ef91161c9b6fc04885f8dbe479460ab57e2c39a9815d9fb45"
+    },
+    "hvac-replacement-split": {
+      "item": "B1",
+      "sha256": "31e76d5568c19c9642d4d5f92379da10aac0db60736d8b10622e057f41d256a8",
+      "draftSha256": "b3a593deaddc49524d25ba0297f33bff07373d1607ffbba82bd35e7210781433"
+    },
+    "temporary-staging-yard": {
+      "item": "B4",
+      "sha256": "6cb737d1b38e045146e2d46a887e17e45ddc5c0b59fd197c050d0be969f590ab",
+      "draftSha256": "530872ca88b17da38bccee2cc97ef893737a70bb391db64d230ac9166aa3ea16"
+    }
+  },
+  "reviewPageSha256": "330964228407ff816ca51fc09bff47bce800684d85a8fd92b9c65ce04a97368c"
+}

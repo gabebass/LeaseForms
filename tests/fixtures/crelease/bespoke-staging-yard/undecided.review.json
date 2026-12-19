@@ -26,11 +26,6 @@
       "message": "Choose where this bespoke provision belongs in the lease."
     },
     {
-      "code": "clause-approval-pending",
-      "severity": "block",
-      "message": "Selected source-derived clause versions require attorney approval."
-    },
-    {
       "code": "assembly-profile-approval-pending",
       "severity": "block",
       "message": "The assembly profile requires approval before final release."

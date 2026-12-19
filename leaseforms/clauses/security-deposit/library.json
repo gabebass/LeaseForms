@@ -1,0 +1,19 @@
+{
+  "id": "leaseforms.security-deposit.library@1",
+  "versions": [
+    {
+      "id": "r107.security-deposit@source-1",
+      "familyId": "r107.security-deposit",
+      "status": "approved",
+      "source": {
+        "template": "R107 - Commercial Lease Agreement.docx",
+        "paragraph": 104,
+        "condition": "Require Security Deposit",
+        "amount": "Security Deposit Amount"
+      },
+      "text": "SECURITY DEPOSIT. The Tenant shall deposit with the Landlord the sum of {amount} in cash as security for the payment of the Rent provided herein and for the observance and performance by the Tenant of all terms, provisions, and conditions of this Lease on its part to be kept and performed; and further to indemnify the Landlord for any loss, costs, fees, and expenses which the Landlord may incur by reason of any default by the Tenant. The Landlord shall place the security deposit in an FDIC insured escrow account. The security deposit may be commingled with other Landlord funds. In the event the account bears interest, the interest shall be payable to the Landlord in consideration of the cost and burden of maintaining the escrow account. The Landlord shall repay to the Tenant the security deposit or any balance thereof after the termination or expiration of the term of this Lease or any extension thereof; provided, however, the Landlord shall only repay to the Tenant the balance of the security deposit within forty-five (45) days after the later of (i) Tenant providing to Landlord a written request for return of the deposit, and (ii) Tenant surrendering possession of the Premises to the Landlord. If there is any amount withheld from the deposit upon return to the Tenant, the Landlord shall provide Tenant with a written itemized list of the amounts so withheld, delivered in person to the Tenant or by mail with return receipt requested at the Tenant’s last known address. In the event of any failure in the payment of Rent or other sum, or of any default by the Tenant in the performance of the terms, provisions, and conditions of this Lease, the Landlord shall have the right, but not the obligation, to apply the security deposit against any loss, costs, fees, and expenses caused thereby. If any portion of the security deposit is so used or applied, Tenant shall upon thirty (30) days written notice from Landlord, deposit with Landlord cash in an amount sufficient to restore the security deposit to its original amount. If Landlord transfers its interest in the Leased Premises during the term of the Lease, Landlord shall assign the security deposit to the transferee and Landlord shall have no further liability for the return of, or any matter relating to, the security deposit.",
+      "approvalRef": "owner-r107-baseline",
+      "approvedTextSha256": "62fc8da788c381ca40cf549f37c5a29367769c85ba2a52d1a18e2256392b445d"
+    }
+  ]
+}
