@@ -1,3 +1,4 @@
+import { interviewSnapshot } from "./interview.mjs";
 import { migrateQuestions } from "./question-library.mjs";
 import { migrateGroups } from "./field-groups.mjs";
 import { migrateFields } from "./fields.mjs";
@@ -21,9 +22,9 @@ await migrateFields(db);
 await migrateGroups(db);
 await migrateQuestions(db);
 const server = createServer(async (req, res) => {
-  if (req.method !== "GET" || !["/catalog", "/clauses"].includes(req.url)) return res.writeHead(404).end();
+  if (req.method !== "GET" || !["/catalog", "/clauses", "/interview"].includes(req.url)) return res.writeHead(404).end();
   try {
-    const data = await clauseResponse(db, req.url);
+    const data = req.url === "/interview" ? await interviewSnapshot(db) : await clauseResponse(db, req.url);
     res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
     res.end(JSON.stringify(data));
   } catch (error) { console.error(error); res.writeHead(503).end(); }

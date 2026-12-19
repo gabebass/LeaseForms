@@ -102,6 +102,7 @@ export default function Catalog({ variants, viewer, logout, available }: Props) 
           <Reader collection={current} viewer={viewer} available={available} />
         </> : <>
           <div className="index-title"><h1>Clause index</h1>
+            <Link className="primary" href="/interview" prefetch={false}>Start lease interview</Link>
             <p aria-live="polite">{visible.length} {visible.length === 1 ? "clause" : "clauses"} · {versionCount} {versionCount === 1 ? "version" : "versions"}</p>
           </div>
           {!visible.length && noResults}

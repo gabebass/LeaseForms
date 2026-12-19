@@ -52,8 +52,8 @@ export function renderSource(text, answers, fields = {}) {
   return renderProgram(compileSource(text), answers, fields);
 }
 
-export function renderProgram(program, answers, fields = {}) {
-  return evaluate(program, answers, fields);
+export function renderProgram(program, answers, fields = {}, rules) {
+  return evaluate(program, answers, fields, undefined, rules);
 }
 
 export function traceFields(program, answers, fields) {
@@ -90,14 +90,20 @@ export function previewVariation(program, answers, fields, rules) {
   return { ...renderProgram(program, active, fields), visible };
 }
 
-function evaluate(program, answers, fields, visible) {
+function evaluate(program, answers, fields, visible, rules) {
+  const scopes = new WeakMap();
+  function allowed(scope, name) {
+    if (!rules) return true;
+    if (!scopes.has(scope)) scopes.set(scope, visibleQuestions(fields, rules, scope));
+    return scopes.get(scope).has(name);
+  }
   const issues = new Set();
   // Imported fixtures use the signed source keys. App inputs use SQL identifiers.
   const binding = (name, scope) => Object.hasOwn(fields, fieldId(name)) || Object.hasOwn(scope, fieldId(name))
     ? fieldId(name) : name;
   function value(scope, name) {
     visible?.add(name);
-    const v = Object.hasOwn(scope, name) ? scope[name] : undefined;
+    const v = allowed(scope,name) && Object.hasOwn(scope, name) ? scope[name] : undefined;
     const field = fields[name];
     if (!present(v) || (field?.type === "multipleChoice" && !field.options.includes(v)) ||
         (field?.type === "trueFalse" && typeof v !== "boolean")) {
@@ -110,6 +116,7 @@ function evaluate(program, answers, fields, visible) {
     const fn = /^(ANSWERED|COUNT)\(\s*(.*?)\s*\)( > 1)?$/.exec(expr);
     if (fn) fn[2] = binding(fn[2], scope);
     if (fn) visible?.add(fn[2]);
+    if (fn && !allowed(scope,fn[2])) return false;
     if (fn) return fn[1] === "ANSWERED" ? present(scope[fn[2]]) : scope[fn[2]]?.length > 1;
     const match = /^(.+?)\s+(!?=) ("(.*)"|TRUE)$/.exec(expr);
     if (!match) return value(scope, expr) === true;

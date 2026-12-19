@@ -1,6 +1,7 @@
 """Show an office intake guide with suggestions and confirmed answers kept separate."""
 
 import argparse
+import subprocess
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -68,15 +69,64 @@ def clause_intake(ref, confirmed_answers, standard=None):
                 confirmedAnswers={q['id']: confirmed_answers[q['id']] for q in questions if q['id'] in values})
 
 
+def lease_intake(confirmed_answers, snapshot=None):
+    """Collect evidenced values once per transaction or nested party record."""
+    from leaseforms.assembly.library import fetch_snapshot
+    if snapshot is None:
+        snapshot = fetch_snapshot('/interview')
+    def unpack(records):
+        if not isinstance(records, dict):
+            raise ValueError('Expected confirmed answer records')
+        result = {}
+        for key, record in records.items():
+            if key == '_recordId':
+                result[key] = record
+                continue
+            if not isinstance(record, dict) or 'value' not in record:
+                raise ValueError(f'Invalid record for {key}')
+            evidence = record.get('evidenceRef')
+            if not isinstance(evidence, str) or not evidence.strip():
+                raise ValueError(f'Missing evidence for {key}')
+            value = record['value']
+            if isinstance(value, str) and not value.strip():
+                raise ValueError(f'Blank answer for {key}')
+            result[key] = [unpack(row) for row in value] if isinstance(value, list) else value
+        return result
+
+    def active_records(records, values):
+        active = {}
+        for key, value in values.items():
+            entry = deepcopy(records[key])
+            if isinstance(value, list):
+                entry['value'] = [active_records(r, v) for r, v in zip(entry['value'], value, strict=True)]
+            active[key] = entry
+        return active
+
+    engine = Path(__file__).resolve().parents[2] / 'scripts/interview.mjs'
+    data = json.dumps(dict(snapshot=snapshot, answers=unpack(confirmed_answers)))
+    result = subprocess.run(['node', str(engine)], input=data, encoding='utf8', capture_output=True)
+    if result.returncode:
+        raise ValueError('Check answer types, field IDs and party records against the published layout.')
+    view = json.loads(result.stdout)
+    view['confirmedAnswers'] = active_records(confirmed_answers, view['answers'])
+    return view
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--clause', help='Approved clause version ID or slug for SQL-backed intake')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--lease', action='store_true', help='Group unresolved questions across approved clauses')
+    mode.add_argument('--clause', help='Approved clause version ID or slug for SQL-backed intake')
     parser.add_argument('--confirmed-answers', type=Path, help='JSON object keyed by question ID')
     args = parser.parse_args()
     try:
         answers = json.loads(args.confirmed_answers.read_text(encoding='utf-8')) if args.confirmed_answers else {}
-        view = clause_intake(args.clause, answers) if args.clause else intake_view(
-            json.loads(OFFICE_PRESET.read_text(encoding='utf-8')), answers)
+        if args.lease:
+            view = lease_intake(answers)
+        elif args.clause:
+            view = clause_intake(args.clause, answers)
+        else:
+            view = intake_view(json.loads(OFFICE_PRESET.read_text(encoding='utf-8')), answers)
         print(json.dumps(view, ensure_ascii=False, indent=2))
     except (OSError, ValueError, RuntimeError) as error:
         parser.exit(1, f'{error}\n')

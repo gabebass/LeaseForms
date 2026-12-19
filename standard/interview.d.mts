@@ -1,0 +1,12 @@
+import type {SourceFields, Visibility} from "./hotdocs.mjs";
+export type Answers = { [id:string]:string|boolean|Answers[] };
+export type Path = (string | number)[];
+type Clause = {id:string;title:string;slug:string;program:unknown[];fields:SourceFields;rules:Visibility};
+export type Interview = {layout:string;warnings:string[];clauses:Clause[];groups:{id:string;label:string}[]};
+export type Question = {id:string;path:Path;type:string;options:string[];value?:string|boolean;
+  label:string;help:string;different:boolean;uses:{id:string;title:string;label:string;help:string}[]};
+export type Section = {id:string;label:string;repeat:string|null;path:Path;uses:string[];
+  instances:{recordId?:string;path:Path;questions:Question[];subgroups:Section[]}[]};
+export function prepareInterview(data:unknown):Interview;
+export function interviewView(spec:Interview,input:Answers):{sections:Section[];answers:Answers};
+export function renderInterviewClause(clause:Clause,answers:Answers):{text:string;issues:string[]};

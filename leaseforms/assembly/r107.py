@@ -57,7 +57,11 @@ def assemble(bundle):
         text = version['text']
         if root == 'leaseforms.security-deposit@1':
             text = text.replace('{amount}', '«Security Deposit Amount»')
-        templates.append(dict(text=text, fields=version.get('hotdocs', {}).get('fields', {})))
+        definition = version.get('hotdocs', {})
+        template = dict(text=text, fields=definition.get('fields', {}))
+        if bundle.get('interview') and definition.get('visibility'):
+            template['interviewRules'] = definition['visibility']
+        templates.append(template)
     output, included = [], []
     for version, result in zip(selected, render(answers, templates), strict=True):
         issues.update(result['issues'])

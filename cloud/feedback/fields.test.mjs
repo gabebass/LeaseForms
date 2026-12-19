@@ -1,3 +1,6 @@
+import { interviewSnapshot } from "./interview.mjs";
+import { migrateQuestions } from "./question-library.mjs";
+import { prepareInterview,interviewView,renderInterviewClause } from "../../standard/interview.mjs";
 import { migrateGroups } from "./field-groups.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -33,6 +36,36 @@ test("shared fields preserve reader snapshots, ordering, type safety and revisio
   const ids = await db.query("SELECT field_id FROM standard_field_definitions WHERE field_type='dialog' ORDER BY field_id");
   assert.deepEqual(ids.rows.map(r=>r.field_id).sort(),["Guarantors","Lessees","Lessors","Signers for Lessee Entity","Signers for Lessor Entity"]);
   assert.equal((await db.query("SELECT * FROM standard_field_groups WHERE label ILIKE '%information%'")).rows.length,0);
+  await migrateQuestions(db);
+  const spec=prepareInterview(await interviewSnapshot(db));
+  assert.deepEqual(spec.warnings,[]);
+  assert.equal(spec.groups.length,37);
+  const raw={Lessors:[{"Lessor Type":"Entity","Lessor Name":"Atlas","Lessor Marital Status":"Married",
+    "Include Spouse on Lease":true,"Lessor Spouse Name":"Inactive","Signers for Lessor Entity":[
+      {"Signer for Lessor Entity":"Taylor"},{"Signer for Lessor Entity":"Casey"}]},
+    {"Lessor Name":"Avery","Lessor Type":"Individual","Lessor Marital Status":"Married",
+     "Include Spouse on Lease":true,"Lessor Spouse Name":"Alex"}],
+    Lessees:[{"Lessee Name":"Orchard"}],"Include Guaranty Agreement":true,Guarantors:[{"Guarantor Name":"Lee"}],
+    "Property has Common Area Maintenance":false,"Party Responsible for Common Area Maintenance":"Tenant"};
+  const {sections,answers}=interviewView(spec,raw);
+  assert.equal(answers.Lessors[0]["Lessor Spouse Name"],undefined);
+  assert.equal(answers.Lessors[1]["Lessor Spouse Name"],"Alex");
+  assert.equal(answers["Party Responsible for Common Area Maintenance"],undefined);
+  const landlord=sections.find(g=>g.id==="landlords");
+  const names=landlord.instances[0].questions.filter(q=>q.id==="Lessor Name");
+  assert.equal(names.length,1);
+  assert.ok(names[0].uses.length>=4);
+  const preview=title=>renderInterviewClause(spec.clauses.find(c=>c.title===title),answers).text;
+  for (const title of ["Agreement and parties","Notice to landlord","Execution and landlord signatures","Guaranty agreement"]) {
+    assert.match(preview(title),/Atlas/i);
+    assert.match(preview(title),/Avery/i);
+    assert.doesNotMatch(preview(title),/Inactive/);
+  }
+  assert.match(preview("Execution and landlord signatures"),/Taylor[\s\S]*Casey/);
+  assert.match(preview("Guaranty agreement"),/Lee/i);
+  assert.equal(interviewView(spec,{...raw,"Include Guaranty Agreement":false}).answers.Guarantors,undefined);
+  assert.throws(()=>interviewView(spec,{"Lessor Name":"Wrong scope"}),/misplaced/);
+  assert.throws(()=>interviewView(spec,{Lessors:[{"Lessor Type":"Bogus"}]}),/Invalid/);
   const active = async answers => (await db.query("SELECT * FROM standard_active_groups('lease@1',$1)", [JSON.stringify(answers)])).rows;
   const initial = await active({});
   assert.ok(initial.some(g => g.group_id==="landlords" && g.needs_rows));

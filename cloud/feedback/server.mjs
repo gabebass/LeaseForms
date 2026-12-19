@@ -3,6 +3,7 @@ import { randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import pg from "pg";
+import { interviewSnapshot } from "./interview.mjs";
 import { administer, editorSession } from "./admin.mjs";
 import { clauseResponse } from "./clauses.mjs";
 
@@ -145,6 +146,11 @@ createServer(async (request, response) => {
   const url = new URL(request.url, "http://localhost");
   if (url.pathname === "/health" && request.method === "GET") return json(response, 200, { ready: true });
   try {
+    if (request.method === "GET" && url.pathname === "/interview") {
+      const client = await pool.connect();
+      try { return json(response, 200, await interviewSnapshot(client)); }
+      finally { client.release(); }
+    }
     if (request.method === "GET" && ["/clauses", "/catalog"].includes(url.pathname)) {
       return json(response, 200, await clauseResponse(pool, url.pathname));
     }

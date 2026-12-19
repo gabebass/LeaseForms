@@ -163,7 +163,15 @@ SELECT * FROM standard_active_groups('lease@1', '{
 WHERE group_id IN ('landlords.spouse','landlords.signers');
 ```
 
-This returns the spouse group for landlord 1 and separate signer occurrences for landlord 2. The SQL function stores no answers. The website, MCP and interview still use their existing clause-specific question flows.
+This returns the spouse group for landlord 1 and separate signer occurrences for landlord 2. The SQL function stores no answers. Clause previews and MCP retain their clause-specific question flows.
+
+## Lease interview
+
+Open **Start lease interview** at `/interview`. The server reads the published layout and approved field-bearing assembly clauses together through the private SQL service. Each question lists the clauses using it. Changing one answer updates applicable previews. Add a separate record for each party and nested signer. A change from individual to entity hides personal questions for that party. Hidden answers can reappear if you switch back during the session, but are excluded from previews and downloads while hidden.
+
+Download the JSON file before leaving the page. Answers stay in browser memory until you save a file locally. Treat downloads as confidential. Reopen the file on the interview page with the same layout and field-bearing clause versions. The file retains record IDs and active answers. It can also supply the input for `python -m leaseforms.assembly.r107 file.json draft.md manifest.json`. Review outstanding decisions such as security deposit and maintenance separately. Interview progress measures field coverage only.
+
+For assisted intake, run `python -m leaseforms.intake.guide --lease` to list unresolved questions. The optional `--confirmed-answers evidence.json` takes a separate map of field IDs to records such as `{"value":false,"evidenceRef":"LOI section 2"}`. For repeated groups the value is an array of maps with the same record format and optional unique `_recordId` strings. The guide preserves evidence for active answers and uses the same rules as the browser.
 
 ## Managing fields and groups
 
