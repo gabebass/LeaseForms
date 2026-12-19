@@ -33,6 +33,35 @@ class StandardTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.api.search('rent', 11)
 
+    def test_sql_visibility_across_intake_and_variations(self):
+        from leaseforms.intake.guide import clause_intake
+        api = Standard.load()
+        ref = 'leaseforms.preamble@1'
+        for selections, expected in [
+            ({}, set()),
+            ({'Lessor Type': 'Entity', 'Lessor Marital Status': 'Married', 'Include Spouse on Lease': True},
+             {'Lessor Entity Description'}),
+            ({'Lessor Type': 'Individual'}, {'Lessor Marital Status'}),
+            ({'Lessor Type': 'Individual', 'Lessor Marital Status': 'Single'}, set()),
+            ({'Lessor Type': 'Individual', 'Lessor Marital Status': 'Married'}, {'Include Spouse on Lease'}),
+            ({'Lessor Type': 'Individual', 'Lessor Marital Status': 'Married', 'Include Spouse on Lease': True},
+             {'Lessor Spouse Name'}),
+        ]:
+            confirmed = {k: dict(value=v, evidenceRef='test') for k, v in selections.items()}
+            view = clause_intake(ref, confirmed, api)
+            variations = api.variations(ref, selections)
+            self.assertEqual(view['questions'], variations['questions'])
+            names = {q['id'] for q in view['questions']}
+            self.assertEqual(names & {'Lessor Entity Description', 'Lessor Marital Status', 'Lessor Gender',
+                                      'Include Spouse on Lease', 'Lessor Spouse Name'}, expected)
+            if selections.get('Lessor Type') == 'Entity':
+                self.assertEqual(set(view['confirmedAnswers']), {'Lessor Type'})
+                self.assertNotIn('Lessor Marital Status', variations['inputs'])
+                self.assertNotIn('Include Spouse on Lease', api.get(ref, selections)['selections'])
+                self.assertNotIn('Lessor Marital Status', api.get(ref, {'Lessor Type': 'Entity'})['illustrative_defaults'])
+        with self.assertRaises(ValueError):
+            clause_intake(ref, {'Lessor Type': dict(value='Entity')}, api)
+
     def test_clean_wording_across_sql_catalog(self):
         api = Standard.load()
         for group in api.groups:

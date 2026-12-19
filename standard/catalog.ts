@@ -1,8 +1,8 @@
 export type Version = {
   id: string; number: string; status: string; current: boolean; text: string;
-  variation?: { program: unknown[]; fields: import("./hotdocs.mjs").SourceFields; defaults: Record<string,string> };
+  variation?: { program: unknown[]; visibility: import("./hotdocs.mjs").Visibility; fields: import("./hotdocs.mjs").SourceFields; defaults: Record<string,string> };
   sourceHash?: string;
-  hotdocs?: { start: number; end: number; fields: import("./hotdocs.mjs").SourceFields; conditions: number };
+  hotdocs?: { visibility: import("./hotdocs.mjs").Visibility; start: number; end: number; fields: import("./hotdocs.mjs").SourceFields; conditions: number };
   assemblyRoot?: string; publishedAt?: string;
   preview: string; previewBasis: string; alternatives: { label: string; text: string }[];
 };

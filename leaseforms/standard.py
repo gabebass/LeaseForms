@@ -22,21 +22,43 @@ def fields(version):
     return version.get('hotdocs', {}).get('fields', {})
 
 
+def visibility(version):
+    rules = version.get('hotdocs', {}).get('visibility')
+    if fields(version) and (not rules or rules.get('version') != 1):
+        raise ValueError('SQL question visibility migration required.')
+    return rules
+
+
 def choices(version):
-    # Only elections affect the preview. Never assume a name, amount, location or date.
-    tests = ' '.join(re.findall(r'\xab(?:ELSE )?IF ([^\xbb]+)\xbb', version['text']))
-    return {name: ([True, False] if field['type'] == 'trueFalse' else field['options'])
-            for name, field in fields(version).items()
-            if field['type'] == 'trueFalse' or (field['type'] == 'multipleChoice' and name in tests)}
+    rules = visibility(version)
+    return {key: [True, False] if fields(version)[key]['type'] == 'trueFalse' else fields(version)[key]['options']
+            for key in rules['elections']} if rules else {}
+
+
+def validate_selections(options, selections):
+    if not isinstance(selections, dict) or any(
+            key not in options or type(value) is not type(options[key][0]) or value not in options[key]
+            for key, value in selections.items()):
+        raise ValueError('Choose a listed option from list_variations.')
+
+
+def clause_questions(version, answers):
+    """Resolve the next questions using supplied answers only, without preview defaults."""
+    if not fields(version):
+        return []
+    try:
+        active, = render(answers, [dict(fields=fields(version), visibility=visibility(version), questionsOnly=True)])
+    except Exception:
+        raise ValueError('Could not evaluate SQL question visibility.') from None
+    return [dict(id=name, type=field['type'],
+                 options=[True, False] if field['type'] == 'trueFalse' else field['options'])
+            for name, field in fields(version).items() if name in active]
 
 
 def preview(version, selections):
     text = version['text']
     options = choices(version)
-    if not isinstance(selections, dict) or any(
-            key not in options or type(value) is not type(options[key][0]) or value not in options[key]
-            for key, value in selections.items()):
-        raise ValueError('Choose a listed option from list_variations.')
+    validate_selections(options, selections)
     defaults = {name: next((opt for opt in values if f'{name} = "{opt}"' in text), values[0])
                 for name, values in options.items() if name not in selections}
     issues = []
@@ -44,9 +66,12 @@ def preview(version, selections):
     if '\xab' in text:
         answers = {name: [{}] for name, field in fields(version).items() if field['type'] == 'dialog'}
         try:
-            result, = render({**answers, **defaults, **selections}, [dict(text=text, fields=fields(version))])
+            result, = render({**answers, **defaults, **selections}, [dict(text=text, fields=fields(version), visibility=visibility(version))])
         except Exception:
             raise ValueError('Could not prepare clean clause wording. Check the local rendering service.') from None
+        if 'visible' in result:
+            defaults = {k: v for k, v in defaults.items() if k in result['visible']}
+            selections = {k: v for k, v in selections.items() if k in result['visible']}
         text = result['text']
         issues = [i for i in result['issues'] if not i.startswith('Check ')]
         missing = [i.removeprefix('Check ') for i in result['issues'] if i.startswith('Check ')]
@@ -117,15 +142,21 @@ class Standard:
         g, v = self.resolve(ref)
         return dict(**summary(g, v), **preview(v, {} if selections is None else selections))
 
-    def variations(self, ref):
+    def variations(self, ref, selections=None):
         g, v = self.resolve(ref)
+        selections = {} if selections is None else selections
+        options = choices(v)
+        validate_selections(options, selections)
+        questions = clause_questions(v, selections)
+        visible = {q['id'] for q in questions}
         roots = {}
         for entry in g['versions']:
             root = entry['assemblyRoot']
             option = roots.setdefault(root, dict(latest=summary(g, entry), approved_ids=[]))
             option['approved_ids'].append(entry['id'])
         return dict(selected=summary(g, v), alternatives=list(roots.values()),
-                    inputs={name: dict(options=values) for name, values in choices(v).items()},
+                    inputs={name: dict(options=values) for name, values in options.items() if name in visible},
+                    questions=[q for q in questions if q["id"] not in selections],
                     example_labels=[a['label'] for a in v['alternatives']])
 
     def compare(self, left, right, left_selections=None, right_selections=None):

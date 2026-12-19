@@ -24,9 +24,9 @@ def get_clause(ref: str, selections: dict[str, bool | str] | None = None) -> dic
 
 
 @server.tool(annotations=read)
-def list_variations(ref: str) -> dict[str, Any]:
-    """List approved versions and selectable options by slug or version ID."""
-    return Standard.load().variations(ref)
+def list_variations(ref: str, selections: dict[str, bool | str] | None = None) -> dict[str, Any]:
+    """List approved versions, active elections and open questions. Repeat with accumulated selections after each choice."""
+    return Standard.load().variations(ref, selections)
 
 
 @server.tool(annotations=read)

@@ -117,6 +117,22 @@ new table and rolled back its creation. Ownership stays with the creator.
 
 See [PostgreSQL default privileges](https://www.postgresql.org/docs/16/sql-alterdefaultprivileges.html).
 
+## Clause question visibility
+
+The SQL column `standard_clause_versions.metadata` contains `hotdocs.visibility` alongside the imported field definitions. Version 1 lists preview elections and maps every question ID to alternative answer sets in `when`. Each set requires all listed parents to be visible and their values to match exactly. An empty object matches unconditionally. An empty list hides the question. Missing answers cannot satisfy a condition, including a condition requiring false.
+
+```json
+{
+  "Lessor Type": [{}],
+  "Lessor Marital Status": [{"Lessor Type": "Individual"}],
+  "Include Spouse on Lease": [{"Lessor Type": "Individual", "Lessor Marital Status": "Married"}]
+}
+```
+
+After the clause import and key migration, run `node cloud/feedback/visibility.mjs` from the repository root with the same PostgreSQL environment for a dry run. Add `--apply` to commit. Local SQL startup applies this step automatically. The migration checks combinations of existing elections against the preview and fills only missing definitions. Publications inherit the base version's metadata. Preserve historical rules when adding a revision with new dependencies. Clauses without configurable fields need no rules.
+
+The website and Python adapters use the same [evaluator](../standard/hotdocs.mjs). The website filters sample answers before rendering. For interview use, run `python -m leaseforms.intake.guide --clause leaseforms.preamble@1` and optionally supply `--confirmed-answers answers.json` with records such as `{"Lessor Type":{"value":"Entity","evidenceRef":"loi-page-1"}}`. The caller retains inactive answers separately. The guide returns only active confirmed answers and unresolved questions. Repeating groups use one representative set of answers. The standalone office preset has its own transaction-level questions. See [MCP](mcp.md) for host integration.
+
 ## Migration and local testing
 
 The original clause JSON and catalog notes are historical inputs only. Run

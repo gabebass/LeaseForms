@@ -46,16 +46,38 @@ export function renderProgram(program, answers, fields = {}) {
   return evaluate(program, answers, fields);
 }
 
-export function previewVariation(program, answers, fields) {
+export function traceFields(program, answers, fields) {
+  const used = new Set();
+  evaluate(program, answers, fields, used);
+  return used;
+}
+
+export function visibleQuestions(fields, rules, answers) {
+  if (rules?.version !== 1 || !rules.when || !Array.isArray(rules.elections))
+    throw Error("SQL question visibility migration required");
   const visible = new Set();
-  const sample = { ...answers };
-  // The signature clause checks marital status independently of the signer type.
-  const excluded = sample["Lessor Type"] === "Entity"
-    ? ["Lessor Marital Status", "Include Spouse on Lease", "Lessor Spouse Name", "Lessor Gender"] : [];
-  for (const name of excluded) delete sample[name];
-  const result = evaluate(program, sample, fields, visible);
-  for (const name of excluded) visible.delete(name);
-  return { ...result, visible };
+  const pending = new Set();
+  const checked = new Set();
+  function visit(name) {
+    if (checked.has(name)) return visible.has(name);
+    if (pending.has(name) || !Object.hasOwn(fields, name) || !Array.isArray(rules.when[name]))
+      throw Error("Invalid visibility dependency for " + name);
+    pending.add(name);
+    const show = rules.when[name].some(path => Object.entries(path).every(([parent, expected]) =>
+      visit(parent) && Object.hasOwn(answers, parent) && answers[parent] === expected));
+    pending.delete(name);
+    checked.add(name);
+    if (show) visible.add(name);
+    return show;
+  }
+  Object.keys(fields).forEach(visit);
+  return visible;
+}
+
+export function previewVariation(program, answers, fields, rules) {
+  const visible = visibleQuestions(fields, rules, answers);
+  const active = Object.fromEntries(Object.entries(answers).filter(([key]) => visible.has(key)));
+  return { ...renderProgram(program, active, fields), visible };
 }
 
 function evaluate(program, answers, fields, visible) {

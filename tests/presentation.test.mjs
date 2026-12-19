@@ -1,3 +1,4 @@
+import { seedVisibility } from "../cloud/feedback/visibility.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -23,7 +24,8 @@ test("party changes hide inactive questions and prevent stale spouse wording", (
     const answers = { "Lessor Information": [{}], "Lessee Information": [{}], "Lessee Type": "Individual",
       "Lessor Type": "Individual", "Lessor Marital Status": "Married", "Include Spouse on Lease": true,
       "Lessor Spouse Name": "Example Spouse", "Signer for Lessor Entity Information": [{}] };
-    const preview = changes => previewVariation(program, { ...answers, ...changes }, fields);
+    const rules = seedVisibility(text, fields);
+    const preview = changes => previewVariation(program, { ...answers, ...changes }, fields, rules);
     assert.match(preview({}).text, /Example Spouse/);
     assert.ok(!preview({ "Lessor Marital Status": "Single" }).visible.has("Include Spouse on Lease"));
     const entity = preview({ "Lessor Type": "Entity" });
@@ -44,6 +46,6 @@ test("an omitted improvement allowance keeps its switch and hides its amount", (
   const rows = JSON.parse(readFileSync(new URL("../cloud/feedback/r107-seed.json", import.meta.url)));
   const { text, hotdocs } = rows.find(row => row.hotdocs.fields["Amount of Lessee Improvement Allowance"]);
   const toggle = "Include Lessee Improvement Allowance";
-  const result = previewVariation(compileSource(text), { [toggle]: false }, hotdocs.fields);
+  const result = previewVariation(compileSource(text), { [toggle]: false }, hotdocs.fields, seedVisibility(text, hotdocs.fields));
   assert.deepEqual([...result.visible], [toggle]);
 });

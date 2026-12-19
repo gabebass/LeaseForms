@@ -11,7 +11,9 @@ import { importR107 } from "./import-r107.mjs";
 await migrate(db);
 await importR107(db);
 await db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
+import { migrateVisibility } from "./visibility.mjs";
 await rekey(db);
+await migrateVisibility(db);
 const server = createServer(async (req, res) => {
   if (req.method !== "GET" || !["/catalog", "/clauses"].includes(req.url)) return res.writeHead(404).end();
   try {

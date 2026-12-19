@@ -33,6 +33,12 @@ async def main():
         variants = await call('list_variations', ref='leaseforms-rent-fixed-monthly')
         assert 'Annual' in variants['inputs']['Rent Type']['options']
         assert 'conditions' not in variants
+        party = await call('list_variations', ref='leaseforms.preamble@1', selections={'Lessor Type': 'Entity'})
+        assert 'Lessor Marital Status' not in party['inputs']
+        assert 'Lessor Entity Description' in {q['id'] for q in party['questions']}
+        married = await call('list_variations', ref='leaseforms.preamble@1',
+                             selections={'Lessor Type': 'Individual', 'Lessor Marital Status': 'Married'})
+        assert 'Include Spouse on Lease' in married['inputs']
         rent = await call('get_clause', ref='leaseforms-rent-fixed-monthly')
         assert '_____' in rent['text'] and 'Base Rent Amount' in rent['missing_details']
         omitted = await call('get_clause', ref='leaseforms-rent-fixed-monthly', selections={'Rent Type': 'Annual'})

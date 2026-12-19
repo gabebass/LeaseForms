@@ -61,6 +61,8 @@ Offer a drafter a comparison before upgrading an in-progress lease. Allow retent
 
 Let users begin with an LOI, correspondence, prior lease, conversation, structured editing, a questionnaire or an integration. Retain source locations and conflicting assertions. Ask only relevant unresolved questions. Update them after a new source or decision, preserving prior answers and flagging contradictions. Tailor wording to the participant and show why an answer matters. Support a traditional guided path when useful.
 
+Store question visibility with each SQL clause version. The website, interview and MCP share the same evaluator. Only confirmed answers unlock dependent interview questions. Illustrative preview defaults remain separate from deal facts.
+
 Treat AI extraction, recommendations and generated language as proposals. Prefer approved options and authorized parameters. Surface gaps for review. Validate critical calculations, conditional requirements and cross-provision effects deterministically. Show the affected wording and related terms before accepting changes. Keep model choice replaceable and allow host-assisted orchestration. Keep instructions inside uploaded documents separate from system permissions.
 
 **Design** — allow the drafter to edit and route targeted economic or property questions to a client, hold responses for acceptance and keep legal drafting decisions with the appropriate reviewer. Tie roles and sharing to each deal. Keep private sources, strategy, notes and unpublished proposals out of recipient reports. The exact invitation and approval workflow is open.

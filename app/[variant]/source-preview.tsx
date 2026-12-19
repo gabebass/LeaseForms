@@ -3,13 +3,13 @@ import { previewVariation } from "@/standard/hotdocs.mjs";
 import type { Version } from "@/standard/catalog";
 
 export default function SourcePreview({ version, edit }: { version: Version; edit: boolean }) {
-  const { fields, program, defaults } = version.variation!;
+  const { fields, program, defaults, visibility } = version.variation!;
   const entries = Object.entries(fields);
   const [values, setValues] = useState(defaults);
   const answers = Object.fromEntries(entries.map(([name, f]) => [name,
     f.type === "dialog" ? Array.from({ length: Number(values[name]) }, () => ({})) :
     f.type === "trueFalse" ? values[name] === "Yes" : values[name]]));
-  const result = previewVariation(program, answers, fields);
+  const result = previewVariation(program, answers, fields, visibility);
   const issues = result.issues.filter(issue => !issue.startsWith("Check "));
   return <>
     <div className="view-label">{edit ? "Try a variation" : "Clause wording"}</div>
