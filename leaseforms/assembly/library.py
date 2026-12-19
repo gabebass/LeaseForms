@@ -30,7 +30,7 @@ def fetch_snapshot(path):
             try:
                 token = subprocess.check_output(
                     [shutil.which('gcloud'), 'auth', 'print-identity-token', '--quiet'],
-                    text=True, timeout=30).strip()
+                    stdin=subprocess.DEVNULL, text=True, timeout=30).strip()
             except subprocess.SubprocessError as exc:
                 raise ValueError('Google Cloud sign-in required for the clause service') from exc
         if not token:
