@@ -3,6 +3,7 @@ import { randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import pg from "pg";
+import { clauseResponse } from "./clauses.mjs";
 
 const pool = new pg.Pool({
   password: process.env.PGPASSWORD?.trim(),
@@ -143,6 +144,9 @@ createServer(async (request, response) => {
   const url = new URL(request.url, "http://localhost");
   if (url.pathname === "/health" && request.method === "GET") return json(response, 200, { ready: true });
   try {
+    if (request.method === "GET" && ["/clauses", "/catalog"].includes(url.pathname)) {
+      return json(response, 200, await clauseResponse(pool, url.pathname));
+    }
     initialized ??= initialize().catch((error) => { initialized = undefined; throw error; });
     await initialized;
     if (url.pathname === "/feedback") return await feedback(request, response, url);

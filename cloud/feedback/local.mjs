@@ -1,0 +1,19 @@
+import { mkdirSync } from "node:fs";
+import { createServer } from "node:http";
+import { PGlite } from "@electric-sql/pglite";
+import { clauseResponse } from "./clauses.mjs";
+import { migrate } from "./migrate.mjs";
+
+mkdirSync(".standard-local", { recursive: true });
+const db = new PGlite(process.argv.includes("--memory") ? undefined : ".standard-local/clauses");
+await migrate(db);
+const server = createServer(async (req, res) => {
+  if (req.method !== "GET" || !["/catalog", "/clauses"].includes(req.url)) return res.writeHead(404).end();
+  try {
+    const data = await clauseResponse(db, req.url);
+    res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+    res.end(JSON.stringify(data));
+  } catch (error) { console.error(error); res.writeHead(503).end(); }
+});
+server.listen(8791, "127.0.0.1", () => console.log("Local PostgreSQL clause service ready"));
+process.on("SIGINT", async () => { server.close(); await db.close(); });

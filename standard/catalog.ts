@@ -1,16 +1,11 @@
-import catalog from "./catalog.generated.json";
-
-export const variants = catalog;
-export type Variant = (typeof variants)[number];
-export type Version = Variant["versions"][number];
-
-export function findVersion(id: string) {
-  for (const variant of variants) {
-    const version = variant.versions.find((entry) => entry.id === id);
-    if (version) return { variant, version };
-  }
-  return undefined;
-}
+export type Version = {
+  id: string; number: string; status: string; current: boolean; text: string;
+  preview: string; previewBasis: string; alternatives: { label: string; text: string }[];
+};
+export type Variant = {
+  slug: string; family: string; familyId: string; title: string; description: string;
+  explanation: string; versions: Version[];
+};
 
 export const feedbackKinds = ["comment", "question", "revision-request"] as const;
 export type FeedbackKind = (typeof feedbackKinds)[number];

@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 
+from leaseforms.assembly.library import library as sql_library, snapshot
 from leaseforms.assembly.approval import approved_version
 from leaseforms.assembly.bespoke import apply_placements, approve_clause, drafting_clauses, render_bespoke, review_digest
 from leaseforms.assembly.cam import render_cam
@@ -36,6 +37,8 @@ def json_text(data):
 
 
 def read_json(path):
+    if path.is_relative_to(CLAUSES):
+        return sql_library(path.relative_to(CLAUSES).as_posix())
     return json.loads(path.read_text(encoding='utf-8'))
 
 
@@ -251,6 +254,7 @@ def anchored_markdown(instances):
     return ''.join(f'{MARKER}{i["slotId"]} -->\n{i["renderedText"]}\n\n' for i in instances)
 
 
+@snapshot()
 def expense_configs(command):
     cam = load_expense_config('common-area-costs/cam-library.json', 'common-area-costs/cam-profile.json')
     operating = None
@@ -421,6 +425,7 @@ def review(manifest, observed, profile):
             'baselineReleaseIssues': manifest['releaseIssues'], 'findings': findings}
 
 
+@snapshot()
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)

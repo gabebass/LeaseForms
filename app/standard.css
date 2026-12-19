@@ -121,3 +121,18 @@ textarea { resize: vertical; min-height: 88px; }
 .worked-example th, .worked-example td { text-align: left; border-bottom: 1px solid var(--line); padding: 8px 8px 8px 0; vertical-align: top; }
 .worked-example td { white-space: nowrap; }
 .worked-example th[scope="row"] { font-weight: 500; }
+
+.rail input { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); margin-bottom: 12px; }
+.rail nav { display: grid; grid-template-columns: minmax(0,1fr); }
+.rail details { border-bottom: 1px solid var(--line); padding-bottom: 7px; }
+.rail summary { cursor: pointer; font-size: 14px; font-weight: 650; padding: 7px 0; }
+.rail summary small { color: var(--soft); margin-left: 4px; }
+.family-list { max-height: 43vh; overflow: auto; }
+.nav-card.chosen { font-weight: 650; }
+.draft { text-transform: capitalize; }
+.draft.approved { background: var(--accent-surface); color: var(--accent); }
+.history-row { flex-wrap: wrap; }
+@media (max-width: 690px) {
+  .family-list { max-height: 22vh; }
+  .rail summary { padding: 4px 0; }
+}

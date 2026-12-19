@@ -1,14 +1,21 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth, signInEnabled, signOut } from "@/auth";
-import { variants, type Version } from "@/standard/catalog";
+import { loadCatalog } from "@/standard/library";
+import type { Version } from "@/standard/catalog";
 import { compare } from "@/standard/diff";
 import { discussionReady } from "@/standard/discussion";
+import CatalogNav from "./catalog-nav";
 import FeedbackBoard from "./feedback";
 import WorkedExample from "./worked-example";
 
 type Query = { v?: string; view?: string; from?: string };
-const label = (version: Version) => "v" + version.number;
+const label = ({ number }: Version) => {
+  if (number.startsWith("source-")) return "R107 · " + number.slice(7);
+  if (number.startsWith("feature-")) return "Equipment · " + number.slice(8);
+  if (number.startsWith("action-")) return "Duties · " + number.slice(7);
+  return "v" + number;
+};
 function path(slug: string, version: Version, view?: string, from?: Version) {
   const query = new URLSearchParams({ v: version.number });
   if (view && view !== "wording") query.set("view", view);
@@ -20,7 +27,7 @@ function compareVersions(previous: Version, version: Version) {
   const before = new Map(previous.alternatives.map(({ label, text }) => [label, text]));
   const after = new Map(version.alternatives.map(({ label, text }) => [label, text]));
   const labels = new Set([...before.keys(), ...after.keys()]);
-  if (!labels.size) return [{ title: "", ...compare(previous.text, version.text) }];
+  if (!previous.alternatives.length || !version.alternatives.length) return [{ title: "", ...compare(previous.text, version.text) }];
   return [...labels].map((title) => ({ title, ...compare(before.get(title) ?? "", after.get(title) ?? "") }));
 }
 
@@ -29,6 +36,11 @@ export default async function ClausePage({ params, searchParams }: {
 }) {
   const { variant } = await params;
   const query = await searchParams;
+  const variants = await loadCatalog();
+  const navigation = variants.map(({ slug, title, family, versions }) => ({
+    slug, title, family, count: versions.length,
+    search: [family, title, ...versions.flatMap(v => [v.id, v.text])].join(" ").toLowerCase(),
+  }));
   const collection = variants.find((entry) => entry.slug === variant);
   if (!collection) notFound();
   const version = query.v === undefined ? collection.versions[0] : collection.versions.find((entry) => entry.number === query.v);
@@ -50,25 +62,17 @@ export default async function ClausePage({ params, searchParams }: {
     </div></header>
     <main className="shell">
       <div className="intro">
-        <div className="crumb"><span>Clause library</span><span aria-hidden="true">/</span><span>Maintenance &amp; repairs</span></div>
-        <h1>HVAC capital replacement</h1>
-        <p>Read the clauses, compare revisions, and see what the wording looks like in a sample lease.</p>
+        <div className="crumb"><span>Clause library</span><span aria-hidden="true">/</span><span>{collection.family}</span></div>
+        <h1>{collection.title}</h1>
+        <p>{collection.description || "Read the clause, preview sample wording, and discuss this version."}</p>
       </div>
       <div className="workspace">
-        <aside className="rail">
-          <h2>Clause variants</h2>
-          <nav aria-label="Clause variants">{variants.map((item) =>
-            <Link key={item.slug} className={"nav-card " + (item.slug === variant ? "chosen" : "")}
-              href={"/" + item.slug} aria-current={item.slug === variant ? "page" : undefined}>
-              <strong>{item.title}</strong><span>{item.versions.length} {item.versions.length === 1 ? "version" : "versions"}</span>
-            </Link>
-          )}</nav>
-        </aside>
+        <CatalogNav key={variant} selected={variant} items={navigation} />
         <div className="detail">
           <section className="paper clause" aria-labelledby="clause-heading">
             <div className="clause-header">
-              <div className="clause-title"><h2 id="clause-heading">{collection.title}</h2><span className="draft">{version.status === "draft" ? "Draft" : version.status}</span></div>
-              <p>{collection.description}</p>
+              <div className="clause-title"><h2 id="clause-heading">{collection.family}</h2><span className={"draft " + (version.status === "approved" ? "approved" : "")}>{version.status}</span></div>
+
             </div>
             <nav className="tabs" aria-label="Clause views">
               <Link aria-current={view === "wording" ? "page" : undefined} href={path(variant, version)}>Wording</Link>
@@ -79,7 +83,7 @@ export default async function ClausePage({ params, searchParams }: {
               {view === "wording" && <><div className="view-label">Clause text <span>{label(version)}</span></div><p className="legal">{version.text}</p></>}
               {view === "preview" && <>
                 <div className="view-label">Sample lease wording <span>{label(version)}</span></div>
-                <p className="muted inset">{version.previewBasis === "historical-illustration" ? "Illustration using the historical version with fictional deal terms." : "Rendered by LeaseForms using fictional deal terms."}</p>
+                <p className="muted inset">{version.previewBasis === "template" ? "Fields in braces still need deal-specific values." : version.previewBasis === "historical-illustration" ? "Illustration using the historical version with fictional deal terms." : "Illustrative wording using fictional deal terms."}</p>
                 {version.alternatives.length ? version.alternatives.map((item) =>
                   <div key={item.label} className="alternate"><h3>{item.label}</h3><p className="legal">{item.text}</p></div>)
                   : <p className="legal">{version.preview}</p>}
@@ -114,8 +118,8 @@ export default async function ClausePage({ params, searchParams }: {
           <nav aria-label="Version history">{collection.versions.map((entry) =>
             <Link key={entry.id} href={path(variant, entry, view)} className={"history-row " + (entry.id === version.id ? "current" : "")}
               aria-current={entry.id === version.id ? "page" : undefined}>
-              <span className="version-chip">{label(entry)}</span><span><strong>{entry.current ? "Current version" : "Earlier version"}</strong>
-                <small>{entry.current ? "Current working language" : "Archived wording"}</small></span>
+              <span className="version-chip">{label(entry)}</span><span><strong>{entry.number.startsWith("feature-") ? "Equipment option" : entry.number.startsWith("source-") ? "Original wording" : entry.current ? "Current version" : "Earlier version"}</strong>
+                <small>{entry.status}</small></span>
             </Link>
           )}</nav>
           {previous && <Link className="compare-link" href={path(variant, version, "compare", previous)}>Compare {label(previous)} and {label(version)} <span aria-hidden="true">→</span></Link>}

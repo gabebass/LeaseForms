@@ -6,7 +6,8 @@
     "node": "22.x"
   },
   "scripts": {
-    "catalog": "python scripts/export_standard_catalog.py",
+    "sql:local": "node cloud/feedback/local.mjs",
+    "sql:migrate": "node cloud/feedback/migrate.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
