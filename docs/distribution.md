@@ -1,20 +1,73 @@
-# LeaseForms distribution roadmap
+# LeaseForms development roadmap
 
-LeaseForms Standard is a shared commercial leasing engine. A single provision can be used independently of a lease transaction or website account workflow. Attorneys, brokers, landlords and tenants can access the capabilities in their preferred workspace. Each channel should share content identifiers, approval rules and version semantics.
+19 December 2026 • [Master requirements and architecture](architecture.md) • Reviewed at `a945350`
 
-## Delivery sequence
+**Next engineering milestone — publish one reproducible reference configuration and prove exception-based review for a narrow transaction.** Continue the hosted read-only MCP pilot in parallel. The configuration work gives the website, document engine and future integrations a common answer to “what is standard?” The existing MCP can continue to serve individual clauses without waiting for complete Word generation.
 
-1. Core services. Keep the SQL library authoritative. Separate operations from transport, UI and the choice of LLM.
-2. Clause library interface. Provide search, exact retrieval, variations, comparison and related provisions through a versioned contract.
-3. MCP. Validate the read-only [local v1 adapter](mcp.md) with an MCP client.
-4. Hosted integrations. Add a versioned HTTP API and remote MCP transport with individual authentication, scoped entitlements, metering, extraction limits and audit records. Pilot a provider integration before wider distribution. Evaluate ChatGPT, Claude, Word, embedded components and developer SDKs according to demand.
-5. Transaction engine. Track facts, sources, conflicts and permissions. Generate role-specific questions from unresolved decisions. Keep proposed changes separate from accepted terms.
-6. Document assembly. Generate Word documents using the R107 formatting master, deterministic calculations and approved selections. Preserve lease-specific pins and explicit update choices.
-7. Workspace. Provide the optional full website experience with document intake, editable terms, questions, review and exports.
-8. Enterprise distribution. Isolate private libraries and support organization licensing, embedded use and OEM agreements.
+This is a recommended work order based on implementation gaps. It preserves the adopted multi-channel plan and brings the evidence needed for Standard, Draft and Compare into the first complete drafting workflow. An independent library release and a verified lease release have separate completion criteria.
 
-Each channel can use its host's LLM. Keep calculations and authoritative wording in the engine. Retain owner approval for new or substantively modified standard wording. Transaction edits cannot publish into the standard library.
+## Current implementation
 
-## Release boundaries
+The local SQL fixture returned 143 clause groups, 154 versions and 46 displayed families. These counts include 44 R107 source families and two additional expense families. Counts describe the reviewed snapshot, not release criteria.
 
-The initial adapter is local and read-only. The Python service interface can be called directly. No public endpoint, provider listing, subscription plan or private customer library is enabled. Before external distribution, validate provider requirements, content licensing, account isolation, revocation and usage controls. Evaluate individual subscriptions, per-document pricing and enterprise licensing separately.
+| Workstream | Evidence in the repository | Remaining gap |
+| --- | --- | --- |
+| Shared Standard and catalog · R1, R7 | **Working.** [SQL snapshot](../cloud/feedback/clauses.mjs), [catalog](../cloud/feedback/catalog.mjs), [website](../app/library.tsx) and [assembly reader](../leaseforms/assembly/library.py). Dynamic index, unique display titles, search and variations. | Cross-channel parity tests and explicit configuration identity. Catalog ordering alone cannot identify the right assembly alternative. |
+| Publication and history · R1, R2 | **Partial.** [Owner workflow](../cloud/feedback/admin.mjs) and [database](../cloud/feedback/clauses.sql) support drafts, approval evidence, new versions and lineage. Reader comparison and version-specific feedback exist. | Independent immutable standard releases, versioned logic, editorial rationale and impact, withdrawal handling, public reverse lookup, personal review history. |
+| Version retention · R3 | **Partial.** [Lease selection](../leaseforms/assembly/versions.py) and [updates](../app/updates/updates.tsx) preserve pins, offer revisions and import explicit choices. | Local lease records and uploaded manifests do not provide a hosted history, configuration upgrade or conflict-aware negotiation merge. |
+| Delivery channels · R7 | **Working locally.** [Standard operations](../leaseforms/standard.py) and [stdio MCP](mcp.md) search, retrieve, list variations, compare rendered text and suggest related clauses. | Related results are heuristic. A selected wording diff cannot verify an entire standard. The authenticated internal service is not an externally supported API or remote MCP offering. |
+| Transaction and intake · R4, R6 | **Partial.** [Four-model schema](../leaseforms/schemas/crelease.schema.json), [office preset](../leaseforms/intake/presets/office.json), [question selection](../leaseforms/intake/guide.py) and [examples](crelease/README.md). | Persist revisions, evidence and participant permissions. Connect full R107 to canonical decisions. Add document extraction, adaptive questions and proposal review. |
+| Assembly · R5, R6 | **Partial.** [Native maintenance](../leaseforms/assembly/maintenance.py), [deposit](../leaseforms/assembly/security_deposit.py), expense and bespoke modules coexist with the [full R107 review draft](crelease/r107-sql.md). | Full draft consumes source-style answers, emits Markdown and lists included versions and issues. It lacks complete per-occurrence verification and finished DOCX output. |
+| Compare · R2, R5 | **Partial.** [Anchored maintenance review](crelease/maintenance-native/README.md), [bespoke tests](../tests/test_bespoke_placement.py) and clause redlines demonstrate pieces. | No comprehensive elections and deviations package for every family, returned Word reconciliation, or general negotiation timeline. |
+| Workspace and partner delivery · R4, R7 | **Planned.** Existing accounts, administration and feedback give a starting point. | Private deal workspace, invitations, hosted tools, partner adapters, licensing and organizational isolation remain to build. |
+
+Verification at this review used local PostgreSQL, 64 Python tests, eight Node tests and a real stdio client calling all five tools. It did not exercise a hosted MCP server or Word round trip.
+
+## Delivery sequence and exit checks
+
+### 1. Publish and reproduce one reference baseline · R1–R3, R5–R6
+
+**Proposed first example** — an office configuration limited to maintenance, equipment replacement, expense recovery and a deposit. Reuse the [worked example](crelease/maintenance-worked-example.md) and [native profiles](../leaseforms/profiles). Mark its scope as partial. Do not advertise it as a complete standard lease.
+
+1. Define a release record and immutable snapshot of clause IDs, hashes, alternative roots, parameters, rules, defaults, dependencies, schema and renderer references. Add publication, withdrawal, approval, category, rationale and impact records. Keep imported dates and rationales unknown where evidence is absent.
+2. Publish two test releases, including a rule-only change. Add an anonymous history page with exact wording, rule changes, redlines and reverse links. A reviewer can discover both releases from a clause version without signing in.
+3. Assemble the same confirmed deal twice against release A after publishing B. Match expected instances, elections and evidence. Verify that a new deal resolves current approvals and an older deal retains A. Exercise retain, explicit upgrade, stale decision, conflicting bespoke edit and executed-document protection.
+4. Produce separate terms, elections and deviation reports for the sample. Change a value, switch an approved option, insert a bespoke recovery cap, delete a provision and damage an anchor. Each change must land in the correct report. An unknown section prevents a clean result.
+
+**Exit** — one checked-in synthetic fixture suite proves reproducibility, review coverage and the three comparison modes within the supported scope. Document unsupported cases.
+
+### 2. Pilot hosted read-only distribution · R2, R7
+
+Can begin alongside milestone 1. Extract a versioned public service contract from the existing operations. Add authenticated HTTP and remote MCP adapters with scoped access, account isolation, usage records, rate limits, revocation and bulk extraction controls. Preserve free human access to published history. Keep service credentials and private editorial records behind the service boundary.
+
+**Exit** — a test client outside the developer environment can invoke the same five tools without local cloud credentials. Compare website, API and MCP results for the same IDs and elections. Verify clean wording, explicit defaults, omission handling, draft exclusion and denied access after revocation. Pilot one provider after validating its terms and distribution requirements. Provider selection and public listing remain separate decisions.
+
+### 3. Persist deals and connect intake to the four models · R3, R4, R6
+
+Add revisions, sources, fact assertions, elections, review events, permissions, pins and artifact records. Bridge legacy answers to canonical paths and occurrence IDs incrementally. Keep the current CLI and manifests readable. Test repeat parties, nested signatures, options, expenses, absent equipment and missing evidence.
+
+**Exit** — ingest a synthetic LOI and conflicting instructions. A broker, landlord, tenant and attorney see only their authorized questions and evidence. Resolve a conflict, regenerate the questionnaire, and show an auditable change to the affected provisions. Rejection leaves the approved transaction unchanged. The same confirmed inputs yield the same selections across clients.
+
+### 4. Complete Word assembly and verification · R1–R6
+
+Expand the reference configuration across the supported R107 scope. Exercise Word formatting early with numbering, conditional sections, schedules, repeating parties, signatures and exhibits. Preserve native decision evidence through formatting. Resolve or visibly block annual rent without source wording, the landlord-only broker spelling discrepancy, HVAC service frequency ambiguity, incomplete schedules and exhibit references. Require owner approval for substantive changes.
+
+**Exit** — generate, reopen and inspect representative Word leases with the published baseline and recipient package. Return a document edited outside the platform and detect changed, inserted, missing, reordered and unmapped content. Check text and layout separately. Verify historical reconstruction after an upgrade. Never mark an incomplete draft final.
+
+### 5. Deliver the optional workspace · R2–R5, R7
+
+Expose saved deals, adaptive intake, structured edits, live review, optional client questionnaires, controlled collaboration, redlines and Word downloads. Include personal changes-since-review reports. Keep access to a single clause independent of a deal.
+
+**Exit** — complete a synthetic transaction from intake through negotiation and download. Reopen the original, inspect changes and confirm a recipient can verify the published baseline without seeing private notes. Measure time to identify deviations and the number of missed exceptions.
+
+### 6. Extend coverage and distribution · R1, R6, R7
+
+Prioritize additional property configurations, the separate R108 source review, jurisdiction coverage, amendments and partner mappings from demonstrated demand. Evaluate Word integration, organization-specific standards, provider packages, embedded components and enterprise licensing. Preserve unrepresentable fields and identify mapping losses in partner round trips.
+
+Use CLE and real estate CE pilots to test comprehension of elections versus deviations and recruit participants. Track qualified pilot requests, recurring workflow issues and support effort. Evaluate accreditation, pricing and partnerships before expansion.
+
+**Exit per integration** — establish content rights, isolation, field mapping, compatibility tests, operational cost and measurable customer value. No commitment to a particular vendor or educational rollout.
+
+## Maintaining the roadmap
+
+Run the [local SQL setup](leaseforms-standard.md) and [MCP check](mcp.md). With local SQL selected, run `python -m unittest discover -s tests` and `node --test tests/*.test.mjs cloud/feedback/*.test.mjs`. When advancing a milestone, link the implementation, tests, limitations and release evidence. Keep policy decisions in the [master](architecture.md).

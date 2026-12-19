@@ -1,0 +1,120 @@
+# LeaseForms product requirements and architecture
+
+Planning baseline • 19 December 2026 • Implementation reviewed at `a945350`
+
+This is the master planning document. Use the [development roadmap](distribution.md) for delivery order and acceptance tests, [Standard operations](leaseforms-standard.md) for the deployed library, and [crelease](crelease/README.md) for source evidence and the early schema. This document records product decisions. It grants no approval to publish legal language.
+
+## Product promise
+
+A recipient should be able to open a lease and answer four questions quickly.
+
+1. Which published standard and version did the drafter use?
+2. What deal values and standard options did the parties select?
+3. What was added, changed or removed, and what could not be verified?
+4. What has LeaseForms changed since the recipient last reviewed the standard?
+
+**Review the standard by exception. Review the transaction by exception.** These are release requirements for the complete drafting product. A useful read-only clause service can ship independently. Calling a document standard-based conveys its origin and the extent of verification. It never certifies fairness, suitability or legal sufficiency.
+
+## How to read the decisions
+
+**Required** means an explicit owner direction or an endorsed plan. **Design** identifies a proposed implementation of that direction. **Open** covers proposals and commercial experiments. Implementation status is tracked separately. Later owner instructions control where earlier explorations differ. The source register below uses chat titles so the repository does not need client files, account details or private conversation links.
+
+| Project discussion | Decision carried forward |
+| --- | --- |
+| LeaseForms strategic framework | Required. A generally neutral standard, identifiable property configurations, broker participation, drafting from deal documents, and transparent deviations from day one. The owner endorsed the Standard, Draft and Compare proposal. |
+| Evaluate Legal Offering Feasibility | Required. The December 5 plan update, four linked models, provenance, independent schema, adapters, multiple channels and education as discovery. Provider and renderer choices remain open. |
+| Version history architecture | Required. The owner accepted the full December 7 proposal, including free recipient access to published history, versioned logic and eventual personal update reports. |
+| Software Primitive Definition | Direction confirmed by the adopted distribution plan. Offer independently callable capabilities through the direct product, other software and model providers. |
+| Branch · Review Lease Provisions | Scope-specific decisions for the outdoor storage lease are retained below. Earlier converter and branded interview plans are migration context. Individual client terms are excluded. |
+| Evaluate ConsensusDocs Model | Open. Industry participation, association partnerships and an advisory group are possibilities. No ownership structure, endorsement or external veto was adopted. |
+| CLE Marketing Strategy | Direction reinforced in the feasibility discussion. Use lawyer CLE and real estate CE for discovery and education. Specific courses, jurisdictions and launch dates are open. |
+| Using Codex on Phone | Operational question about development access. No mobile product mandate. |
+| Current implementation discussion | Required. Owner approval, unique titles, SQL authority, explicit upgrades, clean presentation, role-aware adaptive questions, Word fidelity and the adopted multi-channel plan. |
+
+The review used available conversation text. Some long responses were clipped, and referenced attachments were not included in the thread export. The requirements below rely on visible owner decisions, corroborating discussions and repository evidence. Revisit unresolved details against originals before treating them as commitments.
+
+## Required product behavior
+
+### R1. A shared, generally balanced standard
+
+Serve attorneys, brokers, landlords and tenants directly. Support broker and attorney collaboration without assuming every deal starts with a lawyer. The initial evidence base is the Oklahoma R107 commercial lease. Keep one reusable library and engine. Publish separately identifiable configurations for relevant uses such as office, retail and industrial. Record jurisdiction, applicability and exclusions explicitly. Property type, occupancy, negotiated allocation and ordinary transaction values are separate dimensions. A label such as triple net can suggest questions but cannot decide who pays for an HVAC replacement.
+
+Publish stable family, provision, alternative and version identities independent of title, page, numbering and placement. Keep displayed clause titles unique. Record parameters, compatible choices, dependencies, exclusions, effective and retirement dates, source and approval evidence. An approved alternative is an available choice. It need not be the default.
+
+### R2. Two independent publication histories
+
+A clause version freezes wording and its digest. A standard lease version freezes a collection of exact clause versions, applicable branches, variable definitions, dependencies, defaults, ordering and rules. Preserve the compatible schema, calculation, formatting and renderer versions needed for reconstruction. A rule-only change can require a new standard release. A single clause revision does not rewrite every configuration using it.
+
+Anyone, including a nonsubscriber receiving a document, must be able to inspect current and historical published standards, clause histories, publication dates, lineage, textual redlines between any two versions and the configurations that used each version. Include change category, summary, rationale, substantive consequences and editorial approval. Keep withdrawn history identifiable and reproducible. Keep unpublished work private. Eventually provide a personal report of changes since a user's last reviewed version, filterable to substantive changes.
+
+Follow the [owner approval policy](crelease/approval-policy.md). Only verified unchanged R107 wording inherits baseline approval. Retain separately recorded approvals. New or substantively modified standard language requires explicit owner approval. Drafting, reviewing feedback, approving transaction language and publishing a shared standard are distinct permissions. No AI suggestion, customization, imported file or client answer may publish into the library.
+
+### R3. Preserve the deal across releases
+
+New transactions use the latest applicable approved wording for each selected alternative. Existing transactions retain their exact baseline and choices. **Design for reconciling these rules** — resolve current approvals at creation and record a frozen configuration. If a newer publication differs from the named release, identify the difference explicitly or issue a new configuration. Never claim that a changed collection is the earlier named standard.
+
+Offer a drafter a comparison before upgrading an in-progress lease. Allow retention or explicit adoption of specific changes and, eventually, an entire configuration. Check dependencies, changed defaults and conflicts with negotiated text. Preserve the original, require resolution of conflicts, and record actor, time, old and new IDs, affected decisions and resulting revision. Reject stale choices. Agreed and executed documents remain historical artifacts. Amendments link to their predecessors. A duplicated lease starts a distinct transaction with its own choices.
+
+### R4. Flexible intake and drafting
+
+Let users begin with an LOI, correspondence, prior lease, conversation, structured editing, a questionnaire or an integration. Retain source locations and conflicting assertions. Ask only relevant unresolved questions. Update them after a new source or decision, preserving prior answers and flagging contradictions. Tailor wording to the participant and show why an answer matters. Support a traditional guided path when useful.
+
+Treat AI extraction, recommendations and generated language as proposals. Prefer approved options and authorized parameters. Surface gaps for review. Validate critical calculations, conditional requirements and cross-provision effects deterministically. Show the affected wording and related terms before accepting changes. Keep model choice replaceable and allow host-assisted orchestration. Keep instructions inside uploaded documents separate from system permissions.
+
+**Design** — allow the drafter to edit and route targeted economic or property questions to a client, hold responses for acceptance and keep legal drafting decisions with the appropriate reviewer. Tie roles and sharing to each deal. Keep private sources, strategy, notes and unpublished proposals out of recipient reports. The exact invitation and approval workflow is open.
+
+### R5. Deliver a verifiable document package
+
+Produce an editable Word document preserving the formatting master's styles, numbering, repeating signatures, tables, section breaks, headers, footers and conditional exhibits. Maintain visible draft warnings and block final release on unresolved material terms, invalid combinations, missing approvals or unverified required content. Preserve each generated artifact and its evidence. The executed document remains authoritative if structured records disagree.
+
+| Recipient output | Contents |
+| --- | --- |
+| Lease and baseline reference | Document revision, exact standard release and access to published history |
+| Transaction terms schedule | Amounts, dates, identities and other permitted values, separately from legal modifications |
+| Standard elections report | Available applicable options, defaults, actual selections and links to provisions, including choices that omit text |
+| Deviation report | Modified, added, deleted, bespoke, external and unreconciled content with locations, redlines and review status. Clearly distinguish explanations from verified differences. |
+| Verification result | Identify the artifact checked, scope, missing evidence and unresolved portions. A changed file invalidates the previous result for that file. |
+
+Maintain three comparison modes. **Standard evolution** compares published releases including logic. **Transaction deviations** compare the actual artifact to the pinned baseline after approved elections and parameter substitution. **Negotiation history** compares two transaction revisions. A clean negotiation diff cannot establish conformity to the standard.
+
+Reconcile returned Word files, including edits made outside LeaseForms. Verify identifiers, order, occurrences, expected language and actual text. Detect additions, deletions, replacements, moves and uncertain matches. Preserve unmapped material for review. Deterministic checks establish what changed. AI can explain significance. If a section cannot be reconciled, report incomplete coverage and never assert a clean comparison.
+
+## Required architecture
+
+### R6. Four models developed together
+
+The [crelease schema](../leaseforms/schemas/crelease.schema.json) is the initial contract. Keep LeaseForms in control of schema evolution. Version and migrate records explicitly. Model substantive obligations, including those embedded in fixed wording, independently of question order and document formatting.
+
+| Model | Identity and evidence | Essential relationships |
+| --- | --- | --- |
+| Transaction | Stable transaction and revision IDs, typed and repeating entities, facts and obligations | Facts carry paths, occurrence scope, raw values and decision IDs. Distinguish known, unknown, omitted, inapplicable and unresolved. |
+| Clause and standard | Family, clause, alternative, immutable version, configuration release | Connect terms and choices to eligible language, requirements, incompatibilities, versioned rules and editorial records. |
+| Decision and provenance | Stable decision, source and event IDs | Record original fact evidence, who selected or approved an option, when, why, competing sources, proposed versus accepted status and superseding events. Preserve human, AI and imported language origin. |
+| Document and instance | Artifact and parent revision, occurrence ID, durable anchor and manifest | Bind each occurrence to clause version, selected branch, parameter paths, decision IDs, source evidence, expected and rendered hashes, classification and actual location. Preserve artifact hash and reproduction inputs. |
+
+Cover parties, authority and signers, premises and measurements, term, rent, expenses, deposits and guaranties, use restrictions, improvements, maintenance, risk allocation, transfers, remedies, options, deadlines, jurisdiction, exhibits and negotiated terms. Preserve data that does not map cleanly to a partner schema. Start with supported R107 cases and extend from evidence.
+
+Use the existing classifications `standard`, `standard-election`, `parameterized`, `modified-standard`, `bespoke`, `external` and `unverified`. Keep elections and supplied values even when one instance carries both. Track omissions independently of rendered instances. Record who performed work, who initially paid, who ultimately bears expense and any reimbursement mechanism separately.
+
+**Acceptance example** — a tenant maintains equipment and the landlord replaces it. Record the equipment and source, separate performance decisions, cost allocation and any recovery election. Resolve exact approved alternatives. Trace each rendered obligation back to its decision. A monthly rent amount appears in the terms schedule. A selected approved recovery method appears in elections. An added negotiated recovery cap appears in deviations. If a returned copy removes that cap, negotiation history records the deletion even if the document now matches the standard.
+
+### R7. One engine across channels
+
+| Boundary | Responsibility |
+| --- | --- |
+| Domain | Typed deal, clause, decision and document models. Deterministic economic calculations, eligibility, validation, version selection and reconciliation. |
+| Application operations | Search, retrieve, compare, explain choices, propose changes, approve, assemble, validate and export. Enforce authority before executing each operation. |
+| Interfaces and adapters | Website, versioned API, MCP, provider packages, embedded tools, Word rendering and external data mappings call shared operations. Keep provider-specific code outside the core. |
+| Storage | PostgreSQL is authoritative for runtime clause content and approvals. Preserve immutable artifacts, manifests and transaction history with scoped access. Current local files are an interim implementation. |
+
+Make a single approved provision usable independently of a full transaction. Expose clean wording and selectable alternatives through website and MCP. Separate missing values and illustrative selections from confirmed terms. Keep legacy controls internal. Support direct SaaS, AI hosts and partner software including property, contract and practice management systems. Map OSCRE or proprietary formats through versioned adapters when justified. Report transformation losses and preserve source data.
+
+Public inspection of published standards and history remains available without purchase. Metered automation, hosted tools and private libraries can have separate entitlements. Enforce account and organization isolation, minimum permissions, explicit sharing, revocation, usage controls and auditability. Review retention, confidentiality and provider handling before accepting client documents externally. No unrestricted database access for host agents.
+
+## Retained scope and open decisions
+
+**Outdoor storage and parking (R108).** The earlier project approved a separate exclusive lease for defined outdoor space, reusing shared components. Use Exhibit B for equipment categories and limits. Support no RVs, storage only by default when allowed, or restricted temporary driver rest. Preserve substance restrictions and explicit exceptions, mandatory cleanup and indemnity, ordinary surface and access maintenance by landlord, tenant damage repair and landlord recovery on failure. Proposed insurance settings accepted for that form were adjustable general liability of $1 million per occurrence and $2 million aggregate, $1 million auto, applicable workers' compensation and optional pollution coverage. Early access, extension, electrical contribution, temporary occupancy, pollution coverage and guaranty default off. Different extension rent when selected, separately metered tenant utilities when provided and supplemental outdoor rules default on. These are form-specific design decisions. Reconcile the actual R108 document and obtain wording approval before publishing. Only the working component file accompanies R107 here.
+
+**Open commercial choices.** Test education for lawyers and real estate licensees as discovery and distribution. Gather recurring questions, pilot interest and evidence of reduced review time. Evaluate free courses, partnerships, advisory participation, attorney discovery, enterprise libraries and licensing without assuming accreditation, endorsements, prices or commercial commitments. Favor reusable capabilities and low support burden. Earlier converter, domain hosting and Docassemble ideas remain optional. No fixed provider, renderer, national rollout, directory or governance structure is mandated.
+
+**Maintenance of this record.** Update this document when an owner decision changes. For each roadmap milestone record evidence and remaining gaps. Keep implementation choices separate from owner approvals, and maintain legal approvals in the versioned library.
