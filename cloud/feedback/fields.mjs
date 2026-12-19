@@ -17,12 +17,14 @@ export async function migrateFields(db, dryRun = false) {
       if (db.exec) await db.exec(sql);
       else await db.query(sql);
     }
+    const named = await db.query("SELECT 1 FROM standard_clause_migrations WHERE name='group-names-v1'");
+    const resolveFields = named.rows.length ? "standard_template_fields" : "standard_resolve_fields";
     const mismatch = await db.query(`SELECT v.id FROM standard_clause_versions v
       LEFT JOIN standard_clause_field_sets s ON s.version_id=v.id
       WHERE COALESCE((v.metadata #> '{hotdocs,fields}')::jsonb, '{}'::jsonb)
-            <> COALESCE(standard_resolve_fields(s.refs)::jsonb, '{}'::jsonb)
+            <> COALESCE(${resolveFields}(s.refs)::jsonb, '{}'::jsonb)
          OR ARRAY(SELECT json_object_keys(v.metadata #> '{hotdocs,fields}'))
-            <> ARRAY(SELECT json_object_keys(s.refs))`);
+            <> ARRAY(SELECT json_object_keys(${resolveFields}(s.refs)))`);
     if (mismatch.rows.length) throw Error("Field verification failed for " + mismatch.rows[0].id);
     const stats = await db.query(`SELECT (SELECT count(*)::int FROM standard_field_definitions) AS definitions,
       count(*)::int AS bindings, count(DISTINCT version_id)::int AS versions FROM standard_clause_fields`);

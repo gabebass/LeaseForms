@@ -1,3 +1,4 @@
+export function fieldId(name: string): string;
 export type SourceFields = Record<string, { type: string; options: string[] }>;
 export function sampleDefaults(text: string, fields: SourceFields): Record<string,string>;
 export function compileSource(text: string): unknown[];

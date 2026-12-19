@@ -30,14 +30,17 @@ test("shared fields preserve reader snapshots, ordering, type safety and revisio
   assert.equal((await migrateGroups(db)).fields,127);
   assert.equal((await migrateGroups(db)).created,false);
   assert.deepEqual(await Promise.all(["/catalog","/clauses"].map(path => clauseResponse(db,path))),before);
+  const ids = await db.query("SELECT field_id FROM standard_field_definitions WHERE field_type='dialog' ORDER BY field_id");
+  assert.deepEqual(ids.rows.map(r=>r.field_id).sort(),["Guarantors","Lessees","Lessors","Signers for Lessee Entity","Signers for Lessor Entity"]);
+  assert.equal((await db.query("SELECT * FROM standard_field_groups WHERE label ILIKE '%information%'")).rows.length,0);
   const active = async answers => (await db.query("SELECT * FROM standard_active_groups('lease@1',$1)", [JSON.stringify(answers)])).rows;
   const initial = await active({});
   assert.ok(initial.some(g => g.group_id==="landlords" && g.needs_rows));
   assert.ok(!initial.some(g => g.group_id.startsWith("landlords.") || g.group_id==="guarantors"));
-  const rows = await active({"Lessor Information":[
+  const rows = await active({"Lessors":[
     {"Lessor Type":"Individual","Lessor Marital Status":"Married"},
-    {"Lessor Type":"Entity","Lessor Marital Status":"Married","Signer for Lessor Entity Information":[{},{}]}],
-    "Lessee Information":[{"Lessee Type":"Individual"}],"Include Guaranty Agreement":true});
+    {"Lessor Type":"Entity","Lessor Marital Status":"Married","Signers for Lessor Entity":[{},{}]}],
+    "Lessees":[{"Lessee Type":"Individual"}],"Include Guaranty Agreement":true});
   const paths = id => rows.filter(g => g.group_id===id).map(g => g.occurrence.map(Number));
   assert.deepEqual(paths("landlords.spouse"),[[1]]);
   assert.deepEqual(paths("landlords.signers"),[[2,1],[2,2]]);

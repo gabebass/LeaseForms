@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import pg from "pg";
+import { renameGroups } from "./group-names.mjs";
 import { leaseGroups } from "./lease-groups.mjs";
 
 export async function migrateGroups(db, dryRun = false) {
@@ -13,10 +14,15 @@ export async function migrateGroups(db, dryRun = false) {
     const claim = await db.query("INSERT INTO standard_clause_migrations(name) VALUES ('lease-groups-v1') ON CONFLICT DO NOTHING RETURNING name");
     const groups = leaseGroups();
     if (claim.rows.length) {
+      // New databases still have source IDs until the naming migration below.
+      const ids = JSON.parse(readFileSync(new URL("../../standard/repeat-ids.json",import.meta.url)));
+      const source = Object.fromEntries(Object.entries(ids).map(([old,key])=>[key,old]));
+      const initial = groups.map(g => ({...g, repeat: source[g.repeat] ?? g.repeat,
+        fields: g.fields.map(k => source[k] ?? k)}));
       const sql = readFileSync(new URL("./field-groups.sql", import.meta.url), "utf8");
       if (db.exec) await db.exec(sql);
       else await db.query(sql);
-      const seed = [JSON.stringify(groups)];
+      const seed = [JSON.stringify(initial)];
       await db.query(`INSERT INTO standard_field_groups
         SELECT g->>'id',1,g->>'label',g->>'repeat' IS NOT NULL OR g->>'id'='rent.schedule',g->>'repeat'
         FROM jsonb_array_elements($1) g`, seed);
@@ -28,6 +34,7 @@ export async function migrateGroups(db, dryRun = false) {
         FROM jsonb_array_elements($1) WITH ORDINALITY a(g,n) ORDER BY n`, seed);
       await db.query("SET CONSTRAINTS ALL IMMEDIATE");
     }
+    await renameGroups(db);
     const { rows } = await db.query(`SELECT group_id AS id,label,parent_id AS parent, repeat_field AS repeat,
       CASE WHEN condition_field IS NOT NULL THEN jsonb_build_array(condition_field,expected) END AS condition,
       COALESCE(json_agg(field_id ORDER BY field_position) FILTER (WHERE field_id IS NOT NULL),'[]') AS fields

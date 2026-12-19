@@ -5,23 +5,23 @@ export function leaseGroups() {
     groups.push({ id, label, parent, condition, repeat, fields: repeat ? [repeat, ...fields] : fields });
   }
   const address = prefix => ["Address1", "Address2", "City", "State", "Zipcode"].map(k => prefix + " " + k);
-  add("transaction", "Transaction information", ["Matter Number", "Date Signed", "Preparer is Attorney"]);
+  add("transaction", "Transaction", ["Matter Number", "Date Signed", "Preparer is Attorney"]);
   for (const [id, role, name] of [["landlords","Lessor","Landlords"], ["tenants","Lessee","Tenants"]]) {
     add(id, name, [role + " Name", role + " Type", "This " + role + " is Client"],
-      null, null, role + " Information");
+      null, null, role + "s");
     add(id + ".address", "Notice address", address(role), id);
     add(id + ".entity", "Entity details", [role + " Entity Description"], id, [role + " Type", "Entity"]);
     add(id + ".signers", "Authorized signatories",
       ["Signer for " + role + " Entity", "Title of Signer for " + role + " Entity"],
-      id, [role + " Type", "Entity"], "Signer for " + role + " Entity Information");
+      id, [role + " Type", "Entity"], "Signers for " + role + " Entity");
   }
   add("landlords.individual", "Individual landlord", ["Lessor Marital Status"],
     "landlords", ["Lessor Type","Individual"]);
-  add("landlords.spouse", "Spouse information", ["Include Spouse on Lease", "Lessor Spouse Name", "Lessor Gender"],
+  add("landlords.spouse", "Spouse", ["Include Spouse on Lease", "Lessor Spouse Name", "Lessor Gender"],
     "landlords.individual", ["Lessor Marital Status","Married"]);
   add("guaranty", "Guaranty", ["Include Guaranty Agreement"]);
   add("guarantors", "Guarantors", ["Guarantor Name"], "guaranty",
-    ["Include Guaranty Agreement",true], "Guarantor Information");
+    ["Include Guaranty Agreement",true], "Guarantors");
   add("guaranty.limit", "Guaranty limits", ["Include Maximum Guaranty Amount", "Maximum Guaranty Amount",
     "Guaranteed Amount Reduced by Rent Paid"], "guaranty", ["Include Guaranty Agreement",true]);
   add("premises", "Premises", ["Property Address", "County of Property", "State of Property",
@@ -62,7 +62,7 @@ export function leaseGroups() {
     "Lessee Given a Credit for Base Rent Paid", "Credit as Percentage of Base Rent"], "purchase", ["Include Option to Purchase",true]);
   add("brokers", "Brokers", ["Lease Brokers", "Lessor's Broker", "Landlord Broker Compensated By",
     "Lessee's Broker", "Tenant Broker Compensated By"]);
-  add("attorney", "Attorney information", ["Attorney Initials", "Attorney Name", "Attorney Bar Number",
+  add("attorney", "Attorney", ["Attorney Initials", "Attorney Name", "Attorney Bar Number",
     "Attorney Firm Name", "Attorney Phone Number", "Attorney Facsimile Number", "Attorney Email Address",
     "Include Identification of Represented Party", "Include Conflict of Interest Waiver"]);
   add("attorney.address", "Firm address", address("Attorney Firm"), "attorney");

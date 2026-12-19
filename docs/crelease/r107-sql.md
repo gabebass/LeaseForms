@@ -10,10 +10,10 @@ Use Python and Node 22 with an authenticated clause service. Run `python -m leas
 {
   "transaction": {"id": "example-lease", "revisionId": "1", "status": "draft"},
   "answers": {
-    "Lessor Information": [{
+    "Lessors": [{
       "Lessor Type": "Entity",
       "Lessor Name": "Example LLC",
-      "Signer for Lessor Entity Information": [{"Signer for Lessor Entity": "Sample Signer"}]
+      "Signers for Lessor Entity": [{"Signer for Lessor Entity": "Sample Signer"}]
     }],
     "Rent Type": "Fixed monthly for entire term",
     "Base Rent Amount": "$1,500",

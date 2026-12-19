@@ -1,12 +1,12 @@
 import { useState } from "react";
 import type { Version } from "@/standard/catalog";
 import type { Visibility } from "@/standard/hotdocs.mjs";
-import { compileSource, sampleDefaults } from "@/standard/hotdocs.mjs";
+import { fieldId, compileSource, sampleDefaults } from "@/standard/hotdocs.mjs";
 import SourcePreview from "../[variant]/source-preview";
 
 type Path = Visibility["when"][string][number];
 const answer = (v: boolean | string) => typeof v === "boolean" ? (v ? "Yes" : "No") : v;
-const prompt = (rules: Visibility, id: string) => rules.prompts?.[id] ?? { label: id, help: "" };
+const prompt = (rules: Visibility, id: string) => rules.prompts?.[id] ?? { label: fieldId(id), help: "" };
 function describe(paths: Path[]) {
   if (!paths.length) return "Never";
   return paths.map(path => Object.entries(path).map(([key, value]) =>
@@ -20,7 +20,7 @@ export function QuestionReview({ original, rules }: { original: Visibility; rule
       ["Question", before.label, after.label], ["Guidance", before.help, after.help],
       ["Show when", describe(original.when[id]), describe(rules.when[id])],
     ].filter(([, a, b]) => a !== b);
-    return rows.length ? <section key={id}><h3>{id}</h3>
+    return rows.length ? <section key={id}><h3>{fieldId(id)}</h3>
       {rows.map(([label, a, b]) => <div key={label}><strong>{label}</strong>
         <del>{a || "None"}</del><ins>{b || "None"}</ins></div>)}</section> : null;
   })}</div>;
@@ -41,7 +41,7 @@ export default function Questions({ base, text, rules, update, disabled, problem
   const first = (key: string) => ({ [key]: options(key)[0] });
   function change(next: Path[], value = item) {
     const prompts = { ...rules.prompts };
-    if (value.label === id && !value.help) delete prompts[id];
+    if (value.label === fieldId(id) && !value.help) delete prompts[id];
     else prompts[id] = value;
     const result = { ...rules, prompts, when: { ...rules.when, [id]: next } };
     if (!Object.keys(prompts).length) delete (result as Visibility).prompts;
@@ -56,7 +56,7 @@ export default function Questions({ base, text, rules, update, disabled, problem
     <fieldset disabled={disabled} className="question-form">
       <label>Question to edit
         <select value={id} onChange={e => select(e.target.value)}>
-          {ids.map(key => <option key={key} value={key}>{key}{changed(key) ? " · Edited" : ""}</option>)}
+          {ids.map(key => <option key={key} value={key}>{fieldId(key)}{changed(key) ? " · Edited" : ""}</option>)}
         </select>
       </label>
       <div className="question-info">

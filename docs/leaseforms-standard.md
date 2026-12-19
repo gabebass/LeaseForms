@@ -140,6 +140,8 @@ The SQL insert trigger inherits the parent's ordered references on publication. 
 
 Run `node cloud/feedback/field-groups.mjs` after the shared fields migration. The default is a rollback. Use `--apply` to commit. The `lease-groups-v1` migration verifies its original layout on reruns. Local SQL startup applies it automatically. In Cloud SQL the `leaseforms_feedback` creator in `public` was verified to grant full table privileges to `postgres` for the new tables and view.
 
+The same command applies the naming migration `group-names-v1`. It changes only the three affected labels and five repeat IDs and updates their bindings in one transaction. The group names are Transaction, Attorney and Spouse. Use `Lessors`, `Lessees`, `Guarantors`, `Signers for Lessor Entity` and `Signers for Lessee Entity` for repeat arrays. The [source mapping](../standard/repeat-ids.json) connects these IDs to the original template tokens. SQL resolves field IDs through `standard_resolve_fields` and projects original token names through `standard_template_fields` for template metadata. Signed wording, source evidence and checksums stay unchanged.
+
 The [lease layout seed](../cloud/feedback/lease-groups.mjs) defines 17 top-level groups and 20 subgroups. `standard_field_groups` holds reusable revisions. `standard_field_group_members` assigns ordered field revisions. `standard_field_group_layout` places groups in a tree and specifies optional conditions on the parent record. Insert members before placing a group. Reuse existing revisions in new layouts or create new group revisions for membership changes. Each field has one home in `lease@1`. The five dialog fields identify repeat collections. Security deposit and the repeatable rent schedule are reserved and have no input fields yet.
 
 ```sql
@@ -153,9 +155,9 @@ To evaluate group conditions, pass confirmed values and arrays of party records.
 
 ```sql
 SELECT * FROM standard_active_groups('lease@1', '{
-  "Lessor Information": [
+  "Lessors": [
     {"Lessor Type":"Individual","Lessor Marital Status":"Married"},
-    {"Lessor Type":"Entity","Signer for Lessor Entity Information":[{},{}]}
+    {"Lessor Type":"Entity","Signers for Lessor Entity":[{},{}]}
   ]
 }'::jsonb)
 WHERE group_id IN ('landlords.spouse','landlords.signers');

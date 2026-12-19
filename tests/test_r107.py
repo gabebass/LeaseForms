@@ -13,13 +13,20 @@ class R107Tests(unittest.TestCase):
             'Include Option to Extend Term': True,
             'Extension Term Rent Type': 'Market Rental Rate',
             'Include Guaranty Agreement': True,
-            'Guarantor Information': [{'Guarantor Name': 'First'}, {'Guarantor Name': 'Second'}],
+            'Lessors': [{'Lessor Name': 'Test Company', 'Lessor Type': 'Entity',
+                         'Signers for Lessor Entity': [{'Signer for Lessor Entity': 'Taylor Example'}]},
+                        {'Lessor Name': 'Other Owner', 'Lessor Type': 'Individual'}],
+            'Guarantors': [{'Guarantor Name': 'First'}, {'Guarantor Name': 'Second'}],
         }
         bundle = {'transaction': {'revisionId': 'test'}, 'answers': answers}
         text, report = assemble(bundle)
         self.assertIn('$1234', text)
         self.assertEqual(text.count('| Year |'), 1)
         self.assertIn('GUARANTY AGREEMENT', text)
+        self.assertIn('Taylor Example', text)
+        self.assertIn('Other Owner', text)
+        self.assertIn('First', text)
+        self.assertIn('Second', text)
         self.assertIn('leaseforms.maintenance.systems-tenant-multi@1', report['included'])
         self.assertNotIn('«', text)
         self.assertNotIn('»', text)

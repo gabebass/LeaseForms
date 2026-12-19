@@ -91,6 +91,9 @@ class StandardTests(unittest.TestCase):
     def test_rendered_choices_and_comparison(self):
         api = Standard.load()
         ref = 'leaseforms-rent-fixed-monthly'
+        names = {q['id'] for q in api.variations('leaseforms.preamble@1')['questions']}
+        self.assertTrue({'Lessors', 'Lessees'} <= names)
+        self.assertFalse(any('Information' in k for k in names))
         item = api.get('leaseforms.preamble@1')
         self.assertEqual(item['slug'], 'leaseforms-preamble')
         self.assertEqual(item['assembly_root'], item['version_id'])

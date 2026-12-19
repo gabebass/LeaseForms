@@ -1,3 +1,4 @@
+import { migrateGroups } from "./field-groups.mjs";
 import { migrateFields } from "./fields.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -20,6 +21,7 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   await rekey(db);
   await migrateVisibility(db);
   await migrateFields(db);
+  await migrateGroups(db);
   const owner = randomUUID(), other = randomUUID();
   for (const id of [owner, other])
     await db.query("INSERT INTO standard_accounts VALUES ($1,$2,'Test','unused',true)", [id, id]);

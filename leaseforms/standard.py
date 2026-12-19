@@ -1,6 +1,8 @@
 """Read-only LeaseForms Standard v1 operations. One SQL snapshot per invocation."""
 from difflib import unified_diff
 import re
+import json
+from pathlib import Path
 from urllib.parse import quote
 
 from .assembly.library import fetch_snapshot
@@ -18,15 +20,24 @@ def summary(group, version):
                 url=f"https://leaseforms.vercel.app/{quote(slug)}?v={quote(version['number'])}")
 
 
+REPEAT_IDS = json.loads((Path(__file__).resolve().parents[1] / "standard/repeat-ids.json").read_text(encoding="utf8"))
+
+
+def canonical_fields(mapping):
+    return {REPEAT_IDS.get(key, key): value for key, value in mapping.items()}
+
+
 def fields(version):
-    return version.get('hotdocs', {}).get('fields', {})
+    return canonical_fields(version.get('hotdocs', {}).get('fields', {}))
 
 
 def visibility(version):
     rules = version.get('hotdocs', {}).get('visibility')
     if fields(version) and (not rules or rules.get('version') != 1):
         raise ValueError('SQL question visibility migration required.')
-    return rules
+    if not rules:
+        return rules
+    return {**rules, 'when': canonical_fields(rules['when']), 'prompts': canonical_fields(rules.get('prompts', {}))}
 
 
 def choices(version):

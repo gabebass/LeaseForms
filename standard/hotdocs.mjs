@@ -1,3 +1,7 @@
+import repeatIds from "./repeat-ids.json" with { type: "json" };
+
+export const fieldId = name => Object.hasOwn(repeatIds, name) ? repeatIds[name] : name;
+
 // Strict interpreter for the controls in R107. No script execution.
 export function sampleDefaults(text, fields) {
   return Object.fromEntries(Object.entries(fields).map(([name, f]) => [name,
@@ -88,6 +92,9 @@ export function previewVariation(program, answers, fields, rules) {
 
 function evaluate(program, answers, fields, visible) {
   const issues = new Set();
+  // Imported fixtures use the signed source keys. App inputs use SQL identifiers.
+  const binding = (name, scope) => Object.hasOwn(fields, fieldId(name)) || Object.hasOwn(scope, fieldId(name))
+    ? fieldId(name) : name;
   function value(scope, name) {
     visible?.add(name);
     const v = Object.hasOwn(scope, name) ? scope[name] : undefined;
@@ -101,6 +108,7 @@ function evaluate(program, answers, fields, visible) {
   }
   function atom(expr, scope) {
     const fn = /^(ANSWERED|COUNT)\(\s*(.*?)\s*\)( > 1)?$/.exec(expr);
+    if (fn) fn[2] = binding(fn[2], scope);
     if (fn) visible?.add(fn[2]);
     if (fn) return fn[1] === "ANSWERED" ? present(scope[fn[2]]) : scope[fn[2]]?.length > 1;
     const match = /^(.+?)\s+(!?=) ("(.*)"|TRUE)$/.exec(expr);
@@ -121,18 +129,19 @@ function evaluate(program, answers, fields, visible) {
           test.split(" OR ").some(group => group.split(" AND ").every(expr => atom(expr.trim(), scope))));
         return arm ? run(arm.nodes, scope) : "";
       }
-      const v = value(scope, node.name);
+      const name = binding(node.name, scope);
+      const v = value(scope, name);
       if (node.repeat) {
         if (!Array.isArray(v) || !v.length) {
-          issues.add("Supply " + node.name);
-          return "[" + node.name + "]";
+          issues.add("Supply " + name);
+          return "[" + name + "]";
         }
         const items = v.map(row => run(node.repeat, { ...scope, ...row }).trim());
         if (!node.format || items.length < 2) return items.join("\n");
         const last = items.pop();
         return items.join(", ") + (items.length > 1 && node.format.includes(", and") ? "," : "") + " and " + last;
       }
-      if (v === undefined) return "[" + node.name + "]";
+      if (v === undefined) return "[" + name + "]";
       return node.format === "LIKE THIS" ? String(v).toUpperCase() : String(v);
     }).join("");
   }
