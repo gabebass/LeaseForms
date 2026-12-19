@@ -43,8 +43,25 @@ export function renderSource(text, answers, fields = {}) {
 }
 
 export function renderProgram(program, answers, fields = {}) {
+  return evaluate(program, answers, fields);
+}
+
+export function previewVariation(program, answers, fields) {
+  const visible = new Set();
+  const sample = { ...answers };
+  // The signature clause checks marital status independently of the signer type.
+  const excluded = sample["Lessor Type"] === "Entity"
+    ? ["Lessor Marital Status", "Include Spouse on Lease", "Lessor Spouse Name", "Lessor Gender"] : [];
+  for (const name of excluded) delete sample[name];
+  const result = evaluate(program, sample, fields, visible);
+  for (const name of excluded) visible.delete(name);
+  return { ...result, visible };
+}
+
+function evaluate(program, answers, fields, visible) {
   const issues = new Set();
   function value(scope, name) {
+    visible?.add(name);
     const v = Object.hasOwn(scope, name) ? scope[name] : undefined;
     const field = fields[name];
     if (!present(v) || (field?.type === "multipleChoice" && !field.options.includes(v)) ||
@@ -56,6 +73,7 @@ export function renderProgram(program, answers, fields = {}) {
   }
   function atom(expr, scope) {
     const fn = /^(ANSWERED|COUNT)\(\s*(.*?)\s*\)( > 1)?$/.exec(expr);
+    if (fn) visible?.add(fn[2]);
     if (fn) return fn[1] === "ANSWERED" ? present(scope[fn[2]]) : scope[fn[2]]?.length > 1;
     const match = /^(.+?)\s+(!?=) ("(.*)"|TRUE)$/.exec(expr);
     if (!match) return value(scope, expr) === true;

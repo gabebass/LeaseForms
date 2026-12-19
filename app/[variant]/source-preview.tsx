@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { renderProgram } from "@/standard/hotdocs.mjs";
+import { previewVariation } from "@/standard/hotdocs.mjs";
 import type { Version } from "@/standard/catalog";
 
 export default function SourcePreview({ version, edit }: { version: Version; edit: boolean }) {
@@ -9,7 +9,7 @@ export default function SourcePreview({ version, edit }: { version: Version; edi
   const answers = Object.fromEntries(entries.map(([name, f]) => [name,
     f.type === "dialog" ? Array.from({ length: Number(values[name]) }, () => ({})) :
     f.type === "trueFalse" ? values[name] === "Yes" : values[name]]));
-  const result = renderProgram(program, answers, fields);
+  const result = previewVariation(program, answers, fields);
   const issues = result.issues.filter(issue => !issue.startsWith("Check "));
   return <>
     <div className="view-label">{edit ? "Try a variation" : "Clause wording"}</div>
@@ -17,6 +17,7 @@ export default function SourcePreview({ version, edit }: { version: Version; edi
       <p className="muted inset">{edit ? "Preview only. Repeated parties use the same sample answers. Changes stay in this tab." :
         "Illustrative selection. Open Variations to change answers."}</p>
       {edit && <div className="source-fields">{entries.map(([name, field]) => {
+        if (!result.visible.has(name)) return null;
         const options = field.type === "dialog" ? ["1","2","3"] : field.type === "trueFalse" ? ["Yes","No"] : field.options;
         const props = { value: values[name], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
           setValues({ ...values, [name]: e.target.value }) };
