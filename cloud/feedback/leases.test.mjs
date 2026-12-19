@@ -1,0 +1,33 @@
+import { migrate } from "./migrate.mjs";
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {PGlite} from "@electric-sql/pglite";
+import {leases} from "./leases.mjs";
+
+test("private drafts keep their published snapshot and reject stale and foreign writes",async t=>{
+  const db=new PGlite();
+  t.after(()=>db.close());
+  await migrate(db);
+  await db.exec(readFileSync(new URL("./schema.sql",import.meta.url),"utf8"));
+  let layout="lease@1";
+  const run=(owner,operation,props={})=>leases(db,{owner,operation,...props},async()=>({layout}));
+  const a="account:alice", b="google:bob";
+  assert.equal((await run(undefined,"list")).status,403);
+  assert.equal((await run("local-reviewer","list")).status,403);
+  assert.equal((await run(a,"create",{title:" "})).status,400);
+  const {data:{id}}=await run(a,"create",{title:"Office"});
+  layout="lease@2";
+  const {data:{revision,snapshot}}=await run(a,"open",{id});
+  assert.equal(snapshot.layout,"lease@1");
+  const answers={Lessors:[{_recordId:"one",Name:"Example"}],Option:false};
+  assert.deepEqual((await run(b,"list")).data,[]);
+  assert.equal((await run(b,"open",{id})).status,404);
+  assert.equal((await run(b,"save",{id,revision,answers})).status,409);
+  const saved=await run(a,"save",{id,revision,answers});
+  assert.equal(saved.status,200);
+  assert.notEqual(saved.data.revision,revision);
+  assert.equal((await run(a,"save",{id,revision,answers:{}})).status,409);
+  assert.deepEqual((await run(a,"open",{id})).data.answers,answers);
+  assert.equal((await run(a,"list")).data[0].title,"Office");
+});

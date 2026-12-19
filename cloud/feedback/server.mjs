@@ -3,6 +3,7 @@ import { randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import pg from "pg";
+import { leases } from "./leases.mjs";
 import { interviewSnapshot } from "./interview.mjs";
 import { administer, editorSession } from "./admin.mjs";
 import { clauseResponse } from "./clauses.mjs";
@@ -156,6 +157,15 @@ createServer(async (request, response) => {
     }
     initialized ??= initialize().catch((error) => { initialized = undefined; throw error; });
     await initialized;
+    if (url.pathname === "/leases" && request.method === "POST") {
+      const body = await readJson(request, 1000000);
+      if (!body) return json(response,400,{error:"Invalid lease request"});
+      const client = await pool.connect();
+      try {
+        const result = await leases(client,body);
+        return json(response,result.status,result.data);
+      } finally { client.release(); }
+    }
     if (url.pathname === "/clause-admin" && request.method === "POST") {
       const body = await readJson(request, 700000);
       if (!body) return json(response, 400, { error: "Invalid request" });

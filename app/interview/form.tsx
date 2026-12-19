@@ -1,6 +1,7 @@
 "use client";
 
-import {useEffect, useMemo, useRef, useState} from "react";
+import {saveLease} from "./actions";
+import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {interviewView, renderInterviewClause, type Answers, type Interview, type Section,
   type Question, type Path} from "@/standard/interview.mjs";
 
@@ -20,15 +21,16 @@ function inputValue(q:Question){
   return q.type==="trueFalse" ? q.value===undefined?"":q.value?"Yes":"No" : String(q.value??"");
 }
 
-export default function InterviewForm({spec}:{spec:Interview}) {
-  const [answers,setAnswers]=useState<Answers>({});
+export default function InterviewForm({spec,id,title,revision,initial}:{spec:Interview;id:string;title:string;revision:string;initial:Answers}) {
+  const [answers,setAnswers]=useState<Answers>(initial);
   const [selected,select]=useState("transaction");
   const [clauseId,preview]=useState("");
   const [dirty,setDirty]=useState(false);
-  const [note,message]=useState("");
+  const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
-  const lease=useRef("");
-  const upload=useRef<HTMLInputElement>(null);
+  const token=useRef(revision);
+  const changes=useRef(0);
+  const busy=useRef(false);
   const form=useRef<HTMLElement>(null);
   const view=useMemo(()=>interviewView(spec,answers),[answers,spec]);
   const sections=view.sections;
@@ -38,7 +40,7 @@ export default function InterviewForm({spec}:{spec:Interview}) {
   const clauses=spec.clauses.filter(c=>uses.has(c.id));
   const current=clauses.find(c=>c.id===clauseId)??clauses[0];
   const rendered=current&&renderInterviewClause(current,view.answers);
-  const versions=spec.clauses.map(c=>c.id);
+
   const metrics=sections.map(counts);
   const done=metrics.reduce((a,x)=>a+x.answered,0);
   const total=metrics.reduce((a,x)=>a+x.total,0);
@@ -51,7 +53,7 @@ export default function InterviewForm({spec}:{spec:Interview}) {
   },[dirty]);
 
   function navigate(id:string){
-    select(id);preview("");message("");setError("");
+    select(id);preview("");
     form.current?.scrollIntoView({block:"start"});
   }
   function update(path:Path, name:string, value:string|boolean|Answers[]){
@@ -59,34 +61,33 @@ export default function InterviewForm({spec}:{spec:Interview}) {
     const row=record(next,path);
     if(value==="" || (Array.isArray(value)&&!value.length)) delete row[name];
     else row[name]=value;
-    setAnswers(next);setDirty(true);message("");setError("");
+    changes.current++;setAnswers(next);setDirty(true);setError("");
   }
-  function save(){
-    lease.current ||= crypto.randomUUID();
-    const data={transaction:{id:lease.current,revisionId:crypto.randomUUID(),status:"draft"},
-      interview:{layout:spec.layout,versions},answers:view.answers};
-    const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
-    const link=document.createElement("a");
-    link.href=url;link.download="lease-answers-"+lease.current.slice(0,8)+".json";link.click();
-    setTimeout(()=>URL.revokeObjectURL(url),10000);
-    setDirty(false);message("Downloaded the active answers. Keep this private file to resume your interview.");setError("");
-  }
-  async function open(file:File){
+  const save=useCallback(async ()=>{
+    if (!dirty || busy.current) return;
+    busy.current=true;
+    setSaving(true);
+    const change=changes.current;
     try {
-      if(file.size>3000000) throw Error("Choose a lease answer file smaller than 3 MB.");
-      const data=JSON.parse(await file.text());
-      if(data?.transaction?.status!=="draft" || typeof data.transaction.id!=="string" ||
-        !/^[a-zA-Z0-9-]{1,100}$/.test(data.transaction.id) || !data.interview)
-        throw Error("Choose a saved interview draft.");
-      if(data.interview.layout!==spec.layout || !Array.isArray(data.interview.versions) ||
-        JSON.stringify([...data.interview.versions].sort())!==JSON.stringify([...versions].sort()))
-        throw Error("The published layout or clause versions have changed. This file has not been replaced.");
-      interviewView(spec,data.answers);
-      if(dirty&&!confirm("Replace the unsaved answers in this tab?"))return;
-      lease.current=data.transaction.id;setAnswers(data.answers);setDirty(false);
-      navigate("transaction");message("Interview reopened.");
-    }catch(e){setError(e instanceof SyntaxError?"Choose a valid JSON file.":e instanceof Error?e.message:"Unable to read this file.");}
-  }
+      const result=await saveLease(id,token.current,view.answers);
+      if ("error" in result) {setError(result.error);return;}
+      token.current=result.revision;
+      setError("");
+      if (changes.current===change) setDirty(false);
+    } catch {
+      setError("Cloud save failed. Keep this tab open and retry.");
+    } finally {
+      busy.current=false;
+      setSaving(false);
+    }
+  },[id,dirty,view.answers]);
+
+  useEffect(()=>{
+    if (!dirty || saving || error) return;
+    const timer=setTimeout(save,900);
+    return ()=>clearTimeout(timer);
+  },[save,dirty,saving,error]);
+
   function question(q:Question){
     const choices=q.type==="trueFalse"?["Yes","No"]:q.options;
     return <div className="deal-question" key={q.id}>
@@ -95,7 +96,7 @@ export default function InterviewForm({spec}:{spec:Interview}) {
         {choices.length?<select aria-label={q.label} value={inputValue(q)} onChange={e=>{
           const v=e.target.value;update(q.path,q.id,q.type==="trueFalse"&&v?v==="Yes":v);
         }}><option value="">Unanswered</option>{choices.map(v=><option key={v}>{v}</option>)}</select>:
-          <input aria-label={q.label} value={inputValue(q)} maxLength={10000}
+          <input autoComplete="off" aria-label={q.label} value={inputValue(q)} maxLength={10000}
             placeholder={q.type==="date"?"Enter date as it should appear":"Unanswered"}
             onChange={e=>update(q.path,q.id,e.target.value)}/>}
       </label>
@@ -129,18 +130,14 @@ export default function InterviewForm({spec}:{spec:Interview}) {
   return <>
     <header className="topbar"><div className="topbar-inner">
       <a href="/" className="brand"><span className="brand-icon">L</span><strong>LeaseForms</strong></a>
-      <div className="account"><a className="back-link" href="/">Clause index</a>
-        <input hidden type="file" accept=".json" ref={upload} onChange={e=>{
-          const file=e.target.files?.[0];e.target.value="";if(file)void open(file);
-        }}/>
-        <button className="outline" onClick={()=>upload.current?.click()}>Open answers</button>
-        <button className="primary" onClick={save}>Save answers</button>
+      <div className="account"><a className="back-link" href="/interview">My leases</a>
+        <button className="primary" disabled={!dirty||saving} onClick={save}>{saving?"Saving...":"Save now"}</button>
       </div>
     </div></header>
     <main className="shell deal">
-      <div className="deal-head"><h1>Lease interview</h1>
-        <p>Answer once for all applicable clauses. Your answers stay in this tab. Save a private JSON file to resume or use for assembly.</p>
-        {note&&<p role="status">{note}</p>}{error&&<p role="alert">{error}</p>}
+      <div className="deal-head"><h1>{title}</h1>
+        <p role="status">{saving?"Saving to your account...":dirty?"Unsaved changes":"Saved to your account"}</p>
+        {error&&<p role="alert">{error}</p>}
         {spec.warnings.map(w=><p key={w} role="alert">{w}</p>)}
       </div>
       <div className="deal-columns">
@@ -160,7 +157,7 @@ export default function InterviewForm({spec}:{spec:Interview}) {
           <div className="deal-row deal-actions">
             <button className="outline" disabled={!number} onClick={()=>navigate(sections[number-1].id)}>Previous</button>
             {number+1<sections.length?<button className="primary" onClick={()=>navigate(sections[number+1].id)}>Next group →</button>:
-              <button className="primary" onClick={save}>Save answers</button>}
+              <button className="primary" disabled={!dirty||saving} onClick={save}>Save now</button>}
           </div>
         </section>
         <section id="wording" className="paper deal-preview">

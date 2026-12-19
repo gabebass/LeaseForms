@@ -56,10 +56,10 @@ export default async function SignIn({ searchParams }: {
     }
   }
   return <main className="sign-in">
-    <Link className="back-link" href={destination}>← Back to clause library</Link>
+    <Link className="back-link" href={destination.startsWith("/interview")?"/":destination}>← Back to clause library</Link>
     <div className="paper login-card">
       <h1>{register ? "Create an account" : "Sign in to LeaseForms"}</h1>
-      <p className="muted">Ask a question, comment on wording, or request a change to a specific clause version.</p>
+      <p className="muted">Save private lease interviews, resume them on another device, and discuss clause wording.</p>
       {error && Object.hasOwn(errors, error) && <p className="notice" role="alert">{errors[error]}</p>}
       {accountEnabled && <>
         <form className="login-form" action={account}>

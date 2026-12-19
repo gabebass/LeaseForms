@@ -111,7 +111,7 @@ Use the existing classifications `standard`, `standard-election`, `parameterized
 | Domain | Typed deal, clause, decision and document models. Deterministic economic calculations, eligibility, validation, version selection and reconciliation. |
 | Application operations | Search, retrieve, compare, explain choices, propose changes, approve, assemble, validate and export. Enforce authority before executing each operation. |
 | Interfaces and adapters | Website, versioned API, MCP, provider packages, embedded tools, Word rendering and external data mappings call shared operations. Keep provider-specific code outside the core. |
-| Storage | PostgreSQL is authoritative for runtime clause content and approvals. Preserve immutable artifacts, manifests and transaction history with scoped access. Current local files are an interim implementation. |
+| Storage | PostgreSQL is authoritative for runtime clause content and approvals. Preserve immutable artifacts, manifests and transaction history with scoped access. Website interviews belong to the signed-in account and save active answers in Cloud SQL. New drafts capture the published layout and clause versions. Reject conflicting writes. Local files remain an interim implementation for command-line assembly. |
 
 Make a single approved provision usable independently of a full transaction. Expose clean wording and selectable alternatives through website and MCP. Separate missing values and illustrative selections from confirmed terms. Keep legacy controls internal. Support direct SaaS, AI hosts and partner software including property, contract and practice management systems. Map OSCRE or proprietary formats through versioned adapters when justified. Report transformation losses and preserve source data.
 

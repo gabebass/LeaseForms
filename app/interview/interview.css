@@ -44,3 +44,12 @@
   .topbar:has(+ .deal) .account {flex-wrap:wrap;gap:8px;}
   .deal-form {scroll-margin-top:100px;}
 }
+
+.my-leases {max-width:850px}
+.my-leases .deal-head {margin-top:45px}
+.my-leases .paper {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px;margin:12px 0;flex-wrap:wrap;overflow-wrap:anywhere}
+.my-leases label {flex:1;min-width:min(100%,260px)}
+.my-leases input {display:block;width:100%;padding:12px;margin-top:6px;border:1px solid var(--line);border-radius:6px}
+.my-leases h2 {margin-top:42px}
+.my-leases small {color:var(--soft)}
+.deal-head h1 {overflow-wrap:anywhere}

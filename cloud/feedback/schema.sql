@@ -71,3 +71,14 @@ CREATE TABLE IF NOT EXISTS standard_library_publications (
   approver uuid NOT NULL REFERENCES standard_accounts(id),
   approved_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE TABLE IF NOT EXISTS lease_interviews (
+  id uuid PRIMARY KEY,
+  owner_id text NOT NULL,
+  title text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 120),
+  revision uuid NOT NULL,
+  snapshot json NOT NULL,
+  answers jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(answers) = 'object'),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS lease_interviews_owner_date ON lease_interviews(owner_id, updated_at DESC);
