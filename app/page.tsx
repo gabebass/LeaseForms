@@ -1,2 +1,7 @@
-import { redirect } from "next/navigation";
-export default function Home() { redirect("/direct-reimbursement"); }
+import Library from "./library";
+
+export const dynamic = "force-dynamic";
+
+export default function Home() {
+  return <Library />;
+}
