@@ -15,3 +15,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## LeaseForms planning sources of truth
+
+Read both documents before planning or implementing product changes.
+
+- [Product requirements and architecture](docs/architecture.md) governs approved requirements, design principles and architectural decisions.
+- [Development roadmap](docs/distribution.md) governs priorities, implementation status and milestone acceptance criteria.
+
+Use these documents over older plans and chat summaries. When the owner changes direction, follow the latest instruction and update the relevant document in the same change. Keep proposals distinct from approved decisions. When work changes milestone status, update the roadmap with implementation evidence, verification results and remaining gaps.
+
+Planning decisions do not authorize changes to approved legal wording. Follow the [clause approval policy](docs/crelease/approval-policy.md) and preserve SQL as the authoritative clause library.
