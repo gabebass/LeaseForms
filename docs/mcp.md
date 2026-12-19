@@ -1,0 +1,45 @@
+# LeaseForms Standard MCP v1
+
+The local adapter runs over standard input and output. It reads one fresh SQL-backed catalog per tool call through the existing clause service. A service outage fails the call. All tools expose approved records only. No database credentials, web server or transaction are required in the MCP client.
+
+## Local installation
+
+From the repository root on Windows with Python 3.13, run
+
+```powershell
+python -m venv .standard-local/mcp
+.standard-local/mcp/Scripts/python.exe -m pip install -r requirements-mcp.txt
+.standard-local/mcp/Scripts/python.exe scripts/check_mcp.py
+```
+
+For the hosted catalog, the local process needs access to an authenticated gcloud identity authorized to invoke the clause service. Keep credentials out of client configuration. For development, start `npm run sql:local` and set `LEASEFORMS_LOCAL_SQL=1` in the server environment. Local SQL contains the development seed.
+
+Configure a trusted stdio client with the following example, replacing both paths with your checkout location. Clients differ in how they specify the working directory.
+
+```json
+{
+  "mcpServers": {
+    "leaseforms-standard": {
+      "command": "C:/src/LeaseForms/.standard-local/mcp/Scripts/python.exe",
+      "args": ["-m", "leaseforms.mcp_server"],
+      "cwd": "C:/src/LeaseForms"
+    }
+  }
+}
+```
+
+## Tool contract
+
+| Tool | Inputs | Result |
+| --- | --- | --- |
+| search_clauses | query, limit (1–10), offset | Ranked keyword matches, count, IDs and website links |
+| get_clause | ref | Approved template, version ID, input fields and source link |
+| list_variations | ref | Assembly alternatives, approved history, conditional expressions, option lists and example labels |
+| compare_clauses | left, right | Line-by-line unified diff and exact version references |
+| get_related_clauses | ref, limit (1–10) | Suggestions with shared fields and family membership |
+
+Try asking your client to search for “security deposit”, retrieve the first exact version, then list its merge fields. For a conditional example use `r107-rent-p0033`. Compare two approved IDs from the history of `direct-reimbursement`.
+
+A reference is a catalog slug or full version ID. A slug follows catalog ordering. An exact ID retrieves that approved historical version. Use the version ID from search to retain its specific alternative. Each assembly root has separate history. Conditions and merge fields are template instructions. Example labels do not convey approval of sample values. Related results are suggestions based on metadata and may be empty.
+
+The process uses the operator's authority. Only connect clients trusted to receive approved content. No remote MCP listener is started.
