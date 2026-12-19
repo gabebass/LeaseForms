@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Variant } from "./catalog";
-import { compileSource } from "./hotdocs.mjs";
+import { compileSource, sampleDefaults } from "./hotdocs.mjs";
 import { readable } from "./presentation.mjs";
 import { loadCatalog } from "./library";
 
@@ -15,9 +15,7 @@ export async function publicCatalog(): Promise<Variant[]> {
       ...record, text, preview: "",
       sourceHash: createHash("sha256").update(record.text).digest("hex"),
       variation: { fields, visibility: hotdocs.visibility, program: compileSource(record.text),
-        defaults: Object.fromEntries(Object.entries(fields).map(([name, f]) => [name,
-          f.type === "dialog" ? "1" : f.type === "trueFalse" ? "Yes" :
-            f.options.find(opt => record.text.includes(name + ' = "' + opt + '"')) ?? f.options[0] ?? ""])) },
+        defaults: sampleDefaults(record.text, fields) },
     };
   }) }));
 }

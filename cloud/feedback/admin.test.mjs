@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { importR107 } from "./import-r107.mjs";
 import { rekey } from "./rekey.mjs";
+import { migrateVisibility } from "./visibility.mjs";
 import { migrate } from "./migrate.mjs";
 import { clauseResponse } from "./clauses.mjs";
 import { administer, editorSession } from "./admin.mjs";
@@ -16,6 +17,7 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   await importR107(db);
   await db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
   await rekey(db);
+  await migrateVisibility(db);
   const owner = randomUUID(), other = randomUUID();
   for (const id of [owner, other])
     await db.query("INSERT INTO standard_accounts VALUES ($1,$2,'Test','unused',true)", [id, id]);
@@ -63,6 +65,29 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   const state = await call({action:"list"});
   assert.equal(state.data.drafts.length,0);
   assert.equal(state.data.history.length,original.flatMap(g => g.versions).length);
+  const base = original.find(g => g.slug === "leaseforms-preamble").versions[0];
+  const questions = structuredClone(base.hotdocs.visibility);
+  questions.prompts = { "Matter Number": { label: "File number", help: "Use the reference on the file." } };
+  questions.when["Matter Number"] = [{ "Lessor Type": "Individual" }];
+  const save = { action: "save", baseId: base.id, original: base.text, text: base.text, revision: null, questions };
+  for (const invalid of [
+    { ...questions, elections: [] },
+    { ...questions, when: { ...questions.when, "Lessor Type": [{ "Lessor Marital Status": "Single" }] } },
+    { ...questions, when: { ...questions.when, "Matter Number": [{ "Lessor Type": "Unknown" }] } },
+    { ...questions, prompts: { unknown: { label: "New", help: "" } } },
+  ]) assert.equal((await call({ ...save, questions: invalid })).status, 422);
+  const draft = await call(save);
+  assert.equal(draft.status, 200);
+  assert.deepEqual((await call({ action: "list" })).data.drafts[0].questions, questions);
+  const approve = { ...save, action: "approve", revision: draft.data.revision };
+  assert.equal((await call({ ...approve, questions: base.hotdocs.visibility })).status, 409);
+  assert.equal((await call({ ...approve, questions: null })).status, 409);
+  const publication = await call(approve);
+  assert.equal(publication.status, 200);
+  const versions = (await clauseResponse(db, "/catalog")).find(g => g.slug === "leaseforms-preamble").versions;
+  assert.equal(versions[0].text, base.text);
+  assert.deepEqual(versions[0].hotdocs.visibility, questions);
+  assert.deepEqual(versions.find(v => v.id === base.id).hotdocs, base.hotdocs);
   await db.exec("DELETE FROM standard_clause_owner");
   assert.equal((await call({action:"list"})).status,403);
 });

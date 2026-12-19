@@ -62,6 +62,18 @@ class StandardTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             clause_intake(ref, {'Lessor Type': dict(value='Entity')}, api)
 
+    def test_published_question_text_and_guidance(self):
+        from leaseforms.intake.guide import clause_intake
+        api = Standard.load()
+        ref = 'leaseforms.preamble@1'
+        _, version = api.resolve(ref)
+        prompt = dict(label='File reference', help='Use the file number.')
+        version['hotdocs']['visibility']['prompts'] = {'Matter Number': prompt}
+        for result in (clause_intake(ref, {}, api), api.variations(ref)):
+            question = next(q for q in result['questions'] if q['id'] == 'Matter Number')
+            self.assertEqual(question['label'], prompt['label'])
+            self.assertEqual(question['help'], prompt['help'])
+
     def test_clean_wording_across_sql_catalog(self):
         api = Standard.load()
         for group in api.groups:

@@ -119,6 +119,10 @@ See [PostgreSQL default privileges](https://www.postgresql.org/docs/16/sql-alter
 
 ## Clause question visibility
 
+In **Manage clauses**, choose a configurable clause and open **Questions**. Choose an existing field, edit its label and guidance, then choose **Always**, **When conditions match** or **Never**. Conditions within a group must all match. Alternative groups let any group match. Only existing elections in this clause can drive a condition. Check the preview for unanswered details and omitted wording, especially after hiding a question. Reset restores the selected question from the base version.
+
+**Save draft** stores private changes in `standard_clause_drafts.questions`. Review the changes and explicitly approve to publish a new clause version, even for changes to questions alone. Existing versions retain their rules. Optional `prompts` entries contain `label` and `help` under each stable field ID. Changes to field IDs, types, allowed answers and assembly conditions require separate development and review.
+
 The SQL column `standard_clause_versions.metadata` contains `hotdocs.visibility` alongside the imported field definitions. Version 1 lists preview elections and maps every question ID to alternative answer sets in `when`. Each set requires all listed parents to be visible and their values to match exactly. An empty object matches unconditionally. An empty list hides the question. Missing answers cannot satisfy a condition, including a condition requiring false.
 
 ```json

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { Variant } from "@/standard/catalog";
+import Questions, { QuestionReview } from "./questions";
+import { questionError } from "@/cloud/feedback/questions.mjs";
 import Wording from "./wording";
 import { readable } from "@/standard/presentation.mjs";
 import { compare } from "@/standard/diff";
@@ -27,11 +29,18 @@ export default function Editor({ groups, selected, initial, name }: {
   const base = group.versions.find(v => v.id === id)!;
   const draft = draftFor(group);
   const [text, setText] = useState(start?.text ?? base.text);
+  const original = base.hotdocs?.visibility;
+  const [rules, setRules] = useState(start?.questions ?? original);
+  const [questionsOpen, setQuestionsOpen] = useState(false);
+  const configurable = base.hotdocs && original && Object.keys(base.hotdocs.fields).length > 0;
+  const problem = configurable && rules ? questionError(base.hotdocs!.fields, original!, rules) : "";
+  const rulesChanged = JSON.stringify(rules) !== JSON.stringify(original);
   const [review, setReview] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const dirty = text !== (draft?.text ?? base.text);
+  const dirty = text !== (draft?.text ?? base.text) ||
+    JSON.stringify(rules) !== JSON.stringify(draft?.questions ?? original);
   const fields = tokens(base.text);
   const validFields = controls(text) === controls(base.text) && fields.join("|") === tokens(text).join("|") && !/[{}]/.test(text.replace(/\{\w+\}/g,""));
   const changes = review ? compare(readable(base.text), readable(text)) : undefined;
@@ -52,6 +61,8 @@ export default function Editor({ groups, selected, initial, name }: {
     setText(saved?.text ?? source.text);
     setReview(false); setMessage(""); setError("");
     const version = next.versions.find(v => v.id === saved?.baseId) ?? source;
+    setRules(saved?.questions ?? version.hotdocs?.visibility);
+    setQuestionsOpen(false);
     history.replaceState(null, "", "/admin?" + new URLSearchParams({ clause: next.slug, v: version.number }));
   }
 
@@ -61,14 +72,14 @@ export default function Editor({ groups, selected, initial, name }: {
     if (action === "approve" && (!review || dirty || !draft)) return;
     setBusy(true); setError(""); setMessage("");
     try {
-      const result = await editClause({ action, baseId: base.id, text, original: base.text, revision: draft?.revision ?? null });
+      const result = await editClause({ action, baseId: base.id, text, original: base.text, questions: rulesChanged || draft?.questions ? rules : null, revision: draft?.revision ?? null });
       if ("error" in result) { setError(result.error); return; }
       const saved = result.data;
       if ("revision" in saved) {
         setDrafts([saved, ...drafts.filter(d => d.baseId !== base.id)]);
         setMessage("Saved privately. Review the changes when ready.");
       } else if ("discarded" in saved) {
-        setDrafts(drafts.filter(d => d.baseId !== base.id)); setText(base.text);
+        setDrafts(drafts.filter(d => d.baseId !== base.id)); setText(base.text); setRules(original);
         setReview(false); setMessage("Draft discarded.");
       } else if ("id" in saved) {
         window.location.replace("/" + group.slug + "?v=" + encodeURIComponent(saved.id.split("@")[1]));
@@ -106,20 +117,28 @@ export default function Editor({ groups, selected, initial, name }: {
           </label>
           <code>{base.id}</code>
           {draft && <p className="muted">Saved {date(draft.savedAt)}. This draft stays tied to the selected version.</p>}
+          {!review && configurable && <div className="edit-tabs">
+            <button aria-pressed={!questionsOpen} onClick={() => setQuestionsOpen(false)}>Wording</button>
+            <button aria-pressed={questionsOpen} onClick={() => setQuestionsOpen(true)}>Questions ({Object.keys(base.hotdocs!.fields).length})</button>
+          </div>}
           {changes ? <>
             <h3>Review changes</h3>
-            <div className="compare-grid">{[changes.previous, changes.current].map((parts,i) =>
+            {rulesChanged && original && rules && <QuestionReview original={original} rules={rules} />}
+            {text === base.text ? <p className="muted">Clause wording is unchanged.</p> : <div className="compare-grid">{[changes.previous, changes.current].map((parts,i) =>
               <div key={i}><h3>{i ? "Proposed wording" : "Original wording"}</h3>
               <p className="legal">{parts.map((piece,j) => !piece.changed ? <span key={j}>{piece.text}</span>
-                : i ? <ins key={j}>{piece.text}</ins> : <del key={j}>{piece.text}</del>)}</p></div>)}</div>
-            <p className="approval-note">Approval publishes this exact wording as a new public version. New leases use this revision for the matching clause. Existing drafts keep their wording unless the drafter accepts an update.</p>
-          </> : <>
+                : i ? <ins key={j}>{piece.text}</ins> : <del key={j}>{piece.text}</del>)}</p></div>)}</div>}
+            <p className="approval-note">Approval publishes this wording and question configuration as a new public version. New leases use this revision for the matching clause. Existing drafts keep their wording unless the drafter accepts an update.</p>
+          </> : questionsOpen && configurable && rules ?
+            <Questions key={base.id} base={base} text={text} rules={rules} disabled={busy} problem={problem || !validFields ? "Invalid" : ""}
+              update={next => { setRules(next); setMessage(""); setError(""); }} /> : <>
             <label className="wording-label" htmlFor="wording">Clause wording</label>
             {!!fields.length && <p className="muted">Keep these merge fields unchanged {fields.join(", ")}</p>}
             <Wording original={base.text} text={text} disabled={busy}
               onChange={value => { setText(value); setMessage(""); setError(""); }} />
             {!validFields && <p role="alert">Restore the original fields before saving.</p>}
           </>}
+          {problem && <p role="alert">{problem}</p>}
           <div role="status">{busy ? "Saving…" : message}</div>
           {error && <p role="alert">{error}</p>}
           <div className="editor-actions">
@@ -129,7 +148,7 @@ export default function Editor({ groups, selected, initial, name }: {
             </> : <>
               {draft && <button className="discard" disabled={busy} onClick={() => submit("discard")}>Discard draft</button>}
               <button className={draft && !dirty ? "outline" : "primary"} onClick={() => submit("save")}
-                disabled={busy || !dirty || !validFields || !text.trim() || text === base.text}>Save draft</button>
+                disabled={busy || !dirty || !validFields || !text.trim() || !!problem || (text === base.text && !rulesChanged)}>Save draft</button>
               {draft && <button className="primary" disabled={busy || dirty} onClick={() => { setReview(true); setMessage(""); }}>Review changes</button>}
             </>}
           </div>

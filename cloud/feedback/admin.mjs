@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from "node:util";
+import { questionError } from "./questions.mjs";
 import { randomBytes, randomUUID } from "node:crypto";
 import { digest } from "./clauses.mjs";
 
@@ -28,7 +30,7 @@ export async function administer(db, body) {
   const owner = auth.rows[0]?.account_id;
   if (!owner) return deny(403);
   if (body.action === "list") {
-    const drafts = await db.query(`SELECT base_id AS "baseId", wording AS text, revision, saved_at AS "savedAt"
+    const drafts = await db.query(`SELECT base_id AS "baseId", wording AS text, questions, revision, saved_at AS "savedAt"
       FROM standard_clause_drafts ORDER BY saved_at DESC`);
     const history = await db.query(`SELECT version_id AS id, base_id AS "baseId", approved_at AS "approvedAt"
       FROM standard_clause_publications ORDER BY approved_at DESC`);
@@ -46,20 +48,27 @@ export async function administer(db, body) {
     await db.query("DELETE FROM standard_clause_drafts WHERE variant=$1", [key]);
     return ok({ discarded: true });
   }
+  const definition = base.metadata.hotdocs;
+  const questions = body.questions ?? null;
+  if (questions !== null && (!definition || questionError(definition.fields, definition.visibility, questions)))
+    return deny(422);
+  const changed = questions !== null && !isDeepStrictEqual(questions, definition.visibility);
   if (body.action === "save") {
+    if (draft?.questions && !questions) return deny(409);
     const text = body.text;
-    if (typeof text !== "string" || text.length > 12000 || !text.trim() || text === base.wording ||
+    if (typeof text !== "string" || text.length > 12000 || !text.trim() || (text === base.wording && !changed) ||
         controls(text) !== controls(base.wording) || fields(text) !== fields(base.wording) || invalid(text)) return deny(422);
     if (body.original !== base.wording || (draft && draft.base_hash !== digest(base.wording))) return deny(409);
     const { rows } = await db.query(`INSERT INTO standard_clause_drafts
-      (variant, base_id, base_hash, wording, revision, editor) VALUES ($1,$2,$3,$4,$5,$6)
-      ON CONFLICT (variant) DO UPDATE SET wording=excluded.wording, revision=excluded.revision,
+      (variant, base_id, base_hash, wording, revision, editor, questions) VALUES ($1,$2,$3,$4,$5,$6,$7)
+      ON CONFLICT (variant) DO UPDATE SET wording=excluded.wording, questions=excluded.questions, revision=excluded.revision,
         editor=excluded.editor, saved_at=now()
-      RETURNING base_id AS "baseId", wording AS text, revision, saved_at AS "savedAt"`,
-      [key, base.id, digest(base.wording), text, randomUUID(), owner]);
+      RETURNING base_id AS "baseId", wording AS text, questions, revision, saved_at AS "savedAt"`,
+      [key, base.id, digest(base.wording), text, randomUUID(), owner, questions && JSON.stringify(questions)]);
     return ok(rows[0]);
   }
   if (body.action !== "approve" || !draft || body.text !== draft.wording ||
+      !isDeepStrictEqual(questions, draft.questions) ||
       draft.base_hash !== digest(base.wording)) return deny(409);
   const [stem, suffix] = base.id.split("@");
   const prefix = stem + "@" + suffix.replace(/\d+$/, "");
@@ -71,6 +80,7 @@ export async function administer(db, body) {
   if (!Number.isSafeInteger(next)) return deny(409);
   const id = prefix + next;
   const metadata = { ...base.metadata, variantId: key, publishedRevision: new Date().toISOString(), parentVersionId: base.id };
+  if (questions) metadata.hotdocs = { ...definition, visibility: questions };
   delete metadata.sourceRefs;
   delete metadata.source;
   metadata.sourceRefs = [];

@@ -1,4 +1,10 @@
 // Strict interpreter for the controls in R107. No script execution.
+export function sampleDefaults(text, fields) {
+  return Object.fromEntries(Object.entries(fields).map(([name, f]) => [name,
+          f.type === "dialog" ? "1" : f.type === "trueFalse" ? "Yes" :
+            f.options.find(opt => text.includes(name + ' = "' + opt + '"')) ?? f.options[0] ?? ""]));
+}
+
 export function compileSource(text) {
   const parts = text.split(/«([^»]*)»/u);
   let i = 0;

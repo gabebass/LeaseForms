@@ -50,7 +50,8 @@ def clause_questions(version, answers):
         active, = render(answers, [dict(fields=fields(version), visibility=visibility(version), questionsOnly=True)])
     except Exception:
         raise ValueError('Could not evaluate SQL question visibility.') from None
-    return [dict(id=name, type=field['type'],
+    prompts = visibility(version).get('prompts', {})
+    return [dict(id=name, type=field['type'], **prompts.get(name, {}),
                  options=[True, False] if field['type'] == 'trueFalse' else field['options'])
             for name, field in fields(version).items() if name in active]
 

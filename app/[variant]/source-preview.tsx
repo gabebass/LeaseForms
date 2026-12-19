@@ -21,7 +21,9 @@ export default function SourcePreview({ version, edit }: { version: Version; edi
         const options = field.type === "dialog" ? ["1","2","3"] : field.type === "trueFalse" ? ["Yes","No"] : field.options;
         const props = { value: values[name], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
           setValues({ ...values, [name]: e.target.value }) };
-        return <label key={name}>{name}{field.type === "dialog" && " · count"}
+        const prompt = visibility.prompts?.[name];
+        return <label key={name}>{prompt?.label ?? name}{field.type === "dialog" && " · count"}
+          {prompt?.help && <small className="muted">{prompt.help}</small>}
           {options.length ? <select {...props}>{options.map(opt => <option key={opt}>{opt}</option>)}</select> :
             <input {...props} placeholder="Unanswered" />}
         </label>;

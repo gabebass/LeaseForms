@@ -1,15 +1,16 @@
 "use server";
 
+import type { Visibility } from "@/standard/hotdocs.mjs";
 import { headers } from "next/headers";
 import { getToken } from "next-auth/jwt";
 import { backend, BackendError } from "@/standard/backend";
 
-export type Draft = { baseId: string; text: string; revision: string; savedAt: string };
+export type Draft = { baseId: string; text: string; questions?: Visibility | null; revision: string; savedAt: string };
 export type Publication = { id: string; baseId: string; approvedAt: string };
 export type Registry = { drafts: Draft[]; history: Publication[] };
 export type Command = { action: "list" } | {
   action: "save" | "discard" | "approve"; baseId: string; revision: string | null;
-  text?: string; original?: string;
+  text?: string; questions?: Visibility | null; original?: string;
 };
 type Result = { error: string } | { data: Draft | Registry | { id: string } | { discarded: true } };
 
@@ -29,7 +30,7 @@ export async function editClause(command: Command): Promise<Result> {
     const status = error instanceof BackendError ? error.status : 503;
     if (status === 403) return { error: "Editor access expired or was revoked. Sign in again." };
     if (status === 409) return { error: "This draft changed elsewhere. Copy your edits, then refresh before continuing." };
-    if (status === 422) return { error: "Change the wording and keep every field in braces exactly as written." };
+    if (status === 422) return { error: "Check the question rules and preserve the original merge fields." };
     return { error: "Could not confirm the result. Reload to check the saved version before retrying." };
   }
 }

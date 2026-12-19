@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS standard_clause_drafts (
   editor uuid NOT NULL REFERENCES standard_accounts(id),
   saved_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE standard_clause_drafts ADD COLUMN IF NOT EXISTS questions json;
 CREATE TABLE IF NOT EXISTS standard_clause_publications (
   version_id text PRIMARY KEY REFERENCES standard_clause_versions(id),
   base_id text NOT NULL REFERENCES standard_clause_versions(id),
