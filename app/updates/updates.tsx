@@ -1,6 +1,6 @@
 "use client";
 
-import { publicId, storageId } from "@/standard/identifiers";
+import { publicId } from "@/standard/identifiers";
 import { useRef, useState } from "react";
 import type { Variant } from "@/standard/catalog";
 import { compare } from "@/standard/diff";
@@ -56,7 +56,7 @@ export default function Updates({ groups }: { groups: Variant[] }) {
     if (!review) return;
     const { transactionId, transactionRevisionId, offers } = review;
     const accept = Object.fromEntries(offers.filter(o => chosen.includes(o.root))
-      .map(({ root, from, to, sha256 }) => [root, { from: storageId(from), to: storageId(to), sha256 }]));
+      .map(({ root, from, to, sha256 }) => [publicId(root), { from, to, sha256 }]));
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([JSON.stringify({ transactionId, transactionRevisionId, accept }, null, 2)], { type: "application/json" }));
     link.download = "lease-decisions.json";

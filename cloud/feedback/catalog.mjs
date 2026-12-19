@@ -69,7 +69,7 @@ export function buildCatalog(libraries, notes) {
       if (!seen.has(normalized(fallback))) group.title = fallback;
     }
     seen.add(normalized(group.title));
-    group.versions.sort((a,b) => Number(b.status === "approved") - Number(a.status === "approved") || (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "") || b.number.localeCompare(a.number, "en", { numeric: true }));
+    group.versions.sort((a,b) => Number(b.status === "approved") - Number(a.status === "approved") || (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "") || Number(a.number.startsWith("feature-")) - Number(b.number.startsWith("feature-")) || b.number.localeCompare(a.number, "en", { numeric: true }));
     group.versions[0].current = true;
   }
   return [...groups.values()].sort((a,b) => a.family.localeCompare(b.family) || a.title.localeCompare(b.title));

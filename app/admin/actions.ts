@@ -1,6 +1,7 @@
 "use server";
 
-import { publicId, storageId } from "@/standard/identifiers";
+import { databaseKey } from "@/standard/library";
+import { publicId } from "@/standard/identifiers";
 import { headers } from "next/headers";
 import { getToken } from "next-auth/jwt";
 import { backend, BackendError } from "@/standard/backend";
@@ -23,7 +24,7 @@ export async function editClause(command: Command): Promise<Result> {
   if (typeof token?.editorGrant !== "string" || typeof token.standardId !== "string" ||
       !token.standardId.startsWith("account:")) return { error: "Sign in again with the owner account." };
   try {
-    const request = command.action === "list" ? command : { ...command, baseId: storageId(command.baseId) };
+    const request = command.action === "list" ? command : { ...command, baseId: await databaseKey(command.baseId) };
     const data = await backend<Draft | Registry | { id: string } | { discarded: true }>(
       "/clause-admin", "POST", undefined, { ...request, actor: token.standardId, grant: token.editorGrant });
     if ("drafts" in data) {

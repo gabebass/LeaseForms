@@ -3,6 +3,7 @@ export type Version = {
   variation?: { program: unknown[]; fields: import("./hotdocs.mjs").SourceFields; defaults: Record<string,string> };
   sourceHash?: string;
   hotdocs?: { start: number; end: number; fields: import("./hotdocs.mjs").SourceFields; conditions: number };
+  storageKey?: string;
   assemblyRoot?: string; publishedAt?: string;
   preview: string; previewBasis: string; alternatives: { label: string; text: string }[];
 };

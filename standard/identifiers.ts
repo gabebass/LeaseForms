@@ -1,4 +1,4 @@
-import names from "./clause-ids.json";
+import names from "../cloud/feedback/clause-ids.json";
 import type { Variant } from "./catalog";
 
 // Storage keys stay private and immutable for approvals, feedback and pins.
@@ -29,9 +29,9 @@ export function namedCatalog(groups: Variant[]): Variant[] {
   return groups.map(group => {
     const versions = group.versions.map(v => {
       const id = publicId(v.id);
-      if (ids.has(id) || storageId(id) !== v.id) throw Error("Ambiguous public clause ID");
+      if (ids.has(id) || (v.id !== id && storageId(id) !== v.id)) throw Error("Ambiguous public clause ID");
       ids.add(id);
-      return { ...v, id, number: id.split("@")[1], assemblyRoot: publicId(v.assemblyRoot ?? v.id) };
+      return { ...v, storageKey: v.id, id, number: id.split("@")[1], assemblyRoot: publicId(v.assemblyRoot ?? v.id) };
     });
     const slug = group.slug.startsWith("r107-")
       ? versions[0].id.split("@")[0].replaceAll(".", "-") : group.slug;

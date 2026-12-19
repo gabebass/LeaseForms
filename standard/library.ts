@@ -14,6 +14,14 @@ export const loadCatalog = cache(async function loadCatalog(): Promise<Variant[]
   return namedCatalog(await response.json());
 });
 
+export async function databaseKey(id: string) {
+  for (const group of await loadCatalog()) {
+    const found = group.versions.find(v => v.id === id);
+    if (found) return found.storageKey ?? id;
+  }
+  throw Error("Unknown version");
+}
+
 export async function hasVersion(id: string) {
   return (await loadCatalog()).some(group => group.versions.some(v => v.id === id));
 }

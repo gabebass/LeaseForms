@@ -9,7 +9,7 @@ from .assembly.library import fetch_snapshot
 from .assembly.r107 import render
 
 
-NAMES = json.loads((Path(__file__).resolve().parents[1] / 'standard/clause-ids.json').read_text(encoding='utf8'))
+NAMES = json.loads((Path(__file__).resolve().parents[1] / 'cloud/feedback/clause-ids.json').read_text(encoding='utf8'))
 
 
 def public_id(key):
