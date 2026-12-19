@@ -151,7 +151,7 @@ createServer(async (request, response) => {
     initialized ??= initialize().catch((error) => { initialized = undefined; throw error; });
     await initialized;
     if (url.pathname === "/clause-admin" && request.method === "POST") {
-      const body = await readJson(request, 120000);
+      const body = await readJson(request, 700000);
       if (!body) return json(response, 400, { error: "Invalid request" });
       const client = await pool.connect();
       try {

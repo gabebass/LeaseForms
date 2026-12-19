@@ -55,3 +55,19 @@ CREATE TABLE IF NOT EXISTS standard_clause_publications (
   approver uuid NOT NULL REFERENCES standard_accounts(id),
   approved_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE TABLE IF NOT EXISTS standard_library_drafts (
+  singleton boolean PRIMARY KEY CHECK (singleton),
+  model json NOT NULL,
+  base text NOT NULL,
+  token uuid UNIQUE NOT NULL,
+  editor uuid NOT NULL REFERENCES standard_accounts(id),
+  saved_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS standard_library_publications (
+  sequence_number integer PRIMARY KEY CHECK(sequence_number > 1),
+  layout_id text UNIQUE NOT NULL,
+  token uuid UNIQUE NOT NULL,
+  approver uuid NOT NULL REFERENCES standard_accounts(id),
+  approved_at timestamptz NOT NULL DEFAULT now()
+);

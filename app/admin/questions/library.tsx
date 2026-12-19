@@ -71,6 +71,7 @@ export default function Library({ initial, field, rev }: {
     <main className="shell admin-shell">
       <aside>
         <h1>Shared questions</h1>
+        <a className="inline library-link" href={"/admin/fields?field="+encodeURIComponent(row.id)}>Fields and groups</a>
         <input type="search" aria-label="Find a question" placeholder="Search questions or clause IDs" value={query} onChange={e=>search(e.target.value)} />
         <div className="editor-filters">
           <button aria-pressed={!onlyDrafts} onClick={()=>filter(false)}>All {rows.length}</button>

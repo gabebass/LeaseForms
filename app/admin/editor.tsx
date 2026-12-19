@@ -96,6 +96,7 @@ export default function Editor({ groups, selected, initial, name }: {
     <main className="shell admin-shell">
       <aside>
         <h1>Manage clauses</h1>
+        <a className="inline library-link" href="/admin/fields">Fields and groups</a><br/>
         <a className="inline library-link" href="/admin/questions">Shared questions</a>
         <input type="search" aria-label="Find a clause" placeholder="Find a clause" value={query} onChange={e => setQuery(e.target.value)} />
         <div className="editor-filters">

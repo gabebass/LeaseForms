@@ -165,6 +165,14 @@ WHERE group_id IN ('landlords.spouse','landlords.signers');
 
 This returns the spouse group for landlord 1 and separate signer occurrences for landlord 2. The SQL function stores no answers. The website, MCP and interview still use their existing clause-specific question flows.
 
+## Managing fields and groups
+
+Sign in as the clause owner and open [Fields and groups](https://leaseforms.vercel.app/admin/fields) from Manage clauses. Search by field, group, shared question or clause version. Use the group editor to move fields, set their order, nest groups and choose a parent condition. A repeating group needs one repeat collection field unless it is empty. Move the fields and subgroups elsewhere before removing a group from the layout. Published IDs are stable. A new field must belong to one group and starts with its ID as its question.
+
+Save draft captures all pending field and group edits together. Review changes shows proposed definitions, placement and conditions and identifies clause versions that retain the previous field revision. Approval creates a new numbered layout and copies the latest approved shared prompt into each changed field revision. Private prompt drafts remain on their original revision. Bindings on approved clauses stay pinned. Adding a field does not add a merge token to a clause or change assembly. The owner can edit the shared question separately.
+
+The service initializes `standard_library_drafts` and `standard_library_publications` through `cloud/feedback/schema.sql`. On Cloud SQL these tables were created in `public` by `leaseforms_feedback` and verified for full `postgres` access. The most recent publication by `sequence_number` identifies the current layout, with `lease@1` as the initial layout. Query `standard_grouped_fields` using that layout ID. The earlier field group migration verifies its initial layout only.
+
 ## Shared questions
 
 Open **Manage clauses** and select **Shared questions**. Search by field ID, question text or clause ID. Save a private draft and review the previous and proposed text, guidance and usage list. Only the owner can approve. A changed draft, base revision or usage list requires another review. Question history retains each publication. To restore earlier text, copy it into a new draft and approve it.
