@@ -4,7 +4,7 @@ The local adapter runs over standard input and output. It reads one fresh SQL-ba
 
 ## Local installation
 
-From the repository root on Windows with Python 3.13, run
+From the repository root on Windows with Python 3.13 and Node.js 22 on PATH, run
 
 ```powershell
 python -m venv .standard-local/mcp
@@ -33,13 +33,13 @@ Configure a trusted stdio client with the following example, replacing both path
 | Tool | Inputs | Result |
 | --- | --- | --- |
 | search_clauses | query, limit (1–10), offset | Ranked keyword matches, count, IDs and website links |
-| get_clause | ref | Approved template, version ID, input fields and source link |
-| list_variations | ref | Assembly alternatives, approved history, conditional expressions, option lists and example labels |
-| compare_clauses | left, right | Line-by-line unified diff and exact version references |
+| get_clause | ref, optional selections | Rendered wording, illustrative defaults, missing details and source link |
+| list_variations | ref | Approved alternatives, version history, choices and example labels |
+| compare_clauses | left, right, optional left_selections and right_selections | Line diff of rendered wording and exact version references |
 | get_related_clauses | ref, limit (1–10) | Suggestions with shared fields and family membership |
 
-Try asking your client to search for “security deposit”, retrieve the first exact version, then list its merge fields. For a conditional example use `r107-rent-p0033`. Compare two approved IDs from the history of `direct-reimbursement`.
+Try asking your client to search for “security deposit”, retrieve the first exact version, then identify missing details. For a conditional example use `r107-rent-p0033`. Compare two approved IDs from the history of `direct-reimbursement`.
 
-A reference is a catalog slug or full version ID. A slug follows catalog ordering. An exact ID retrieves that approved historical version. Use the version ID from search to retain its specific alternative. Each assembly root has separate history. Conditions and merge fields are template instructions. Example labels do not convey approval of sample values. Related results are suggestions based on metadata and may be empty.
+A reference is a catalog slug or full version ID. A slug follows catalog ordering. An exact ID retrieves that approved historical version. Use the version ID from search to retain its specific alternative. Each assembly root has separate history. Use the exact option names and values from list_variations. For example, call get_clause with `{"ref":"r107-rent-p0033","selections":{"Rent Type":"Fixed monthly for entire term"}}`. A blank marks missing information. Check missing_details, illustrative_defaults and review_notes before using any wording. Repeating groups show one representative entry. An excluded provision returns empty text and included=false. Comparison covers the selected wording only. The same_source flag separately compares stored wording across all branches. Example labels do not convey approval of sample values. Related results are suggestions based on metadata and may be empty.
 
 The process uses the operator's authority. Only connect clients trusted to receive approved content. No remote MCP listener is started.

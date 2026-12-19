@@ -32,3 +32,27 @@ class StandardTests(unittest.TestCase):
         self.assertEqual(self.api.search('rent', 1, 1)['results'][0]['slug'], 'scheduled')
         with self.assertRaises(ValueError):
             self.api.search('rent', 11)
+
+    def test_clean_wording_across_sql_catalog(self):
+        api = Standard.load()
+        for group in api.groups:
+            for version in group['versions']:
+                ref = version['id']
+                with self.subTest(ref=ref):
+                    item = api.get(ref)
+                    self.assertTrue(item['text'].strip())
+                    self.assertNotRegex(item['text'], r'(?i)HotDocs|[«»{}\[\]]|END IF|END REPEAT')
+                    self.assertNotIn('conditions', api.variations(ref))
+
+    def test_rendered_choices_and_comparison(self):
+        api = Standard.load()
+        ref = 'r107-rent-p0033'
+        self.assertIn('_____', api.get(ref)['text'])
+        self.assertNotIn('{amount}', api.get('r107-security-deposit')['text'])
+        with self.assertRaises(ValueError):
+            api.get(ref, {'Rent Type': 'Unknown'})
+        comparison = api.compare(ref, ref, right_selections={'Rent Type': 'Annual'})
+        self.assertTrue(comparison['same_source'])
+        self.assertFalse(comparison['identical'])
+        self.assertFalse(comparison['right']['included'])
+        self.assertNotRegex(comparison['diff'], r'(?i)HotDocs|[«»{}\[\]]')

@@ -1,6 +1,7 @@
 """Exercise the local MCP server over stdio using the selected SQL service."""
 import asyncio
 import os
+import re
 from pathlib import Path
 import sys
 
@@ -21,6 +22,8 @@ async def main():
         async def call(name, **args):
             response = await client.call_tool(name, args)
             assert not response.isError, response.content
+            for part in response.content:
+                assert not re.search(r'HotDocs|[\xab\xbb]|\{\w+\}|END IF|END REPEAT', part.text, re.I)
             return response.structuredContent
 
         results = await call('search_clauses', query='security deposit')
@@ -29,6 +32,11 @@ async def main():
         assert item['version_id'] == ref and item['text'] and item['status'] == 'approved'
         variants = await call('list_variations', ref='r107-rent-p0033')
         assert 'Annual' in variants['inputs']['Rent Type']['options']
+        assert 'conditions' not in variants
+        rent = await call('get_clause', ref='r107-rent-p0033')
+        assert '_____' in rent['text'] and 'Base Rent Amount' in rent['missing_details']
+        omitted = await call('get_clause', ref='r107-rent-p0033', selections={'Rent Type': 'Annual'})
+        assert not omitted['included'] and omitted['review_notes']
         assert (await call('compare_clauses', left=ref, right='r107-rent-p0033'))['diff']
         assert (await call('get_related_clauses', ref='r107-rent-p0033'))['results']
         assert (await client.call_tool('get_clause', {'ref': 'unknown'})).isError

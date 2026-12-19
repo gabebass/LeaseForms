@@ -6,8 +6,8 @@ from mcp.types import ToolAnnotations
 from .standard import Standard
 
 server = FastMCP('LeaseForms Standard', instructions=(
-    'Search first. Use exact version IDs to reproduce results. Approved templates can contain '
-    'conditional instructions and merge fields. Do not present templates as completed leases.'))
+    'Search first. Use exact version IDs. Confirm illustrative defaults and fill missing details '
+    'before relying on any wording. An omitted clause has no text.'))
 read = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 
 
@@ -18,21 +18,22 @@ def search_clauses(query: str, limit: int = 5, offset: int = 0) -> dict[str, Any
 
 
 @server.tool(annotations=read)
-def get_clause(ref: str) -> dict[str, Any]:
-    """Read exact approved wording by version ID or the catalog default for a slug."""
-    return Standard.load().get(ref)
+def get_clause(ref: str, selections: dict[str, bool | str] | None = None) -> dict[str, Any]:
+    """Read clean wording by slug or version ID. Optional selections use choices from list_variations."""
+    return Standard.load().get(ref, selections)
 
 
 @server.tool(annotations=read)
 def list_variations(ref: str) -> dict[str, Any]:
-    """List alternative roots, approved versions, template inputs and conditions by slug or version ID."""
+    """List approved versions and selectable options by slug or version ID."""
     return Standard.load().variations(ref)
 
 
 @server.tool(annotations=read)
-def compare_clauses(left: str, right: str) -> dict[str, Any]:
-    """Compare approved templates by slug or version ID. Returns a line diff from left to right."""
-    return Standard.load().compare(left, right)
+def compare_clauses(left: str, right: str, left_selections: dict[str, bool | str] | None = None,
+                    right_selections: dict[str, bool | str] | None = None) -> dict[str, Any]:
+    """Compare selected wording only. Other variations may differ even when the displayed text matches."""
+    return Standard.load().compare(left, right, left_selections, right_selections)
 
 
 @server.tool(annotations=read)

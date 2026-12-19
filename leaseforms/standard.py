@@ -4,6 +4,7 @@ import re
 from urllib.parse import quote
 
 from .assembly.library import fetch_snapshot
+from .assembly.r107 import render
 
 
 def words(text):
@@ -19,6 +20,49 @@ def summary(group, version):
 
 def fields(version):
     return version.get('hotdocs', {}).get('fields', {})
+
+
+def choices(version):
+    # Only elections affect the preview. Never assume a name, amount, location or date.
+    tests = ' '.join(re.findall(r'\xab(?:ELSE )?IF ([^\xbb]+)\xbb', version['text']))
+    return {name: ([True, False] if field['type'] == 'trueFalse' else field['options'])
+            for name, field in fields(version).items()
+            if field['type'] == 'trueFalse' or (field['type'] == 'multipleChoice' and name in tests)}
+
+
+def preview(version, selections):
+    text = version['text']
+    options = choices(version)
+    if not isinstance(selections, dict) or any(
+            key not in options or type(value) is not type(options[key][0]) or value not in options[key]
+            for key, value in selections.items()):
+        raise ValueError('Choose a listed option from list_variations.')
+    defaults = {name: next((opt for opt in values if f'{name} = "{opt}"' in text), values[0])
+                for name, values in options.items() if name not in selections}
+    issues = []
+    missing = []
+    if '\xab' in text:
+        answers = {name: [{}] for name, field in fields(version).items() if field['type'] == 'dialog'}
+        try:
+            result, = render({**answers, **defaults, **selections}, [dict(text=text, fields=fields(version))])
+        except Exception:
+            raise ValueError('Could not prepare clean clause wording. Check the local rendering service.') from None
+        text = result['text']
+        issues = [i for i in result['issues'] if not i.startswith('Check ')]
+        missing = [i.removeprefix('Check ') for i in result['issues'] if i.startswith('Check ')]
+        for key in missing:
+            text = text.replace('[' + key + ']', '_____')
+
+    def blank(match):
+        key = match[1].replace('_', ' ')
+        missing.append(re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', key).capitalize())
+        return '_____'
+
+    text = re.sub(r'\{(\w+)\}', blank, text)
+    if re.search(r'[\xab\xbb{}]|hotdocs', text, re.I):
+        raise ValueError('Clean wording is unavailable for this version.')
+    return dict(text=text, included=bool(text.strip()), selections=selections, illustrative_defaults=defaults,
+                missing_details=list(dict.fromkeys(missing)), review_notes=issues)
 
 
 class Standard:
@@ -56,7 +100,7 @@ class Standard:
             heading = words(g['title'])
             family = words(g['family'])
             def score(v):
-                matches = terms & words(v['text']) | (terms & (heading | family))
+                matches = terms & words(re.sub(r'\xab[^\xbb]*\xbb|\{\w+\}', ' ', v['text'])) | (terms & (heading | family))
                 return (len(matches), len(terms & heading), len(terms & family))
             # Search the latest approved publication of each assembly alternative.
             alternatives = {}
@@ -69,10 +113,9 @@ class Standard:
         results.sort(key=lambda pair: pair[0], reverse=True)
         return dict(total=len(results), results=[r for _, r in results[offset:offset+limit]])
 
-    def get(self, ref):
+    def get(self, ref, selections=None):
         g, v = self.resolve(ref)
-        return dict(**summary(g, v), text=v['text'], fields=fields(v),
-                    merge_fields=sorted(set(re.findall(r'\{(\w+)\}', v['text']))))
+        return dict(**summary(g, v), **preview(v, {} if selections is None else selections))
 
     def variations(self, ref):
         g, v = self.resolve(ref)
@@ -82,13 +125,17 @@ class Standard:
             option = roots.setdefault(root, dict(latest=summary(g, entry), approved_ids=[]))
             option['approved_ids'].append(entry['id'])
         return dict(selected=summary(g, v), alternatives=list(roots.values()),
-                    inputs=fields(v), merge_fields=self.get(ref)['merge_fields'],
-                    conditions=list(dict.fromkeys(re.findall(r'«(?:ELSE )?IF ([^»]+)»', v['text']))),
+                    inputs={name: dict(options=values) for name, values in choices(v).items()},
                     example_labels=[a['label'] for a in v['alternatives']])
 
-    def compare(self, left, right):
-        a, b = self.get(left), self.get(right)
-        return dict(left=summary(*self.resolve(left)), right=summary(*self.resolve(right)),
+    def compare(self, left, right, left_selections=None, right_selections=None):
+        a, b = self.get(left, left_selections), self.get(right, right_selections)
+        def context(ref, result):
+            return dict(**summary(*self.resolve(ref)), **{k: result[k] for k in
+                        ('included', 'selections', 'illustrative_defaults', 'missing_details', 'review_notes')})
+        return dict(left=context(left, a), right=context(right, b),
+                    scope='Selected wording only',
+                    same_source=self.resolve(left)[1]['text'] == self.resolve(right)[1]['text'],
                     identical=a['text'] == b['text'],
                     diff='\n'.join(unified_diff(a['text'].split('\n'), b['text'].split('\n'),
                                                 a['version_id'], b['version_id'], lineterm='')))
