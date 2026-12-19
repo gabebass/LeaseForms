@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { Variant } from "@/standard/catalog";
+import Wording from "./wording";
+import { readable } from "@/standard/presentation.mjs";
 import { compare } from "@/standard/diff";
 import { editClause, type Registry } from "./actions";
 
@@ -32,7 +34,7 @@ export default function Editor({ groups, selected, initial, name }: {
   const dirty = text !== (draft?.text ?? base.text);
   const fields = tokens(base.text);
   const validFields = controls(text) === controls(base.text) && fields.join("|") === tokens(text).join("|") && !/[{}]/.test(text.replace(/\{\w+\}/g,""));
-  const changes = review ? compare(base.text, text) : undefined;
+  const changes = review ? compare(readable(base.text), readable(text)) : undefined;
   const filtered = groups.filter(g => (!onlyDrafts || draftFor(g)) &&
     [g.title, g.family, ...g.versions.map(v => v.id)].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
 
@@ -113,10 +115,10 @@ export default function Editor({ groups, selected, initial, name }: {
             <p className="approval-note">Approval publishes this exact wording as a new public version. New leases use this revision for the matching clause. Existing drafts keep their wording unless the drafter accepts an update.</p>
           </> : <>
             <label className="wording-label" htmlFor="wording">Clause wording</label>
-            {base.hotdocs && <p className="muted">Keep HotDocs controls and fields unchanged and in order.</p>}
             {!!fields.length && <p className="muted">Keep these merge fields unchanged {fields.join(", ")}</p>}
-            <textarea id="wording" value={text} disabled={busy} maxLength={12000} onChange={e => { setText(e.target.value); setMessage(""); setError(""); }} />
-            {!validFields && <p role="alert">Restore the original controls and merge fields before saving.</p>}
+            <Wording original={base.text} text={text} disabled={busy}
+              onChange={value => { setText(value); setMessage(""); setError(""); }} />
+            {!validFields && <p role="alert">Restore the original fields before saving.</p>}
           </>}
           <div role="status">{busy ? "Saving…" : message}</div>
           {error && <p role="alert">{error}</p>}

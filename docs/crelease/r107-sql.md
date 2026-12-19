@@ -1,6 +1,6 @@
 # R107 clause library
 
-The Word body spans paragraphs 1–759 in 44 families. The full review draft uses 111 SQL clauses covering 42 families, plus the existing security deposit and maintenance alternatives. The other native expense and maintenance options remain available in their existing profiles. Each imported clause retains its original controls. A variation is an answer-dependent branch, separate from the approved version history. Use **Variations** to preview it and expand **Full template** to inspect every arm.
+The Word body spans paragraphs 1–759 in 44 families. The full review draft uses 111 SQL clauses covering 42 families, plus the existing security deposit and maintenance alternatives. The other native expense and maintenance options remain available in their existing profiles. Each imported clause retains its original controls. A variation is an answer-dependent branch, separate from the approved version history. Use **Variations** to preview it.
 
 ## Assemble a review draft
 

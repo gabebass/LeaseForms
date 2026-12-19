@@ -26,11 +26,11 @@ async function inspect(file: File, groups: Variant[]): Promise<Review> {
     const group = groups.find(g => g.versions.some(v => v.id === root));
     const eligible = group?.versions.filter(v => (v.assemblyRoot ?? v.id) === root && v.status === "approved") ?? [];
     const current = eligible.find(v => v.id === pin?.id);
-    if (!group || !current || await sha(current.text) !== pin.sha256)
+    if (!group || !current || (current.sourceHash ?? await sha(current.text)) !== pin.sha256)
       throw Error("A saved version could not be verified. Refresh the catalog and check the original manifest.");
     const next = eligible[0];
     if (next.id !== current.id) offers.push({ title: group.title, root, from: current.id, to: next.id,
-      sha256: await sha(next.text), diff: compare(current.text, next.text) });
+      sha256: next.sourceHash ?? await sha(next.text), diff: compare(current.text, next.text) });
   }
   return { transactionId, transactionRevisionId, offers };
 }

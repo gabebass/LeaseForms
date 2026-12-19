@@ -61,13 +61,13 @@ export default function Reader({ collection, viewer, available }: {
       </div>
             <nav className="tabs" aria-label="Clause views">
               <BrowseLink aria-current={view === "wording" ? "page" : undefined} href={path(variant, version)}>Wording</BrowseLink>
-              <BrowseLink aria-current={view === "preview" ? "page" : undefined} href={path(variant, version, "preview")}>{version.hotdocs && Object.keys(version.hotdocs.fields).length ? "Variations" : "Lease preview"}</BrowseLink>
+              <BrowseLink aria-current={view === "preview" ? "page" : undefined} href={path(variant, version, "preview")}>{version.variation && Object.keys(version.variation.fields).length ? "Variations" : "Lease preview"}</BrowseLink>
               {previous && <BrowseLink aria-current={view === "compare" ? "page" : undefined} href={path(variant, version, "compare", previous)}>Compare versions</BrowseLink>}
             </nav>
             <div className="clause-body">
-              {version.hotdocs && view !== "compare" && <SourcePreview key={version.id} version={version} edit={view === "preview"} />}
-              {!version.hotdocs && view === "wording" && <><div className="view-label">Clause text <span>{label(version)}</span></div><p className="legal">{version.text}</p></>}
-              {!version.hotdocs && view === "preview" && <>
+              {version.variation && view !== "compare" && <SourcePreview key={version.id} version={version} edit={view === "preview"} />}
+              {!version.variation && view === "wording" && <><div className="view-label">Clause text <span>{label(version)}</span></div><p className="legal">{version.text}</p></>}
+              {!version.variation && view === "preview" && <>
                 <div className="view-label">Sample lease wording <span>{label(version)}</span></div>
                 <p className="muted inset">{version.previewBasis === "template" ? "Fields in braces still need deal-specific values." : version.previewBasis === "historical-illustration" ? "Illustration using the historical version with fictional deal terms." : "Illustrative wording using fictional deal terms."}</p>
                 {version.alternatives.length ? version.alternatives.map((item) =>

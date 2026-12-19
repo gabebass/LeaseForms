@@ -1,5 +1,5 @@
 // Strict interpreter for the controls in R107. No script execution.
-function parse(text) {
+export function compileSource(text) {
   const parts = text.split(/«([^»]*)»/u);
   let i = 0;
   function block() {
@@ -39,6 +39,10 @@ function parse(text) {
 
 const present = v => v !== undefined && v !== null && String(v).trim() !== "";
 export function renderSource(text, answers, fields = {}) {
+  return renderProgram(compileSource(text), answers, fields);
+}
+
+export function renderProgram(program, answers, fields = {}) {
   const issues = new Set();
   function value(scope, name) {
     const v = Object.hasOwn(scope, name) ? scope[name] : undefined;
@@ -86,9 +90,9 @@ export function renderSource(text, answers, fields = {}) {
       return node.format === "LIKE THIS" ? String(v).toUpperCase() : String(v);
     }).join("");
   }
-  if (text.includes("IF Rent Type =") && answers["Rent Type"] === "Annual")
+  if ((fields["Rent Type"] || program.some(node => node.arms?.some(arm => arm.test.startsWith("Rent Type =")))) && answers["Rent Type"] === "Annual")
     issues.add("Annual rent has no R107 wording");
-  const output = run(parse(text), answers).replace(/\n{3,}/g, "\n\n").trim();
+  const output = run(program, answers).replace(/\n{3,}/g, "\n\n").trim();
   if (output.includes("Year\nPSF\nMonthly\nAnnually")) issues.add("Complete the rent schedule");
   if (/EXHIBIT __|_{2,}/.test(output)) issues.add("Complete blanks and verify exhibit references or signature lines");
   return { text: output, issues: [...issues] };

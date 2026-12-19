@@ -34,3 +34,5 @@
   .topbar .account {gap:6px;}
   .topbar .account .small {font-size:12px;padding:7px;}
 }
+.wording-sections span { display: inline-block; background: var(--accent-surface); color: var(--accent); border-radius: 5px; padding: 4px 8px; margin: 4px 6px 4px 0; font-size: 14px; }
+.editor-paper .wording-sections textarea { display: block; min-height: 3em; padding: 8px 12px; margin: 5px 0; }

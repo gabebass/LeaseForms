@@ -182,4 +182,3 @@ kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-si
 .source-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; padding: 18px; background: var(--accent-surface); border-radius: 8px; }
 .source-fields label { display: flex; flex-direction: column; gap: 6px; justify-content: flex-end; font-size: 14px; }
 .source-fields select, .source-fields input { width: 100%; min-width: 0; padding: 9px; background: white; border: 1px solid var(--line); border-radius: 5px; }
-.source-code summary { cursor: pointer; font-weight: 600; color: var(--accent); }
