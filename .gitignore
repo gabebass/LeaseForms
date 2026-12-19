@@ -9,3 +9,4 @@ __pycache__/
 *.py[cod]
 next-env.d.ts
 standard/catalog.generated.json
+.leaseforms/

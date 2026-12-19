@@ -9,6 +9,7 @@ import re
 
 from leaseforms.assembly.library import library as sql_library, snapshot
 from leaseforms.assembly.approval import approved_version
+from leaseforms.assembly import versions as choices_api
 from leaseforms.assembly.bespoke import apply_placements, approve_clause, drafting_clauses, render_bespoke, review_digest
 from leaseforms.assembly.cam import render_cam
 from leaseforms.assembly.maintenance_actions import action_clause, action_profile, action_requirements, feature_label
@@ -176,7 +177,7 @@ def assemble(bundle, library, profile, *, final=False):
             continue
         version_id = ('leaseforms.maintenance.feature-maintenance-and-repair@1'
                       if custom else candidates[0]['versionId'])
-        version = versions[version_id]
+        version = choices_api.select_version(versions[version_id], library["versions"])
         dependencies = set(version.get('requiresSlots', []))
         if not dependencies <= selected:
             raise ValueError(f'Missing context for {slot_id}: {sorted(dependencies - selected)}')
@@ -267,6 +268,10 @@ def expense_configs(command):
 
 
 def expense_review_profile(command, cam, operating):
+    # Published revisions must not change the pinned rule configuration of an old draft.
+    cam = {**cam, 'versions': [v for v in cam['versions'] if not v.get('publishedRevision')]}
+    if operating:
+        operating = {key: value for key, value in operating.items() if key != 'revisions'}
     return {'id': f'leaseforms.preview.{command}@1', 'materialTextChecks': [],
             'configSha256': fingerprint(json_text([cam, operating]))}
 
@@ -389,7 +394,7 @@ def review(manifest, observed, profile):
         if actual == expected:
             continue
         protection = next((rule for rule in profile['materialTextChecks']
-                               if rule['slotId'] == slot and rule['versionId'] == item['clauseVersionId']
+                               if rule['slotId'] == slot and rule['versionId'] == manifest.get('profileVersions', {}).get(item['clauseVersionId'], item['clauseVersionId'])
                                and rule['text'] in expected and actual is not None and rule['text'] not in actual), None)
         code = 'clause-missing' if actual is None else 'clause-text-changed'
         message = 'An expected clause is missing.' if actual is None else 'Text differs from the pinned clause instance.'
@@ -433,6 +438,7 @@ def main():
     generate.add_argument('input', type=Path)
     generate.add_argument('output', type=Path)
     generate.add_argument('manifest', type=Path)
+    choices_api.options(generate)
     generate.add_argument('--final', action='store_true')
     check = commands.add_parser('review')
     check.add_argument('manifest', type=Path)
@@ -446,6 +452,7 @@ def main():
     approve.add_argument('--evidence', required=True)
     for command in EXPENSE_PREVIEWS:
         expense = commands.add_parser(command)
+        choices_api.options(expense)
         expense.add_argument('input', type=Path)
         expense.add_argument('output', type=Path)
         expense.add_argument('manifest', type=Path)
@@ -456,9 +463,9 @@ def main():
             write_text(args.output, json_text(approved))
             return
         if args.command in EXPENSE_PREVIEWS:
-            text, result = assemble_expense_preview(read_json(args.input), args.command)
-            write_text(args.output, text)
-            write_text(args.manifest, json_text(result))
+            bundle = read_json(args.input)
+            choices_api.produce(args, bundle, args.output, args.manifest,
+                                lambda: assemble_expense_preview(bundle, args.command))
             return
         profile = read_json(PROFILES / 'maintenance/maintenance-profile.json')
         if args.command == 'assemble':
@@ -480,9 +487,8 @@ def main():
                 records = bundle.get('bespokeClauses', [])
                 if isinstance(records, list) and any(isinstance(clause, dict) and 'targetPath' in clause for clause in records):
                     library = extend_library(library, read_json(CLAUSES / 'maintenance/maintenance-bespoke-support-clauses.json'))
-            markdown, manifest = assemble(bundle, library, profile, final=args.final)
-            write_text(args.output, markdown)
-            write_text(args.manifest, json_text(manifest))
+            choices_api.produce(args, bundle, args.output, args.manifest,
+                                lambda: assemble(bundle, library, profile, final=args.final))
         else:
             manifest = read_json(args.manifest)
             for command in EXPENSE_PREVIEWS:

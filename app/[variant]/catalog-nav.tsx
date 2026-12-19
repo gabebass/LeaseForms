@@ -54,6 +54,7 @@ export default function Catalog({ variants, viewer, logout, available }: Props) 
     <header className="topbar"><div className="topbar-inner">
       <BrowseLink href="/" className="brand"><span className="brand-icon" aria-hidden="true">L</span>
         <strong>LeaseForms</strong><span className="top-divider" /><span className="brand-section">Standard</span></BrowseLink>
+      <Link className="back-link updates-link" href="/updates" prefetch={false}>Review updates</Link>
       {viewer ? <form className="account" action={logout}>{viewer.editor && <Link className="primary small" prefetch={false}
           href={current ? "/admin?clause=" + encodeURIComponent(current.slug) + "&v=" + encodeURIComponent(params.get("v") ?? current.versions[0].number) : "/admin"}>Manage clauses</Link>}
         <span>{viewer.name}</span><button className="outline small">Sign out</button></form>

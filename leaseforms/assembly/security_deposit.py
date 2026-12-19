@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 from leaseforms.assembly.approval import approved_version
+from leaseforms.assembly import versions as choices_api
 from leaseforms.assembly.maintenance import (
     FORMAT, PROFILES, anchored_markdown, fingerprint, json_text,
     load_clause_records, read_json, review, write_text,
@@ -42,6 +43,7 @@ def assemble(bundle):
         issues.append({'code': 'deposit-unresolved', 'severity': 'block', 'message': problem})
     if state == 'selected':
         version, = [v for v in library['versions'] if v['id'] == slot['versionId']]
+        version = choices_api.select_version(version, library['versions'])
         approved = approved_version(version)
         text = version['text'].format(amount=terms['amountText'].strip())
         outcome['clauseVersionId'] = version['id']
@@ -70,11 +72,15 @@ def main():
     parser.add_argument('input', type=Path)
     parser.add_argument('document', type=Path)
     parser.add_argument('output', type=Path)
+    choices_api.options(parser)
     args = parser.parse_args()
     data = read_json(args.input)
     if args.command == 'assemble':
-        text, result = assemble(data)
-        write_text(args.document, text)
+        try:
+            choices_api.produce(args, data, args.document, args.output, lambda: assemble(data))
+        except (ValueError, KeyError, OSError) as error:
+            parser.exit(1, f'{error}\n')
+        return
     else:
         result = review(data, args.document.read_text(encoding='utf-8'), read_json(PROFILE))
     write_text(args.output, json_text(result))

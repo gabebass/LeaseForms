@@ -1,5 +1,6 @@
 export type Version = {
   id: string; number: string; status: string; current: boolean; text: string;
+  assemblyRoot?: string; publishedAt?: string;
   preview: string; previewBasis: string; alternatives: { label: string; text: string }[];
 };
 export type Variant = {

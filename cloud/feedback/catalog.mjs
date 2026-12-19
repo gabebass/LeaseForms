@@ -54,11 +54,21 @@ export function buildCatalog(libraries, notes) {
       const group = groups.get(key);
       if (!number || group.versions.some(v => v.number === number)) throw Error("Ambiguous version " + record.id);
       group.versions.push({ id: record.id, number, status: record.status, current: false,
-        text: record.text, publishedAt: record.publishedRevision, ...example(record, note) });
+        text: record.text, publishedAt: record.publishedRevision, assemblyRoot: record.assemblyRoot ?? record.id, ...example(record, note) });
     }
   }
-  for (const group of groups.values()) {
-    group.versions.sort((a,b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "") || b.number.localeCompare(a.number, "en", { numeric: true }));
+  const normalized = value => value.normalize("NFKC").trim().replace(/\s+/gu, " ").toLocaleLowerCase("en");
+  const seen = new Set();
+  for (const group of [...groups.values()].sort((a,b) => a.slug.localeCompare(b.slug))) {
+    const original = group.title.trim();
+    const candidates = [original, original + " · " + group.family, original + " · " + group.slug];
+    group.title = candidates.find(value => value && !seen.has(normalized(value)));
+    for (let n = 2; !group.title; n++) {
+      const fallback = original + " · " + group.slug + " " + n;
+      if (!seen.has(normalized(fallback))) group.title = fallback;
+    }
+    seen.add(normalized(group.title));
+    group.versions.sort((a,b) => Number(b.status === "approved") - Number(a.status === "approved") || (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "") || b.number.localeCompare(a.number, "en", { numeric: true }));
     group.versions[0].current = true;
   }
   return [...groups.values()].sort((a,b) => a.family.localeCompare(b.family) || a.title.localeCompare(b.title));

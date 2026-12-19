@@ -16,6 +16,21 @@ export async function snapshot(db, forCatalog = false) {
       coalesce(v.metadata->>'variantId', split_part(v.id, '@', 1))
     ORDER BY l.path, v.position`);
   if (!rows.length) throw Error("Clause migration required");
+  // A publication inherits the exact profile alternative it was edited from.
+  // Related variants can have different fields, conditions or responsibility rules.
+  const byId = new Map(rows.map(row => [row.id, row]));
+  function rootOf(row) {
+    const seen = new Set();
+    while (row.metadata.publishedRevision) {
+      if (seen.has(row.id)) throw Error("Circular clause ancestry");
+      seen.add(row.id);
+      const parent = byId.get(row.metadata.parentVersionId);
+      if (!parent || parent.path !== row.path || parent.family_id !== row.family_id)
+        throw Error("Invalid clause ancestry");
+      row = parent;
+    }
+    return row.id;
+  }
   const libraries = Object.create(null), notes = Object.create(null);
   for (const row of rows) {
     if (!row.id) throw Error("Empty clause library " + row.path);
@@ -34,8 +49,12 @@ export async function snapshot(db, forCatalog = false) {
       delete version.approvedTextSha256;
       delete version.reviewerId;
     }
+    if (version.publishedRevision) version.assemblyRoot = rootOf(row);
     if (row.singleton && !forCatalog) {
-      if (version.publishedRevision) continue;
+      if (version.publishedRevision) {
+        (library.revisions ??= []).push(version);
+        continue;
+      }
       if (library.version) throw Error("Multiple versions in singleton " + row.path);
       library.version = version;
     } else (library.versions ??= []).push(version);

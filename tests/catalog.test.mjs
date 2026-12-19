@@ -1,3 +1,4 @@
+import { buildCatalog } from "../cloud/feedback/catalog.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -35,4 +36,15 @@ test("tenant system headings use one UTF-8 middle dot", () => {
   for (const kind of ["single", "multi"]) {
     assert.ok(names.includes("Tenant systems \u00b7 " + kind + "-tenant"));
   }
+});
+
+test("titles stay distinct across families and versions share one heading", () => {
+  const make = (id, title) => ({ id, title, familyId: "example", text: "Example", status: "approved" });
+  const groups = buildCatalog({
+    "one/a.json": {versions:[make("a@1","Rent"),make("a@2","Rent"),make("b@1"," rent ")]},
+    "two/a.json": {version:make("c@1","RENT")},
+  }, {});
+  assert.equal(groups.length,3);
+  assert.equal(new Set(groups.map(g => g.title.trim().toLowerCase())).size,3);
+  assert.equal(groups.find(g => g.slug === "a").versions.length,2);
 });

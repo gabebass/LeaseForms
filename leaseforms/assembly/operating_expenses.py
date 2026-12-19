@@ -3,6 +3,7 @@
 from hashlib import sha256
 
 from leaseforms.assembly.approval import approved_version
+from leaseforms.assembly import versions as choices_api
 from leaseforms.assembly.cam import confirmed_value, join_labels, render_cam
 
 
@@ -55,7 +56,7 @@ def render_operating_expenses(transaction, library):
     issues = [{'code': code, 'severity': 'block', 'message': message}] if code else []
     instance = None
     if outcome == 'separate-recovery':
-        version = library['version']
+        version = choices_api.select_version(library['version'], library.get('revisions', []))
         allocation = terms['allocation']
         text = version['text'].format(
             items=join_labels([BUILDING_EXPENSES[item['category']] for item in terms['costItems']]),

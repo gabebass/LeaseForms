@@ -8,8 +8,40 @@ leaseforms-standard-feedback returns a single database snapshot per request.
 GET /catalog supplies public fields to Next.js and feedback validation.
 GET /clauses supplies the original library contracts to Python. Neither reader
 falls back to repository wording. A database outage therefore blocks reads.
-Assembly profiles still pin clause IDs. Adding a new version does not silently
-change the contractual wording selected by a profile.
+Profiles select the applicable original clause and responsibility rules.
+New leases resolve that selection to its latest approved publication. The
+publication inherits the exact alternative it was edited from. A shared
+heading does not make different equipment or occupancy provisions interchangeable.
+
+## Drafting and version review
+
+Use one stable transaction.id per lease, even when revisionId changes. Run the
+existing assembly commands. A first run with a new ID and no previous manifest
+starts a new lease. Keep the .leaseforms directory beside the input files.
+It holds each lease's selected version IDs, text digests and start time.
+The manifest also carries a portable copy. No lease data is uploaded by the
+review page.
+
+For a pre-upgrade draft or one moved to a new folder, supply its existing
+manifest using --baseline on the first run. Use a separate working folder for
+each lease. Without a saved record or manifest, a draft is indistinguishable
+from a new lease. Do not recreate a historical lease from just its inputs.
+
+Open /updates and select the latest section manifest. Compare the original
+and proposed templates. Leave unchecked items unchanged. Download decisions,
+then reassemble to fresh output paths, for example
+
+```powershell
+python -m leaseforms.assembly.security_deposit assemble lease.json draft2.md draft2.json --baseline draft1.json --decisions lease-decisions.json
+```
+
+Alternatively append --accept-version followed by an exact offered version ID
+for each update to accept. Stale decisions fail. A normal rerun retains the
+lease's selected versions and reports available updates. Keep prior output
+files and manifests for historical review. Final assembly locks the lease
+record. Agreed, executed, signed and amended records are read-only. Review
+returned documents against their original manifests. Independent approvals,
+allocation checks and bespoke replacement rules remain in force.
 
 The service reads standard_clause_libraries, standard_clause_versions,
 standard_clause_approvals and standard_clause_notes. Use Manage clauses to draft, review and publish revisions. Publication records the owner account, base version, exact wording digest and approval time in one transaction. A missing or mismatched approval renders the version as draft.
@@ -27,8 +59,7 @@ by removing the owner binding, which also invalidates linked editor sessions.
 
 Save draft keeps one private draft per variant. Review changes compares the
 saved text with its base. Approve and publish appends an immutable public version.
-Concurrent edits require reloading the saved draft. Approving a version does not
-retarget existing assembly profiles. Keep all template fields and their counts.
+Concurrent edits require reloading the saved draft. Approving a revision updates new leases only. Keep all template fields and their counts.
 Discard draft removes only the unpublished copy. The publication log links each
 new version to its base, approver and reviewed draft revision.
 

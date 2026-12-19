@@ -164,3 +164,16 @@ kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-si
   .clause-footer { flex-wrap: wrap; overflow-wrap: anywhere; }
   kbd { display: none; }
 }
+
+.update-page { max-width: 1080px; padding-block: 32px 80px; overflow-wrap: anywhere; }
+.update-page h1, .update-page h2 { margin: 26px 0 12px; }
+.update-page p { margin-block: 12px; }
+.update-page article, .manifest-picker { display: grid; gap: 16px; padding: clamp(16px, 3vw, 30px); margin-block: 22px; }
+.update-page label { font-weight: 600; }
+.update-page input[type=checkbox] { width: auto; accent-color: var(--accent); }
+.update-page code { font-size: 13px; color: var(--soft); }
+.update-page [role=alert] { color: #812e29; }
+@media(max-width: 760px) {
+  .topbar-inner { flex-wrap: wrap; padding-block: 10px; gap: 10px; }
+  .updates-link { order: 3; width: 100%; }
+}

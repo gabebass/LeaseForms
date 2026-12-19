@@ -45,8 +45,15 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
       assert.equal(result.find(r => r.id===v.id).text,v.text);
     }
   }
-  assert.deepEqual((await clauseResponse(db,"/clauses"))["operating-expenses/operating-expense-library.json"],
-    before["operating-expenses/operating-expense-library.json"]);
+  const key = "operating-expenses/operating-expense-library.json";
+  const expenses = (await clauseResponse(db,"/clauses"))[key];
+  assert.deepEqual(expenses.version, before[key].version);
+  assert.equal(expenses.revisions[0].assemblyRoot, expenses.version.id);
+  for (const group of await clauseResponse(db, "/catalog")) {
+    for (const version of group.versions.filter(v => v.publishedAt)) {
+      assert.ok(group.versions.some(v => !v.publishedAt && v.id === version.assemblyRoot));
+    }
+  }
   const state = await call({action:"list"});
   assert.equal(state.data.drafts.length,0);
   assert.equal(state.data.history.length,original.flatMap(g => g.versions).length);

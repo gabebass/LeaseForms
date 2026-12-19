@@ -109,7 +109,7 @@ export default function Editor({ groups, selected, initial, name }: {
               <div key={i}><h3>{i ? "Proposed wording" : "Original wording"}</h3>
               <p className="legal">{parts.map((piece,j) => !piece.changed ? <span key={j}>{piece.text}</span>
                 : i ? <ins key={j}>{piece.text}</ins> : <del key={j}>{piece.text}</del>)}</p></div>)}</div>
-            <p className="approval-note">Approval publishes this exact wording as a new public version. Existing versions and assembly profile selections stay unchanged.</p>
+            <p className="approval-note">Approval publishes this exact wording as a new public version. New leases use this revision for the matching clause. Existing drafts keep their wording unless the drafter accepts an update.</p>
           </> : <>
             <label className="wording-label" htmlFor="wording">Clause wording</label>
             {!!fields.length && <p className="muted">Keep these merge fields unchanged {fields.join(", ")}</p>}

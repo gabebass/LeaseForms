@@ -5,6 +5,7 @@ from hashlib import sha256
 import re
 
 from leaseforms.assembly.approval import approved_version
+from leaseforms.assembly import versions as choices_api
 
 
 SHARED_COST_ITEMS = {
@@ -77,7 +78,8 @@ def render_cam(transaction, library):
     instance = None
     if version_id := library['outcomes'].get(outcome):
         versions = {item['id']: item for item in library['versions']}
-        version = versions[version_id]
+        version = choices_api.select_version(versions[version_id], library['versions'])
+        version_id = version['id']
         labels = [SHARED_COST_ITEMS[item] for item in terms['sharedCostItems']]
         percentage = terms.get('allocation', {}).get('percentagePoints')
         text = version['text'].format(shared_items=join_labels(labels), share=percentage)
