@@ -13,5 +13,5 @@ export default async function Library({ slug, version }: { slug?: string; versio
   const viewer = signInEnabled ? (await auth())?.standardViewer : undefined;
   async function logout() { "use server"; await signOut({ redirectTo: "/" }); }
   return <Catalog variants={variants} logout={logout} available={discussionReady() && signInEnabled}
-    viewer={viewer && { name: viewer.name, moderator: viewer.moderator }} />;
+    viewer={viewer && { name: viewer.name, moderator: viewer.moderator, editor: viewer.editor }} />;
 }

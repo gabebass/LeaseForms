@@ -1,0 +1,143 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { Variant } from "@/standard/catalog";
+import { compare } from "@/standard/diff";
+import { editClause, type Registry } from "./actions";
+
+const date = (value: string) => new Date(value).toLocaleString("en-US", {
+  month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago",
+}) + " CT";
+const tokens = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
+
+export default function Editor({ groups, selected, initial, name }: {
+  groups: Variant[]; selected?: string; initial: Registry; name: string;
+}) {
+  const [drafts, setDrafts] = useState(initial.drafts);
+  const [query, setQuery] = useState("");
+  const [onlyDrafts, setOnlyDrafts] = useState(false);
+  const draftFor = (group: Variant) => drafts.find(d => group.versions.some(v => v.id === d.baseId));
+  const starting = groups.find(g => g.versions.some(v => v.id === selected));
+  const start = (starting && draftFor(starting)) ?? (!starting ? drafts[0] : undefined);
+  const [id, setId] = useState(start?.baseId ?? selected ?? groups[0].versions[0].id);
+  const group = groups.find(g => g.versions.some(v => v.id === id))!;
+  const base = group.versions.find(v => v.id === id)!;
+  const draft = draftFor(group);
+  const [text, setText] = useState(start?.text ?? base.text);
+  const [review, setReview] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const dirty = text !== (draft?.text ?? base.text);
+  const fields = tokens(base.text);
+  const validFields = fields.join("|") === tokens(text).join("|") && !/[{}]/.test(text.replace(/\{\w+\}/g,""));
+  const changes = review ? compare(base.text, text) : undefined;
+  const filtered = groups.filter(g => (!onlyDrafts || draftFor(g)) &&
+    [g.title, g.family, ...g.versions.map(v => v.id)].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
+
+  useEffect(() => {
+    if (!dirty) return;
+    const guard = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = true; };
+    window.addEventListener("beforeunload", guard);
+    return () => window.removeEventListener("beforeunload", guard);
+  }, [dirty]);
+
+  function choose(next: Variant, source = next.versions[0]) {
+    if (busy || (dirty && !confirm("Leave this clause and lose your unsaved edits?"))) return;
+    const saved = draftFor(next);
+    setId(saved?.baseId ?? source.id);
+    setText(saved?.text ?? source.text);
+    setReview(false); setMessage(""); setError("");
+    const version = next.versions.find(v => v.id === saved?.baseId) ?? source;
+    history.replaceState(null, "", "/admin?" + new URLSearchParams({ clause: next.slug, v: version.number }));
+  }
+
+  async function submit(action: "save" | "approve" | "discard") {
+    if (busy) return;
+    if (action === "discard" && !confirm("Discard this saved draft and any unsaved edits? Approved wording will be preserved.")) return;
+    if (action === "approve" && (!review || dirty || !draft)) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const result = await editClause({ action, baseId: base.id, text, original: base.text, revision: draft?.revision ?? null });
+      if ("error" in result) { setError(result.error); return; }
+      const saved = result.data;
+      if ("revision" in saved) {
+        setDrafts([saved, ...drafts.filter(d => d.baseId !== base.id)]);
+        setMessage("Saved privately. Review the changes when ready.");
+      } else if ("discarded" in saved) {
+        setDrafts(drafts.filter(d => d.baseId !== base.id)); setText(base.text);
+        setReview(false); setMessage("Draft discarded.");
+      } else if ("id" in saved) {
+        window.location.replace("/" + group.slug + "?v=" + encodeURIComponent(saved.id.split("@")[1]));
+      }
+    } catch { setError("Connection interrupted. Check the saved draft before trying again."); }
+    finally { setBusy(false); }
+  }
+
+  return <>
+    <header className="topbar"><div className="topbar-inner">
+      <a href="/" className="brand"><span className="brand-icon">L</span><strong>LeaseForms</strong></a>
+      <div className="account"><span>{name}</span><a className="outline" href="/">Clause index</a></div>
+    </div></header>
+    <main className="shell admin-shell">
+      <aside>
+        <h1>Manage clauses</h1>
+        <input type="search" aria-label="Find a clause" placeholder="Find a clause" value={query} onChange={e => setQuery(e.target.value)} />
+        <div className="editor-filters">
+          <button aria-pressed={!onlyDrafts} onClick={() => setOnlyDrafts(false)}>All {groups.length}</button>
+          <button aria-pressed={onlyDrafts} onClick={() => setOnlyDrafts(true)}>Drafts {drafts.length}</button>
+        </div>
+        <nav aria-label="Choose clause">{filtered.map(g => <button key={g.slug} disabled={busy}
+          aria-current={g.slug === group.slug ? "page" : undefined} onClick={() => choose(g)}>
+          <small>{g.family}</small>{g.title} {draftFor(g) && <em>Draft</em>}
+        </button>)}{!filtered.length && <p className="muted">No matching clauses.</p>}</nav>
+      </aside>
+      <section className="editor-main">
+        <div className="reader-tools"><span>{group.family}</span><span>{dirty ? "Unsaved changes" : draft ? "Private draft" : "New revision"}</span></div>
+        <h2>{group.title}</h2>
+        <div className="paper editor-paper">
+          <label className="base-choice">Based on
+            <select value={base.id} disabled={busy || !!draft} onChange={e => choose(group, group.versions.find(v => v.id === e.target.value))}>
+              {group.versions.map(v => <option key={v.id} value={v.id}>{v.number} · {v.status}</option>)}
+            </select>
+          </label>
+          <code>{base.id}</code>
+          {draft && <p className="muted">Saved {date(draft.savedAt)}. This draft stays tied to the selected version.</p>}
+          {changes ? <>
+            <h3>Review changes</h3>
+            <div className="compare-grid">{[changes.previous, changes.current].map((parts,i) =>
+              <div key={i}><h3>{i ? "Proposed wording" : "Original wording"}</h3>
+              <p className="legal">{parts.map((piece,j) => !piece.changed ? <span key={j}>{piece.text}</span>
+                : i ? <ins key={j}>{piece.text}</ins> : <del key={j}>{piece.text}</del>)}</p></div>)}</div>
+            <p className="approval-note">Approval publishes this exact wording as a new public version. Existing versions and assembly profile selections stay unchanged.</p>
+          </> : <>
+            <label className="wording-label" htmlFor="wording">Clause wording</label>
+            {!!fields.length && <p className="muted">Keep these merge fields unchanged {fields.join(", ")}</p>}
+            <textarea id="wording" value={text} disabled={busy} maxLength={12000} onChange={e => { setText(e.target.value); setMessage(""); setError(""); }} />
+            {!validFields && <p role="alert">Restore the original merge fields before saving.</p>}
+          </>}
+          <div role="status">{busy ? "Saving…" : message}</div>
+          {error && <p role="alert">{error}</p>}
+          <div className="editor-actions">
+            {review ? <>
+              <button className="outline" disabled={busy} onClick={() => setReview(false)}>Back to editing</button>
+              <button className="primary" disabled={busy || dirty} onClick={() => submit("approve")}>Approve and publish</button>
+            </> : <>
+              {draft && <button className="discard" disabled={busy} onClick={() => submit("discard")}>Discard draft</button>}
+              <button className={draft && !dirty ? "outline" : "primary"} onClick={() => submit("save")}
+                disabled={busy || !dirty || !validFields || !text.trim() || text === base.text}>Save draft</button>
+              {draft && <button className="primary" disabled={busy || dirty} onClick={() => { setReview(true); setMessage(""); }}>Review changes</button>}
+            </>}
+          </div>
+        </div>
+        <details className="editor-history"><summary>Publication history</summary>
+          {group.versions.map(v => {
+            const record = initial.history.find(h => h.id === v.id);
+            return <p key={v.id}><a className="inline" href={"/" + group.slug + "?v=" + encodeURIComponent(v.number)}>{v.id}</a>
+              <br/>{record ? "Approved " + date(record.approvedAt) + " from " + record.baseId : v.status}</p>;
+          })}
+        </details>
+      </section>
+    </main>
+  </>;
+}

@@ -27,3 +27,30 @@ CREATE TABLE IF NOT EXISTS standard_feedback_actions (
   window_start timestamptz NOT NULL,
   count integer NOT NULL
 );
+
+-- Only an operator can grant ownership to an existing account UUID.
+CREATE TABLE IF NOT EXISTS standard_clause_owner (
+  singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+  account_id uuid UNIQUE NOT NULL REFERENCES standard_accounts(id)
+);
+CREATE TABLE IF NOT EXISTS standard_editor_sessions (
+  token_hash text PRIMARY KEY,
+  account_id uuid NOT NULL REFERENCES standard_clause_owner(account_id) ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL
+);
+CREATE TABLE IF NOT EXISTS standard_clause_drafts (
+  variant text PRIMARY KEY,
+  base_id text NOT NULL REFERENCES standard_clause_versions(id),
+  base_hash text NOT NULL,
+  wording text NOT NULL,
+  revision uuid NOT NULL UNIQUE,
+  editor uuid NOT NULL REFERENCES standard_accounts(id),
+  saved_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS standard_clause_publications (
+  version_id text PRIMARY KEY REFERENCES standard_clause_versions(id),
+  base_id text NOT NULL REFERENCES standard_clause_versions(id),
+  revision uuid NOT NULL UNIQUE,
+  approver uuid NOT NULL REFERENCES standard_accounts(id),
+  approved_at timestamptz NOT NULL DEFAULT now()
+);

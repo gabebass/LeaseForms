@@ -8,11 +8,11 @@ export const googleEnabled = !!(process.env.AUTH_GOOGLE_ID && process.env.AUTH_G
 export const accountEnabled = backendReady() && !!process.env.AUTH_SECRET;
 export const signInEnabled = googleEnabled || accountEnabled || (demoEnabled && !!process.env.AUTH_SECRET);
 
-type Viewer = { id: string; name: string; moderator: boolean };
+type Viewer = { id: string; name: string; moderator: boolean; editor?: boolean };
 
 declare module "next-auth" {
   interface Session { standardViewer?: Viewer }
-  interface User { moderator?: boolean }
+  interface User { moderator?: boolean; editorGrant?: string }
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -52,6 +52,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (account?.provider === "standard-account") {
         token.standardId = user.id;
         token.standardModerator = user.moderator === true;
+        token.editorGrant = user.editorGrant;
       }
       if (demoEnabled && account?.provider === "credentials") token.standardId = user.id;
       return token;
@@ -63,7 +64,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const editors = (process.env.STANDARD_MODERATORS ?? "").toLowerCase().split(",").map((value) => value.trim()).filter(Boolean);
       const moderator = id.startsWith("google:") ? !!email && editors.includes(email)
         : id.startsWith("account:") ? token.standardModerator === true : demoEnabled && id === "local-reviewer";
-      session.standardViewer = { id, name: session.user?.name?.trim().slice(0, 80) || "LeaseForms reader", moderator };
+      session.standardViewer = { id, name: session.user?.name?.trim().slice(0, 80) || "LeaseForms reader", moderator,
+        editor: id.startsWith("account:") && typeof token.editorGrant === "string" };
       return session;
     },
   },

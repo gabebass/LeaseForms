@@ -3,6 +3,9 @@ type Piece = { text: string; changed: boolean };
 export function compare(oldText: string, newText: string) {
   const tokenize = (text: string) => text.match(/\s+|[\p{L}\p{N}]+|[^\s]/gu) ?? [];
   const a = tokenize(oldText), b = tokenize(newText);
+  if (a.length * b.length > 4_000_000) {
+    return { previous: [{ text: oldText, changed: true }], current: [{ text: newText, changed: true }] };
+  }
   const grid = Array.from({ length: a.length + 1 }, () => new Uint32Array(b.length + 1));
   for (let i = a.length - 1; i >= 0; i--) {
     for (let j = b.length - 1; j >= 0; j--) {

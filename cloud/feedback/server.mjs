@@ -3,6 +3,7 @@ import { randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import pg from "pg";
+import { administer, editorSession } from "./admin.mjs";
 import { clauseResponse } from "./clauses.mjs";
 
 const pool = new pg.Pool({
@@ -22,12 +23,12 @@ function json(response, status, value) {
   response.end(JSON.stringify(value));
 }
 
-async function readJson(request) {
+async function readJson(request, limit = 24000) {
   let length = 0;
   const chunks = [];
   for await (const chunk of request) {
     length += chunk.length;
-    if (length > 24000) return null;
+    if (length > limit) return null;
     chunks.push(chunk);
   }
   try {
@@ -83,7 +84,7 @@ async function credentials(body, register, response) {
   if (!timingSafeEqual(value, Buffer.from(hash, "hex")) || !row) {
     return json(response, 401, { error: "Invalid credentials" });
   }
-  return json(response, 200, { id: "account:" + row.id, name: row.name, moderator: row.moderator });
+  return json(response, 200, { id: "account:" + row.id, name: row.name, moderator: row.moderator, editorGrant: await editorSession(pool, row.id) });
 }
 
 async function feedback(request, response, url) {
@@ -149,6 +150,20 @@ createServer(async (request, response) => {
     }
     initialized ??= initialize().catch((error) => { initialized = undefined; throw error; });
     await initialized;
+    if (url.pathname === "/clause-admin" && request.method === "POST") {
+      const body = await readJson(request, 120000);
+      if (!body) return json(response, 400, { error: "Invalid request" });
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const result = await administer(client, body);
+        await client.query(result.status === 200 ? "COMMIT" : "ROLLBACK");
+        return json(response, result.status, result.data);
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      } finally { client.release(); }
+    }
     if (url.pathname === "/feedback") return await feedback(request, response, url);
     if (request.method === "POST" && ["/accounts", "/sessions"].includes(url.pathname)) {
       const body = await readJson(request);

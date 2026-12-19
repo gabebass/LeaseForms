@@ -4,7 +4,7 @@ import { buildCatalog } from "./catalog.mjs";
 export const digest = text => createHash("sha256").update(text).digest("hex");
 
 // A single PostgreSQL statement gives every reader one consistent snapshot.
-export async function snapshot(db) {
+export async function snapshot(db, forCatalog = false) {
   const { rows } = await db.query(`
     SELECT l.path, l.metadata AS library, l.singleton, v.id, v.family_id,
            v.metadata, v.wording, a.reviewer, a.evidence, a.text_sha256,
@@ -34,7 +34,8 @@ export async function snapshot(db) {
       delete version.approvedTextSha256;
       delete version.reviewerId;
     }
-    if (row.singleton) {
+    if (row.singleton && !forCatalog) {
+      if (version.publishedRevision) continue;
       if (library.version) throw Error("Multiple versions in singleton " + row.path);
       library.version = version;
     } else (library.versions ??= []).push(version);
@@ -44,6 +45,6 @@ export async function snapshot(db) {
 }
 
 export async function clauseResponse(db, path) {
-  const { libraries, notes } = await snapshot(db);
+  const { libraries, notes } = await snapshot(db, path === "/catalog");
   return path === "/clauses" ? libraries : buildCatalog(libraries, notes);
 }

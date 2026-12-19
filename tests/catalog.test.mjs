@@ -29,3 +29,10 @@ test("legacy URLs and the deposit sample remain accessible", () => {
   const deposit = groups.find(g => g.slug === "r107-security-deposit");
   assert.match(deposit.versions[0].preview, /Ten Thousand/);
 });
+
+test("tenant system headings use one UTF-8 middle dot", () => {
+  const names = catalog().map(group => group.title);
+  for (const kind of ["single", "multi"]) {
+    assert.ok(names.includes("Tenant systems \u00b7 " + kind + "-tenant"));
+  }
+});

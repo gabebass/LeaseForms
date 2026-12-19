@@ -12,14 +12,25 @@ Assembly profiles still pin clause IDs. Adding a new version does not silently
 change the contractual wording selected by a profile.
 
 The service reads standard_clause_libraries, standard_clause_versions,
-standard_clause_approvals and standard_clause_notes. Use an authorized database
-session for edits. Add revisions with new immutable IDs, retain previous rows,
-and insert owner approval evidence and the exact UTF-8 wording SHA-256 in a
-transaction. A missing or mismatched approval renders the version as draft.
+standard_clause_approvals and standard_clause_notes. Use Manage clauses to draft, review and publish revisions. Publication records the owner account, base version, exact wording digest and approval time in one transaction. A missing or mismatched approval renders the version as draft.
 Ordinary public catalog entries include drafts. Keep private deals out of these
 tables. Notes are optional and include stable URLs and digest-bound samples.
 The website groups variants by variantId or ID before @. It reads live on
 each request. Refresh the page after an edit. No build or seed upload is needed.
+
+## Owner editor
+
+Sign in with the account linked by UUID in standard_clause_owner and open
+/admin or Manage clauses on a clause page. A fresh sign-in grants an eight-hour
+editor session. Moderator privileges do not grant editing rights. Revoke access
+by removing the owner binding, which also invalidates linked editor sessions.
+
+Save draft keeps one private draft per variant. Review changes compares the
+saved text with its base. Approve and publish appends an immutable public version.
+Concurrent edits require reloading the saved draft. Approving a version does not
+retarget existing assembly profiles. Keep all template fields and their counts.
+Discard draft removes only the unpublished copy. The publication log links each
+new version to its base, approver and reviewed draft revision.
 
 ## Migration and local testing
 

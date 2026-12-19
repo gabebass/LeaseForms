@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 const families = { maintenance: "Maintenance & repairs", "common-area-costs": "Common area costs" };
 const names = {
   "feature-priority": "Equipment priority", "feature-maintenance-and-repair": "Equipment maintenance and repair",
-  "systems-tenant-multi": "Tenant systems Â· multi-tenant", "systems-tenant-single": "Tenant systems Â· single-tenant",
+  "systems-tenant-multi": "Tenant systems · multi-tenant", "systems-tenant-single": "Tenant systems · single-tenant",
   "building-proportionate-share": "Building expense share", "heading": "Section heading",
   "all-tenant-no-landlord-items": "No landlord maintenance duties",
 };
@@ -54,11 +54,11 @@ export function buildCatalog(libraries, notes) {
       const group = groups.get(key);
       if (!number || group.versions.some(v => v.number === number)) throw Error("Ambiguous version " + record.id);
       group.versions.push({ id: record.id, number, status: record.status, current: false,
-        text: record.text, ...example(record, note) });
+        text: record.text, publishedAt: record.publishedRevision, ...example(record, note) });
     }
   }
   for (const group of groups.values()) {
-    group.versions.sort((a,b) => b.number.localeCompare(a.number, "en", { numeric: true }));
+    group.versions.sort((a,b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "") || b.number.localeCompare(a.number, "en", { numeric: true }));
     group.versions[0].current = true;
   }
   return [...groups.values()].sort((a,b) => a.family.localeCompare(b.family) || a.title.localeCompare(b.title));

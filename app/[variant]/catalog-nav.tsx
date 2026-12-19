@@ -8,7 +8,7 @@ import { BrowseLink } from "./navigation";
 import Reader from "./reader";
 
 type Props = {
-  variants: Variant[]; viewer?: { name: string; moderator: boolean };
+  variants: Variant[]; viewer?: { name: string; moderator: boolean; editor?: boolean };
   logout: () => Promise<void>; available: boolean;
 };
 
@@ -54,7 +54,9 @@ export default function Catalog({ variants, viewer, logout, available }: Props) 
     <header className="topbar"><div className="topbar-inner">
       <BrowseLink href="/" className="brand"><span className="brand-icon" aria-hidden="true">L</span>
         <strong>LeaseForms</strong><span className="top-divider" /><span className="brand-section">Standard</span></BrowseLink>
-      {viewer ? <form className="account" action={logout}><span>{viewer.name}</span><button className="outline small">Sign out</button></form>
+      {viewer ? <form className="account" action={logout}>{viewer.editor && <Link className="primary small" prefetch={false}
+          href={current ? "/admin?clause=" + encodeURIComponent(current.slug) + "&v=" + encodeURIComponent(params.get("v") ?? current.versions[0].number) : "/admin"}>Manage clauses</Link>}
+        <span>{viewer.name}</span><button className="outline small">Sign out</button></form>
         : <Link prefetch={false} className="outline small" href={"/sign-in?next=" + encodeURIComponent(returnTo)}>Sign in ↗</Link>}
     </div></header>
     <main className={"shell library " + (current ? "reading" : "browsing")}>
