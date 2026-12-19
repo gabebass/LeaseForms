@@ -1,5 +1,6 @@
 """Owner approval records for native clause templates."""
 
+from .identifiers import references
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -12,6 +13,11 @@ SOURCE_HASHES = json.loads((Path(__file__).resolve().parents[2] / 'cloud/feedbac
 
 
 OWNER_BATCH = json.loads((Path(__file__).resolve().parents[1] / 'owner-2026-12-18-all-26.json').read_text(encoding='utf-8'))
+
+
+BASELINE['versions'] = references(BASELINE['versions'])
+SOURCE_HASHES = references(SOURCE_HASHES)
+OWNER_BATCH['entries'] = references(OWNER_BATCH['entries'])
 
 
 def approved_version(version):

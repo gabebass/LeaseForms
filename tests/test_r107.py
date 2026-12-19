@@ -20,7 +20,7 @@ class R107Tests(unittest.TestCase):
         self.assertIn('$1234', text)
         self.assertEqual(text.count('| Year |'), 1)
         self.assertIn('GUARANTY AGREEMENT', text)
-        self.assertIn('r107.maintenance.systems-tenant-multi@source-1', report['included'])
+        self.assertIn('leaseforms.maintenance.systems-tenant-multi@1', report['included'])
         self.assertNotIn('«', text)
         self.assertNotIn('»', text)
         self.assertTrue(report['releaseIssues'])

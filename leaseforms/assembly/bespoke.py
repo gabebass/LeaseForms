@@ -1,6 +1,7 @@
 """Deal-specific wording, clause placement, and reviewer sign-off."""
 
 from copy import deepcopy
+from .identifiers import canonical
 from hashlib import sha256
 import json
 import re
@@ -171,7 +172,7 @@ def effect_details(record, by_slot, displaced):
         if not isinstance(effect, dict):
             raise ValueError('Each bespoke effect must be a record')
         slot = required_text(effect, 'slotId')
-        version = required_text(effect, 'clauseVersionId')
+        version = canonical(required_text(effect, 'clauseVersionId'))
         relationship = required_text(effect, 'relationship')
         description = required_text(effect, 'description')
         if relationship not in ('supplements', 'limits', 'overrides') or slot in seen:
@@ -223,7 +224,7 @@ def apply_placements(records, instances, outcomes, issues, draft_digest):
         if position == 'replace':
             if positions['replace']:
                 raise ValueError(f'Multiple bespoke clauses replace {slot}')
-            if placement['replacesClauseVersionId'] != anchor['clauseVersionId']:
+            if canonical(placement['replacesClauseVersionId']) != canonical(anchor['clauseVersionId']):
                 raise ValueError(f'Bespoke replacement version does not match the selected clause at {slot}')
         positions[position].append(render_bespoke(record, draft_digest, anchor, issues,
                                                   replaced=anchor if position == 'replace' else None, effects=effects))

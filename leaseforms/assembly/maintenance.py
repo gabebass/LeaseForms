@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 
+from leaseforms.assembly.identifiers import canonical
 from leaseforms.assembly.library import library as sql_library, snapshot
 from leaseforms.assembly.approval import approved_version
 from leaseforms.assembly import versions as choices_api
@@ -176,7 +177,7 @@ def assemble(bundle, library, profile, *, final=False):
             outcomes.append(outcome)
             continue
         version_id = ('leaseforms.maintenance.feature-maintenance-and-repair@1'
-                      if custom else candidates[0]['versionId'])
+                      if custom else canonical(candidates[0]['versionId']))
         version = choices_api.select_version(versions[version_id], library["versions"])
         dependencies = set(version.get('requiresSlots', []))
         if not dependencies <= selected:
@@ -394,7 +395,7 @@ def review(manifest, observed, profile):
         if actual == expected:
             continue
         protection = next((rule for rule in profile['materialTextChecks']
-                               if rule['slotId'] == slot and rule['versionId'] == manifest.get('profileVersions', {}).get(item['clauseVersionId'], item['clauseVersionId'])
+                               if rule['slotId'] == slot and canonical(rule['versionId']) == canonical(manifest.get('profileVersions', {}).get(item['clauseVersionId'], item['clauseVersionId']))
                                and rule['text'] in expected and actual is not None and rule['text'] not in actual), None)
         code = 'clause-missing' if actual is None else 'clause-text-changed'
         message = 'An expected clause is missing.' if actual is None else 'Text differs from the pinned clause instance.'

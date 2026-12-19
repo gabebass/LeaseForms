@@ -64,7 +64,10 @@ export async function administer(db, body) {
   const [stem, suffix] = base.id.split("@");
   const prefix = stem + "@" + suffix.replace(/\d+$/, "");
   const { rows } = await db.query("SELECT id, position, library_path FROM standard_clause_versions WHERE library_path=$1 OR starts_with(id,$2)", [base.library_path, prefix]);
-  const next = 1 + Math.max(...rows.filter(r => r.id.startsWith(prefix)).map(r => Number(r.id.slice(prefix.length))));
+  // A numeric revision and a feature alternative can share the same stem.
+  const numbers = rows.filter(r => r.id.startsWith(prefix)).map(r => r.id.slice(prefix.length))
+    .filter(value => /^\d+$/.test(value)).map(Number);
+  const next = 1 + Math.max(...numbers);
   if (!Number.isSafeInteger(next)) return deny(409);
   const id = prefix + next;
   const metadata = { ...base.metadata, variantId: key, publishedRevision: new Date().toISOString(), parentVersionId: base.id };

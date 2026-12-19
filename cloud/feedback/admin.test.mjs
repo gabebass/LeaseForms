@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { importR107 } from "./import-r107.mjs";
+import { rekey } from "./rekey.mjs";
 import { migrate } from "./migrate.mjs";
 import { clauseResponse } from "./clauses.mjs";
 import { administer, editorSession } from "./admin.mjs";
@@ -14,6 +15,7 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   await migrate(db);
   await importR107(db);
   await db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
+  await rekey(db);
   const owner = randomUUID(), other = randomUUID();
   for (const id of [owner, other])
     await db.query("INSERT INTO standard_accounts VALUES ($1,$2,'Test','unused',true)", [id, id]);

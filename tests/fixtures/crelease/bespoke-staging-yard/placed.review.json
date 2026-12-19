@@ -55,7 +55,7 @@
         "effects": [
           {
             "slotId": "work-notice-and-liability",
-            "clauseVersionId": "r107.maintenance.work-notice-and-liability@source-1",
+            "clauseVersionId": "leaseforms.maintenance.work-notice-and-liability@1",
             "relationship": "supplements",
             "description": "Adds a written notice for first use of the staging yard. Existing written notice for repair requests continues to apply.",
             "renderedText": "Notice of Needed Maintenance and Repairs. All requests for maintenance, repairs, and replacements that are the responsibility of Landlord under the terms of this Lease must be made in writing and delivered to Landlord in accordance with the notice provisions in this Lease. Tenant shall promptly notify Landlord of any work required to be performed by Landlord and Landlord is not responsible for any such work until Tenant notifies Landlord for the need thereof in writing. After receipt of such notice, Landlord will perform the required maintenance, repair, or replacement with reasonable diligence. Landlord’s liability for any defects, repairs, replacement, or maintenance for which Landlord is specifically responsible under this Lease shall be limited to the cost of performing the work. ",

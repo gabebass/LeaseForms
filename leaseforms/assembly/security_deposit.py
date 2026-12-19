@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 
+from leaseforms.assembly.identifiers import canonical
 from leaseforms.assembly.approval import approved_version
 from leaseforms.assembly import versions as choices_api
 from leaseforms.assembly.maintenance import (
@@ -42,7 +43,7 @@ def assemble(bundle):
     if problem:
         issues.append({'code': 'deposit-unresolved', 'severity': 'block', 'message': problem})
     if state == 'selected':
-        version, = [v for v in library['versions'] if v['id'] == slot['versionId']]
+        version, = [v for v in library['versions'] if v['id'] == canonical(slot['versionId'])]
         version = choices_api.select_version(version, library['versions'])
         approved = approved_version(version)
         text = version['text'].format(amount=terms['amountText'].strip())

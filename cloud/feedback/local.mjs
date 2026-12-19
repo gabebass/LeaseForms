@@ -1,4 +1,5 @@
-import { mkdirSync } from "node:fs";
+import { rekey } from "./rekey.mjs";
+import { readFileSync, mkdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { PGlite } from "@electric-sql/pglite";
 import { clauseResponse } from "./clauses.mjs";
@@ -9,6 +10,8 @@ const db = new PGlite(process.argv.includes("--memory") ? undefined : ".standard
 import { importR107 } from "./import-r107.mjs";
 await migrate(db);
 await importR107(db);
+await db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
+await rekey(db);
 const server = createServer(async (req, res) => {
   if (req.method !== "GET" || !["/catalog", "/clauses"].includes(req.url)) return res.writeHead(404).end();
   try {

@@ -74,6 +74,8 @@ npm run sql:migrate. The transaction verifies the full snapshot and records
 initial-v1. Repeating it leaves existing SQL edits alone. Do not clear the
 migration marker or rerun it to publish changes.
 
+Complete a fresh database by applying `cloud/feedback/schema.sql` (also used by the service), then running `node cloud/feedback/import-r107.mjs`. Run `node cloud/feedback/rekey.mjs` with the table owner to verify the key migration in a rolled-back transaction. After taking a backup, run `node cloud/feedback/rekey.mjs --apply`. The migration takes exclusive locks and checks the complete catalog before committing. The marker `leaseforms-ids-v1` prevents repeat application. Keep the original seed IDs and owner evidence unchanged for reproducible imports. New database rows and manifests use canonical IDs. Historical manifests retain their original file contents.
+
 For isolated development run npm run sql:local in a separate terminal.
 It serves persistent PGlite PostgreSQL on 127.0.0.1:8791. Set
 LEASEFORMS_LOCAL_SQL=1 for Python and leave hosted endpoint variables unset.

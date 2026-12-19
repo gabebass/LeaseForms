@@ -41,7 +41,7 @@ Serve attorneys, brokers, landlords and tenants directly. Support broker and att
 
 Publish stable family, provision, alternative and version identities independent of title, page, numbering and placement. Keep displayed clause titles unique. Record parameters, compatible choices, dependencies, exclusions, effective and retirement dates, source and approval evidence. An approved alternative is an available choice. It need not be the default.
 
-Use the `leaseforms.` namespace for public clause version IDs. Assign durable names such as `leaseforms.preamble@1` and `leaseforms.rent.fixed-monthly@1` independently of the source form and paragraph. Keep source locators in provenance. The [identifier registry](../standard/clause-ids.json) maps imported storage keys to public names. Do not regenerate names from titles. Retired source names and URLs are not public aliases. Internal keys remain stable for approval evidence, transaction pins and feedback.
+Use the same `leaseforms.` clause version IDs in PostgreSQL, assembly, the website and MCP. Assign durable names such as `leaseforms.preamble@1` and `leaseforms.rent.fixed-monthly@1` independently of the source form and paragraph. Keep source locators in provenance. The [migration registry](../cloud/feedback/clause-ids.json) translates historical evidence and saved pins at import. Do not regenerate names from titles. Retired source names and URLs are not public aliases. Use the canonical key directly for approvals, feedback and new pins. Preserve original signed artifacts and verify migrated references against their existing wording hashes.
 
 ### R2. Two independent publication histories
 

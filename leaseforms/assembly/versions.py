@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 from tempfile import NamedTemporaryFile
 
+from .identifiers import canonical, references
 from .approval import approved_version
 
 
@@ -38,7 +39,7 @@ def legacy_ids(manifest):
     for section in [manifest, manifest.get('cam', {}), manifest.get('operatingExpenses', {})]:
         if section.get('instance'):
             items.append(section['instance'])
-    return {i['clauseVersionId'] for i in items if i.get('clauseVersionId')}
+    return {canonical(i['clauseVersionId']) for i in items if i.get('clauseVersionId')}
 
 
 def select_version(base, versions):
@@ -124,9 +125,11 @@ def produce(args, bundle, document, manifest, render):
                     'transactionId' not in record and record.get('transactionRevisionId') != transaction['revisionId']):
                 raise ValueError('Manifest belongs to another lease')
         saved = read(path) if path.exists() else baseline.get('leaseVersions', {})
+        if saved:
+            saved['pins'] = references(saved['pins'])
         if saved.get('final') or saved.get('transactionId', lease_id) != lease_id:
             raise ValueError('Final or unrelated lease version record')
-        earlier = baseline.get('leaseVersions', {}).get('pins', {})
+        earlier = references(baseline.get('leaseVersions', {}).get('pins', {}))
         if saved and any(saved['pins'].get(k) != pin for k, pin in earlier.items()):
             raise ValueError('This baseline is older than the saved lease choices')
         if previous and saved and not earlier and not legacy_ids(previous).issubset(
@@ -144,7 +147,8 @@ def produce(args, bundle, document, manifest, render):
         state = dict(pins=saved.get('pins', {}), used={}, updates={}, adopted={}, new=not saved and not baseline,
                      startedAt=saved.get('startedAt', '0001' if baseline else
                                          datetime.now(timezone.utc).isoformat(timespec='milliseconds').replace('+00:00', 'Z')),
-                     legacy=legacy_ids(baseline), answers=choices.get('accept', {}), accept=set(args.accept_version))
+                     legacy=legacy_ids(baseline), answers=references(choices.get('accept', {})),
+                     accept=set(map(canonical, args.accept_version)))
         token = _active.set(state)
         try:
             text, result = render()

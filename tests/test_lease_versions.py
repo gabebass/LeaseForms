@@ -33,6 +33,19 @@ class LeaseVersions(TestCase):
         produce(self.args, self.bundle, doc, output, render)
         return doc.read_text(), json.loads(output.read_text())
 
+    def test_original_pin_retained_after_database_rekey(self):
+        old, current = 'r107.preamble.p0001@source-1', 'leaseforms.preamble@1'
+        self.a = record(current)
+        self.versions = [self.a, self.b, record('leaseforms.preamble@2', current, '2026')]
+        self.args.baseline = self.root / 'prior.json'
+        prior = json.dumps(dict(transactionId='lease', leaseVersions=dict(
+            pins={old: dict(id=old, sha256=digest(current))})))
+        self.args.baseline.write_text(prior)
+        _, result = self.run_assembly('rekeyed')
+        self.assertEqual(result['leaseVersions']['pins'][current]['id'], current)
+        self.assertEqual(result['availableUpdates'][current]['to'], 'leaseforms.preamble@2')
+        self.assertEqual(self.args.baseline.read_text(), prior)
+
     def test_new_draft_selective_and_historical(self):
         self.run_assembly('first')
         self.versions += self.new + [dict(record('a@3', 'a@1', '2022-03-03'), status='draft')]

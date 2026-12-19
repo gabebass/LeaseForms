@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 
+from .identifiers import canonical
 from .library import fetch_libraries
 from .versions import options, produce, read, select_version
 
@@ -42,7 +43,7 @@ def assemble(bundle):
             multi = answers.get('Is a Multi-Tenant Property')
             if multi is True:
                 root = roots[1]
-        parts.append((root, ''.join(conditions) + 'include' + '«END IF»' * len(conditions)))
+        parts.append((canonical(root), ''.join(conditions) + 'include' + '«END IF»' * len(conditions)))
     flags = render(answers, [{'text': condition} for _, condition in parts])
     templates, selected = [], []
     for (root, _), flag in zip(parts, flags, strict=True):
@@ -54,7 +55,7 @@ def assemble(bundle):
         version = select_version(index[root], versions)
         selected.append(version)
         text = version['text']
-        if root == 'r107.security-deposit@source-1':
+        if root == 'leaseforms.security-deposit@1':
             text = text.replace('{amount}', '«Security Deposit Amount»')
         templates.append(dict(text=text, fields=version.get('hotdocs', {}).get('fields', {})))
     output, included = [], []

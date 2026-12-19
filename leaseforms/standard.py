@@ -1,28 +1,10 @@
 """Read-only LeaseForms Standard v1 operations. One SQL snapshot per invocation."""
 from difflib import unified_diff
-import json
-from pathlib import Path
 import re
 from urllib.parse import quote
 
 from .assembly.library import fetch_snapshot
 from .assembly.r107 import render
-
-
-NAMES = json.loads((Path(__file__).resolve().parents[1] / 'cloud/feedback/clause-ids.json').read_text(encoding='utf8'))
-
-
-def public_id(key):
-    stem, _, number = key.partition('@')
-    if not stem.startswith('r107.'):
-        return key
-    return NAMES[stem] + '@' + number.removeprefix('source-')
-
-
-def named_version(version):
-    key = public_id(version['id'])
-    return {**version, 'id': key, 'number': key.partition('@')[2] or version['number'],
-            'assemblyRoot': public_id(version['assemblyRoot'])}
 
 
 def words(text):
@@ -88,19 +70,13 @@ class Standard:
         self.entries = {}
         self.groups = []
         for item in catalog:
-            approved = [named_version(v) for v in item['versions'] if v['status'] == 'approved']
+            approved = [v for v in item['versions'] if v['status'] == 'approved']
             if not approved:
                 continue
             group = {**item, 'versions': approved}
-            if group['slug'].startswith('r107-'):
-                group['slug'] = approved[0]['id'].split('@')[0].replace('.', '-')
-            if group['slug'] in self.entries:
-                raise ValueError('Duplicate clause route')
             self.groups.append(group)
             self.entries[group['slug']] = group, approved[0]
             for version in approved:
-                if version['id'] in self.entries:
-                    raise ValueError('Duplicate clause ID')
                 self.entries[version['id']] = group, version
 
     @classmethod
