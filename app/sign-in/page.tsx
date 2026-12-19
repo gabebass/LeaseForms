@@ -23,7 +23,8 @@ export default async function SignIn({ searchParams }: {
   searchParams: Promise<{ next?: string; mode?: string; error?: string }>,
 }) {
   const { next, mode, error } = await searchParams;
-  const destination = typeof next === "string" && /^\/(?:[a-z\d-]+(?:\?.*)?)?$/i.test(next) ? next : "/";
+  const destination = typeof next === "string" &&
+    (next === "/admin/fields" || next === "/admin/questions" || /^\/(?:[a-z\d-]+(?:\?.*)?)?$/i.test(next)) ? next : "/";
   const register = mode === "register";
   async function google() {
     "use server";
