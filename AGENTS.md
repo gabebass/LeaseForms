@@ -25,4 +25,6 @@ Read both documents before planning or implementing product changes.
 
 Use these documents over older plans and chat summaries. When the owner changes direction, follow the latest instruction and update the relevant document in the same change. Keep proposals distinct from approved decisions. When work changes milestone status, update the roadmap with implementation evidence, verification results and remaining gaps.
 
+When adding a PostgreSQL role or schema, changing the table creator, or moving application tables, follow the [table privilege checklist](docs/leaseforms-standard.md#postgresql-table-privileges). Configure and verify full table privileges for `postgres` for each application table creator and schema pair.
+
 Planning decisions do not authorize changes to approved legal wording. Follow the [clause approval policy](docs/crelease/approval-policy.md) and preserve SQL as the authoritative clause library.

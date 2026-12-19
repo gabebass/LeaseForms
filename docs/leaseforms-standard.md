@@ -65,6 +65,58 @@ Concurrent edits require reloading the saved draft. Approving a revision updates
 Discard draft removes only the unpublished copy. The publication log links each
 new version to its base, approver and reviewed draft revision.
 
+## PostgreSQL table privileges
+
+On Cloud SQL instance `leaseforms-standard`, connect to database `leaseforms_standard`.
+The application role `leaseforms_feedback` creates tables in `public`. The
+`postgres` account has all seven PostgreSQL 16 table privileges on the 12
+application tables verified on 2026-12-19. We also verified the defaults on a
+new table and rolled back its creation. Ownership stays with the creator.
+
+### Checklist for new roles and schemas
+
+1. Identify the role that actually executes `CREATE TABLE` after any `SET ROLE`.
+   A login that only reads or writes rows needs no change to creator defaults.
+   Check every migration runner and application startup path that creates tables.
+2. Before creating tables, run the following as the creating role in the target
+   database. Repeat for **each creator and schema pair**, replacing
+   `leaseforms_feedback` and `public` throughout. Role membership alone does
+   not inherit another creator's defaults.
+
+   ```sql
+   ALTER DEFAULT PRIVILEGES FOR ROLE leaseforms_feedback IN SCHEMA public
+     GRANT ALL PRIVILEGES ON TABLES TO postgres;
+   ```
+
+3. Check that `postgres` has schema access. If needed, have the schema owner
+   run `GRANT USAGE ON SCHEMA public TO postgres;` with the target schema.
+   Defaults only affect newly created objects. For existing or moved application
+   tables, have their owner grant access explicitly, for example
+   `GRANT ALL PRIVILEGES ON TABLE public.standard_clause_versions TO postgres;`.
+   Check sequence permissions separately if the new tables require them.
+4. Verify using the real creator role in a fresh session. Substitute the target
+   schema throughout the query. Expect the intended database and creator,
+   `schema_access = true` and `all_table_privileges = true`. Run the rollback
+   even if the check fails.
+
+   ```sql
+   BEGIN;
+   CREATE TABLE public.leaseforms_privilege_probe (id integer);
+   SELECT current_database(), current_user,
+          has_schema_privilege('postgres', 'public', 'USAGE') AS schema_access,
+          bool_and(has_table_privilege(
+              'postgres', 'public.leaseforms_privilege_probe', privilege_name
+          )) AS all_table_privileges
+   FROM unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE',
+                     'TRUNCATE', 'REFERENCES', 'TRIGGER']) AS p(privilege_name);
+   ROLLBACK;
+   ```
+
+5. Record the verified creator, schema and migration in this section.
+   Recheck after a database rebuild or change in the deployment identity.
+
+See [PostgreSQL default privileges](https://www.postgresql.org/docs/16/sql-alterdefaultprivileges.html).
+
 ## Migration and local testing
 
 The original clause JSON and catalog notes are historical inputs only. Run
