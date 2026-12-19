@@ -9,7 +9,6 @@ import WorkedExample from "./worked-example";
 import { BrowseLink, navigate } from "./navigation";
 
 const label = ({ number }: Version) => {
-  if (number.startsWith("source-")) return "R107 · " + number.slice(7);
   if (number.startsWith("feature-")) return "Equipment · " + number.slice(8);
   if (number.startsWith("action-")) return "Duties · " + number.slice(7);
   return "v" + number;

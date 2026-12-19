@@ -63,7 +63,7 @@ export function renderProgram(program, answers, fields = {}) {
     let expected = match[4] ?? true;
     if (expected === "Landlor broker only") {
       expected = "Landlord broker only";
-      if (actual === expected) issues.add("Verify landlord broker selection against the R107 spelling discrepancy");
+      if (actual === expected) issues.add("Verify landlord broker selection due to a spelling discrepancy in the source");
     }
     return actual !== undefined && (match[2] === "=" ? actual === expected : actual !== expected);
   }
@@ -91,7 +91,7 @@ export function renderProgram(program, answers, fields = {}) {
     }).join("");
   }
   if ((fields["Rent Type"] || program.some(node => node.arms?.some(arm => arm.test.startsWith("Rent Type =")))) && answers["Rent Type"] === "Annual")
-    issues.add("Annual rent has no R107 wording");
+    issues.add("Annual rent has no approved wording");
   const output = run(program, answers).replace(/\n{3,}/g, "\n\n").trim();
   if (output.includes("Year\nPSF\nMonthly\nAnnually")) issues.add("Complete the rent schedule");
   if (/EXHIBIT __|_{2,}/.test(output)) issues.add("Complete blanks and verify exhibit references or signature lines");

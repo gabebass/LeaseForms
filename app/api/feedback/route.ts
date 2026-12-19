@@ -1,3 +1,4 @@
+import { storageId } from "@/standard/identifiers";
 import { auth, signInEnabled } from "@/auth";
 import { hasVersion } from "@/standard/library";
 import { feedbackKinds, type FeedbackKind } from "@/standard/catalog";
@@ -24,7 +25,8 @@ export async function GET(request: Request) {
   const viewer = signInEnabled ? (await auth())?.standardViewer : undefined;
   try {
     if (!await hasVersion(version)) return error("Clause version not found.", 404);
-    return Response.json({ feedback: await listFeedback(version, viewer) }, { headers: { "Cache-Control": "private, no-store" } });
+    const posts = await listFeedback(storageId(version), viewer);
+    return Response.json({ feedback: posts.map(post => ({ ...post, version })) }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
     return error("Discussion is temporarily unavailable.", 503);
   }
@@ -43,7 +45,8 @@ export async function POST(request: Request) {
   }
   try {
     if (!await hasVersion(data.version)) return error("Clause version not found.", 404);
-    return Response.json(await postFeedback(data.version, data.kind as FeedbackKind, body, viewer), { status: 201 });
+    const post = await postFeedback(storageId(data.version), data.kind as FeedbackKind, body, viewer);
+    return Response.json({ ...post, version: data.version }, { status: 201 });
   } catch {
     return error("Feedback could not be saved right now.", 503);
   }

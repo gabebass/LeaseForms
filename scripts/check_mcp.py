@@ -30,15 +30,15 @@ async def main():
         ref = results['results'][0]['version_id']
         item = await call('get_clause', ref=ref)
         assert item['version_id'] == ref and item['text'] and item['status'] == 'approved'
-        variants = await call('list_variations', ref='r107-rent-p0033')
+        variants = await call('list_variations', ref='leaseforms-rent-fixed-monthly')
         assert 'Annual' in variants['inputs']['Rent Type']['options']
         assert 'conditions' not in variants
-        rent = await call('get_clause', ref='r107-rent-p0033')
+        rent = await call('get_clause', ref='leaseforms-rent-fixed-monthly')
         assert '_____' in rent['text'] and 'Base Rent Amount' in rent['missing_details']
-        omitted = await call('get_clause', ref='r107-rent-p0033', selections={'Rent Type': 'Annual'})
+        omitted = await call('get_clause', ref='leaseforms-rent-fixed-monthly', selections={'Rent Type': 'Annual'})
         assert not omitted['included'] and omitted['review_notes']
-        assert (await call('compare_clauses', left=ref, right='r107-rent-p0033'))['diff']
-        assert (await call('get_related_clauses', ref='r107-rent-p0033'))['results']
+        assert (await call('compare_clauses', left=ref, right='leaseforms-rent-fixed-monthly'))['diff']
+        assert (await call('get_related_clauses', ref='leaseforms-rent-fixed-monthly'))['results']
         assert (await client.call_tool('get_clause', {'ref': 'unknown'})).isError
         print('All five read-only tools passed over stdio.')
 

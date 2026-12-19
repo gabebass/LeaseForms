@@ -1,5 +1,6 @@
 "use client";
 
+import { publicId, storageId } from "@/standard/identifiers";
 import { useRef, useState } from "react";
 import type { Variant } from "@/standard/catalog";
 import { compare } from "@/standard/diff";
@@ -23,9 +24,9 @@ async function inspect(file: File, groups: Variant[]): Promise<Review> {
   const offers: Offer[] = [];
   for (const root of new Set<string>(selectedRoots)) {
     const pin: Pin = leaseVersions.pins[root];
-    const group = groups.find(g => g.versions.some(v => v.id === root));
-    const eligible = group?.versions.filter(v => (v.assemblyRoot ?? v.id) === root && v.status === "approved") ?? [];
-    const current = eligible.find(v => v.id === pin?.id);
+    const group = groups.find(g => g.versions.some(v => v.id === publicId(root)));
+    const eligible = group?.versions.filter(v => (v.assemblyRoot ?? v.id) === publicId(root) && v.status === "approved") ?? [];
+    const current = eligible.find(v => pin && v.id === publicId(pin.id));
     if (!group || !current || (current.sourceHash ?? await sha(current.text)) !== pin.sha256)
       throw Error("A saved version could not be verified. Refresh the catalog and check the original manifest.");
     const next = eligible[0];
@@ -55,7 +56,7 @@ export default function Updates({ groups }: { groups: Variant[] }) {
     if (!review) return;
     const { transactionId, transactionRevisionId, offers } = review;
     const accept = Object.fromEntries(offers.filter(o => chosen.includes(o.root))
-      .map(({ root, from, to, sha256 }) => [root, { from, to, sha256 }]));
+      .map(({ root, from, to, sha256 }) => [root, { from: storageId(from), to: storageId(to), sha256 }]));
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([JSON.stringify({ transactionId, transactionRevisionId, accept }, null, 2)], { type: "application/json" }));
     link.download = "lease-decisions.json";

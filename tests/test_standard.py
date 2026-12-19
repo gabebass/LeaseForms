@@ -41,14 +41,24 @@ class StandardTests(unittest.TestCase):
                 with self.subTest(ref=ref):
                     item = api.get(ref)
                     self.assertTrue(item['text'].strip())
+                    self.assertTrue(ref.startswith('leaseforms.'))
+                    self.assertNotIn('r107', item['url'])
+                    self.assertNotIn('r107', item['assembly_root'])
                     self.assertNotRegex(item['text'], r'(?i)HotDocs|[«»{}\[\]]|END IF|END REPEAT')
                     self.assertNotIn('conditions', api.variations(ref))
 
     def test_rendered_choices_and_comparison(self):
         api = Standard.load()
-        ref = 'r107-rent-p0033'
+        ref = 'leaseforms-rent-fixed-monthly'
+        item = api.get('leaseforms.preamble@1')
+        self.assertEqual(item['slug'], 'leaseforms-preamble')
+        self.assertEqual(item['assembly_root'], item['version_id'])
+        self.assertTrue(item['url'].endswith('/leaseforms-preamble?v=1'))
+        for old in ('r107.preamble.p0001@source-1', 'r107-preamble-p0001'):
+            with self.assertRaises(ValueError):
+                api.resolve(old)
         self.assertIn('_____', api.get(ref)['text'])
-        self.assertNotIn('{amount}', api.get('r107-security-deposit')['text'])
+        self.assertNotIn('{amount}', api.get('leaseforms-security-deposit')['text'])
         with self.assertRaises(ValueError):
             api.get(ref, {'Rent Type': 'Unknown'})
         comparison = api.compare(ref, ref, right_selections={'Rent Type': 'Annual'})

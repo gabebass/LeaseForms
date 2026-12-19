@@ -1,5 +1,6 @@
 "use server";
 
+import { publicId, storageId } from "@/standard/identifiers";
 import { headers } from "next/headers";
 import { getToken } from "next-auth/jwt";
 import { backend, BackendError } from "@/standard/backend";
@@ -22,8 +23,17 @@ export async function editClause(command: Command): Promise<Result> {
   if (typeof token?.editorGrant !== "string" || typeof token.standardId !== "string" ||
       !token.standardId.startsWith("account:")) return { error: "Sign in again with the owner account." };
   try {
+    const request = command.action === "list" ? command : { ...command, baseId: storageId(command.baseId) };
     const data = await backend<Draft | Registry | { id: string } | { discarded: true }>(
-      "/clause-admin", "POST", undefined, { ...command, actor: token.standardId, grant: token.editorGrant });
+      "/clause-admin", "POST", undefined, { ...request, actor: token.standardId, grant: token.editorGrant });
+    if ("drafts" in data) {
+      for (const draft of data.drafts) draft.baseId = publicId(draft.baseId);
+      for (const record of data.history) {
+        record.id = publicId(record.id);
+        record.baseId = publicId(record.baseId);
+      }
+    } else if ("baseId" in data) data.baseId = publicId(data.baseId);
+    else if ("id" in data) data.id = publicId(data.id);
     return { data };
   } catch (error) {
     const status = error instanceof BackendError ? error.status : 503;

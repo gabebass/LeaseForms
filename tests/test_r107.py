@@ -30,4 +30,4 @@ class R107Tests(unittest.TestCase):
             'Require Security Deposit': False, 'Include Guaranty Agreement': False, 'Rent Type': 'Annual'}})
         self.assertNotIn('SECURITY DEPOSIT.', text)
         self.assertNotIn('GUARANTY AGREEMENT', text)
-        self.assertIn('Annual rent has no R107 wording', report['releaseIssues'])
+        self.assertIn('Annual rent has no approved wording', report['releaseIssues'])

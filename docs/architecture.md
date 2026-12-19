@@ -41,6 +41,8 @@ Serve attorneys, brokers, landlords and tenants directly. Support broker and att
 
 Publish stable family, provision, alternative and version identities independent of title, page, numbering and placement. Keep displayed clause titles unique. Record parameters, compatible choices, dependencies, exclusions, effective and retirement dates, source and approval evidence. An approved alternative is an available choice. It need not be the default.
 
+Use the `leaseforms.` namespace for public clause version IDs. Assign durable names such as `leaseforms.preamble@1` and `leaseforms.rent.fixed-monthly@1` independently of the source form and paragraph. Keep source locators in provenance. The [identifier registry](../standard/clause-ids.json) maps imported storage keys to public names. Do not regenerate names from titles. Retired source names and URLs are not public aliases. Internal keys remain stable for approval evidence, transaction pins and feedback.
+
 ### R2. Two independent publication histories
 
 A clause version freezes wording and its digest. A standard lease version freezes a collection of exact clause versions, applicable branches, variable definitions, dependencies, defaults, ordering and rules. Preserve the compatible schema, calculation, formatting and renderer versions needed for reconstruction. A rule-only change can require a new standard release. A single clause revision does not rewrite every configuration using it.
