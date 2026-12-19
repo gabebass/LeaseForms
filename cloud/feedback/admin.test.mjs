@@ -1,3 +1,4 @@
+import { migrateQuestions } from "./question-library.mjs";
 import { migrateGroups } from "./field-groups.mjs";
 import { migrateFields } from "./fields.mjs";
 import { test } from "node:test";
@@ -22,6 +23,9 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   await migrateVisibility(db);
   await migrateFields(db);
   await migrateGroups(db);
+  assert.equal((await migrateQuestions(db,true)).questions,127);
+  assert.equal((await migrateQuestions(db)).resolved,210);
+  assert.equal((await migrateQuestions(db)).created,false);
   const owner = randomUUID(), other = randomUUID();
   for (const id of [owner, other])
     await db.query("INSERT INTO standard_accounts VALUES ($1,$2,'Test','unused',true)", [id, id]);
@@ -92,6 +96,29 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   assert.equal(versions[0].text, base.text);
   assert.deepEqual(versions[0].hotdocs.visibility, questions);
   assert.deepEqual(versions.find(v => v.id === base.id).hotdocs, base.hotdocs);
+  assert.equal((await call({ action: "questions", actor: "account:"+other })).status,403);
+  const get = async id => (await call({action:"questions"})).data.library.find(q => q.id === id);
+  const shared = await get("Matter Number");
+  assert.ok(shared.uses.some(u=>u.override));
+  const savePrompt = {action:"saveQuestion",id:shared.id,fieldRevision:1,revision:1,token:null,
+    label:"Case number",help:"See the file."};
+  assert.equal((await call({...savePrompt,label:" "})).status,422);
+  assert.equal((await call(savePrompt)).status,200);
+  assert.equal((await call(savePrompt)).status,409);
+  const current = await get(shared.id);
+  const approvePrompt = {...savePrompt, action:"approveQuestion", token:current.draft.token,uses:current.uses};
+  const snapshots = async () => (await clauseResponse(db, "/catalog")).find(g => g.slug === "leaseforms-preamble").versions;
+  assert.equal((await snapshots())[0].hotdocs.shared[shared.id].label,shared.id);
+  assert.equal((await call({...approvePrompt, label:"Changed"})).status,409);
+  assert.equal((await call({...approvePrompt, uses:[]})).status,409);
+  assert.equal((await call(approvePrompt)).status,200);
+  assert.equal((await call(approvePrompt)).status,409);
+  assert.equal((await get(shared.id)).history.length,2);
+  const latest = await snapshots();
+  assert.equal(latest[0].hotdocs.visibility.prompts[shared.id].label,"File number");
+  assert.equal(latest[0].hotdocs.shared["Lessor Information"].fieldId,"Lessors");
+  assert.ok(latest.every(v=>v.hotdocs.shared[shared.id].label==="Case number"));
+  await assert.rejects(db.query("UPDATE standard_question_versions SET label='Change'"),/revision/);
   await db.exec("DELETE FROM standard_clause_owner");
   assert.equal((await call({action:"list"})).status,403);
 });

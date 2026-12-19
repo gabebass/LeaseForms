@@ -134,7 +134,7 @@ GROUP BY d.field_id,d.revision
 ORDER BY d.field_id,d.revision;
 ```
 
-The SQL insert trigger inherits the parent's ordered references on publication. For new clauses an importer can supply an ordered JSON object such as `{"Lessor Type":1,"Lessor Name":1}` under `metadata.hotdocs.fieldRefs`. Supply compatible visibility rules separately. The trigger resolves the shared definitions into the frozen `fields` snapshot used by existing clients. Omit the snapshot when changing references. Conflicting snapshots are rejected. Use a new field revision and a new reviewed clause version for type or choice changes. Labels, guidance and conditions remain per clause. This library stores definitions only. Separate deal intake work is needed to store answers by party and occurrence.
+The SQL insert trigger inherits the parent's ordered references on publication. For new clauses an importer can supply an ordered JSON object such as `{"Lessor Type":1,"Lessor Name":1}` under `metadata.hotdocs.fieldRefs`. Supply compatible visibility rules separately. The trigger resolves the shared definitions into the frozen `fields` snapshot used by existing clients. Omit the snapshot when changing references. Conflicting snapshots are rejected. Use a new field revision and a new reviewed clause version for type or choice changes. Labels and guidance come from shared questions unless overridden. Visibility remains per clause. Separate deal intake work is needed to store answers by party and occurrence.
 
 ## Field groups
 
@@ -164,6 +164,18 @@ WHERE group_id IN ('landlords.spouse','landlords.signers');
 ```
 
 This returns the spouse group for landlord 1 and separate signer occurrences for landlord 2. The SQL function stores no answers. The website, MCP and interview still use their existing clause-specific question flows.
+
+## Shared questions
+
+Open **Manage clauses** and select **Shared questions**. Search by field ID, question text or clause ID. Save a private draft and review the previous and proposed text, guidance and usage list. Only the owner can approve. A changed draft, base revision or usage list requires another review. Question history retains each publication. To restore earlier text, copy it into a new draft and approve it.
+
+Each field revision starts with its existing field ID as the label and no guidance. The latest approved pair applies to every clause version bound to that field revision, including older versions. A local override replaces both values. Edit a question inside a clause to create an override or select **Use shared question** to resume inheritance. Both changes require a new approved clause version. Visibility changes alone keep inheritance intact. Shared approval never republishes clause wording, changes field choices or edits a lease.
+
+Run `node cloud/feedback/question-library.mjs` after the group name migration with the PostgreSQL environment described below. The default transaction rolls back. Apply with `--apply`. The migration marker is `shared-questions-v1`. Local SQL startup applies it automatically. Cloud SQL creator `leaseforms_feedback` in `public` was verified to grant full table privileges to `postgres` for both tables and the view.
+
+- `standard_question_drafts` stores one private draft per field revision.
+- `standard_question_versions` stores immutable history with publication time, owner and draft identifier for approved changes.
+- `standard_clause_questions` resolves current shared text and indicates local overrides. The catalog returns shared questions separately from local rules. The website, intake and MCP apply the override first. Assembly snapshots remain unchanged.
 
 ## Clause question visibility
 

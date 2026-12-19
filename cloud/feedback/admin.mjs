@@ -1,3 +1,4 @@
+import { sharedAdmin } from "./shared-admin.mjs";
 import { isDeepStrictEqual } from "node:util";
 import { questionError } from "./questions.mjs";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -29,6 +30,8 @@ export async function administer(db, body) {
     FOR SHARE OF o`, [digest(body.grant), body.actor]);
   const owner = auth.rows[0]?.account_id;
   if (!owner) return deny(403);
+  if (["questions","saveQuestion","approveQuestion","discardQuestion"].includes(body.action))
+    return sharedAdmin(db, body, owner);
   if (body.action === "list") {
     const drafts = await db.query(`SELECT base_id AS "baseId", wording AS text, questions, revision, saved_at AS "savedAt"
       FROM standard_clause_drafts ORDER BY saved_at DESC`);

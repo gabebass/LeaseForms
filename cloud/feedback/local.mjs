@@ -1,3 +1,4 @@
+import { migrateQuestions } from "./question-library.mjs";
 import { migrateGroups } from "./field-groups.mjs";
 import { migrateFields } from "./fields.mjs";
 import { rekey } from "./rekey.mjs";
@@ -18,6 +19,7 @@ await rekey(db);
 await migrateVisibility(db);
 await migrateFields(db);
 await migrateGroups(db);
+await migrateQuestions(db);
 const server = createServer(async (req, res) => {
   if (req.method !== "GET" || !["/catalog", "/clauses"].includes(req.url)) return res.writeHead(404).end();
   try {

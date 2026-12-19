@@ -72,3 +72,8 @@
   .condition-row { grid-template-columns:auto minmax(0,1fr) auto; }
   .condition-row select:first-child { grid-column:1/-1; }
 }
+.library-link { display:inline-block; margin-bottom:15px; }
+.scope-note { padding:16px; border-radius:8px; background:var(--accent-surface); overflow-wrap:anywhere; font-size:14px; }
+.scope-note p { margin:5px 0; }
+.scope-note summary, .question-form summary { cursor:pointer; color:var(--accent); font-weight:600; }
+.editor-history, .admin-shell nav button { overflow-wrap:anywhere; }

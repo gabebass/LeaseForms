@@ -5,15 +5,22 @@ export const digest = text => createHash("sha256").update(text).digest("hex");
 
 // A single PostgreSQL statement gives every reader one consistent snapshot.
 export async function snapshot(db, forCatalog = false) {
+  // Imports also inspect catalogs before the shared library migration exists.
+  const shared = forCatalog && (await db.query("SELECT to_regclass('standard_clause_questions') AS view_name")).rows[0].view_name;
   const { rows } = await db.query(`
     SELECT l.path, l.metadata AS library, l.singleton, v.id, v.family_id,
            v.metadata, v.wording, a.reviewer, a.evidence, a.text_sha256,
-           n.details AS note
+           n.details AS note ${shared ? ", q.shared" : ""}
     FROM standard_clause_libraries l
     LEFT JOIN standard_clause_versions v ON v.library_path = l.path
     LEFT JOIN standard_clause_approvals a ON a.version_id = v.id
     LEFT JOIN standard_clause_notes n ON n.variant_id =
       coalesce(v.metadata->>'variantId', split_part(v.id, '@', 1))
+    ${shared ? `LEFT JOIN (
+      SELECT version_id,json_object_agg(template_key,json_build_object(
+        'fieldId',field_id,'fieldRevision',field_revision,'revision',revision,'label',label,'help',help)) AS shared
+      FROM standard_clause_questions GROUP BY version_id
+    ) q ON q.version_id=v.id` : ""}
     ORDER BY l.path, v.position`);
   if (!rows.length) throw Error("Clause migration required");
   // A publication inherits the exact profile alternative it was edited from.
@@ -36,6 +43,7 @@ export async function snapshot(db, forCatalog = false) {
     if (!row.id) throw Error("Empty clause library " + row.path);
     const library = libraries[row.path] ??= { ...row.library };
     const version = { ...row.metadata, id: row.id, familyId: row.family_id, text: row.wording };
+    if (row.shared) version.hotdocs = { ...version.hotdocs, shared: row.shared };
     // Approval comes exclusively from the matching sign-off, never from metadata.
     const approved = row.text_sha256 === digest(row.wording);
     version.status = approved ? "approved" : "draft";

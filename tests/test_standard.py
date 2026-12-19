@@ -67,6 +67,12 @@ class StandardTests(unittest.TestCase):
         api = Standard.load()
         ref = 'leaseforms.preamble@1'
         _, version = api.resolve(ref)
+        common = version['hotdocs']['shared']['Matter Number']
+        common.update(label='Shared reference', help='Shared guidance', revision=2)
+        for result in (clause_intake(ref, {}, api), api.variations(ref)):
+            question = next(q for q in result['questions'] if q['id'] == 'Matter Number')
+            self.assertEqual(question['label'], 'Shared reference')
+            self.assertEqual(question['question_revision'], 2)
         prompt = dict(label='File reference', help='Use the file number.')
         version['hotdocs']['visibility']['prompts'] = {'Matter Number': prompt}
         for result in (clause_intake(ref, {}, api), api.variations(ref)):

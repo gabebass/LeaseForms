@@ -96,6 +96,7 @@ export default function Editor({ groups, selected, initial, name }: {
     <main className="shell admin-shell">
       <aside>
         <h1>Manage clauses</h1>
+        <a className="inline library-link" href="/admin/questions">Shared questions</a>
         <input type="search" aria-label="Find a clause" placeholder="Find a clause" value={query} onChange={e => setQuery(e.target.value)} />
         <div className="editor-filters">
           <button aria-pressed={!onlyDrafts} onClick={() => setOnlyDrafts(false)}>All {groups.length}</button>
@@ -123,7 +124,7 @@ export default function Editor({ groups, selected, initial, name }: {
           </div>}
           {changes ? <>
             <h3>Review changes</h3>
-            {rulesChanged && original && rules && <QuestionReview original={original} rules={rules} />}
+            {rulesChanged && original && rules && <QuestionReview shared={base.hotdocs?.shared} original={original} rules={rules} />}
             {text === base.text ? <p className="muted">Clause wording is unchanged.</p> : <div className="compare-grid">{[changes.previous, changes.current].map((parts,i) =>
               <div key={i}><h3>{i ? "Proposed wording" : "Original wording"}</h3>
               <p className="legal">{parts.map((piece,j) => !piece.changed ? <span key={j}>{piece.text}</span>

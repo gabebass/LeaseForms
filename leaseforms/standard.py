@@ -61,7 +61,10 @@ def clause_questions(version, answers):
         active, = render(answers, [dict(fields=fields(version), visibility=visibility(version), questionsOnly=True)])
     except Exception:
         raise ValueError('Could not evaluate SQL question visibility.') from None
-    prompts = visibility(version).get('prompts', {})
+    shared = canonical_fields(version['hotdocs'].get('shared', {}))
+    prompts = {key: dict(label=item['label'], help=item['help'], question_revision=item['revision'])
+               for key, item in shared.items()}
+    prompts.update(visibility(version).get('prompts', {}))
     return [dict(id=name, type=field['type'], **prompts.get(name, {}),
                  options=[True, False] if field['type'] == 'trueFalse' else field['options'])
             for name, field in fields(version).items() if name in active]

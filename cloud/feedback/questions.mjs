@@ -4,6 +4,8 @@ const sameKeys = (a, b) => Object.keys(a).length === Object.keys(b).length &&
 const clean = (value, max) => typeof value === "string" && value.length <= max &&
   !/[\u0000-\u001f{}«»]|hotdocs/i.test(value);
 
+export const validPrompt = (label, help) => clean(label, 160) && !!label.trim() && clean(help, 320);
+
 // Shared by the visual editor and the owner-only SQL write path.
 export function questionError(fields, original, rules) {
   if (!object(rules) || rules.version !== 1 || !original ||
@@ -15,7 +17,7 @@ export function questionError(fields, original, rules) {
     if (!object(rules.prompts)) return "Check the question labels.";
     for (const [key, item] of Object.entries(rules.prompts)) {
       if (!Object.hasOwn(fields, key) || !object(item) || !sameKeys(item, { label: "", help: "" }) ||
-          !clean(item.label, 160) || !item.label.trim() || !clean(item.help, 320))
+          !validPrompt(item.label, item.help))
         return "Enter a question and plain text guidance for " + key + ".";
     }
   }

@@ -14,7 +14,8 @@ export async function publicCatalog(): Promise<Variant[]> {
     return {
       ...record, text, preview: "",
       sourceHash: createHash("sha256").update(record.text).digest("hex"),
-      variation: { fields, visibility: hotdocs.visibility, program: compileSource(record.text),
+      variation: { fields, visibility: { ...hotdocs.visibility,
+          prompts: { ...hotdocs.shared, ...hotdocs.visibility.prompts } }, program: compileSource(record.text),
         defaults: sampleDefaults(record.text, fields) },
     };
   }) }));
