@@ -1,20 +1,22 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import QuestionBrowser from "./browser";
+import { questionNavigation, type QuestionGroup } from "./navigation.mjs";
+import { useMemo, useState, useEffect } from "react";
 import { editClause, type SharedQuestion } from "../actions";
 
 const key = (row: SharedQuestion) => row.id + "@" + row.fieldRevision;
 const date = (value: string) => new Date(value).toISOString().slice(0,10);
 
-export default function Library({ initial, field, rev }: {
+export default function Library({ initial, field, rev, groups }: {
+  groups: QuestionGroup[];
   initial: SharedQuestion[]; field?: string; rev?: string;
 }) {
+  const layout = useMemo(() => questionNavigation(initial, groups, "", false).matches, [initial, groups]);
   const start = initial.find(row => row.id === field && (!rev || row.fieldRevision === Number(rev))) ??
-    initial.find(row => row.draft) ?? initial[0];
+    initial.find(row => row.draft) ?? layout[0]?.question ?? initial[0];
   const [rows, setRows] = useState(initial);
   const [selected, setSelected] = useState(key(start));
-  const [query, search] = useState("");
-  const [onlyDrafts, filter] = useState(false);
   const [label, setLabel] = useState((start.draft ?? start.history[0]).label);
   const [help, setHelp] = useState((start.draft ?? start.history[0]).help);
   const [busy, setBusy] = useState(false);
@@ -27,8 +29,7 @@ export default function Library({ initial, field, rev }: {
   const dirty = label !== saved.label || help !== saved.help;
   const changed = label !== published.label || help !== published.help;
   const affected = uses.filter(use => !use.override).length;
-  const filtered = rows.filter(q => (!onlyDrafts || q.draft) &&
-    [q.id, q.history[0].label, q.draft?.label, ...q.uses.map(u => u.id)].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
+  const path = layout.find(m => key(m.question) === selected)?.path;
 
   useEffect(() => {
     if (!dirty) return;
@@ -68,23 +69,16 @@ export default function Library({ initial, field, rev }: {
       <a className="brand" href="/"><span className="brand-icon">L</span><strong>LeaseForms</strong></a>
       <a className="outline" href="/admin">Manage clauses</a>
     </div></header>
-    <main className="shell admin-shell">
+    <main className="shell admin-shell shared-library">
       <aside>
         <h1>Shared questions</h1>
         <a className="inline library-link" href={"/admin/fields?field="+encodeURIComponent(row.id)}>Fields and groups</a>
-        <input type="search" aria-label="Find a question" placeholder="Search questions or clause IDs" value={query} onChange={e=>search(e.target.value)} />
-        <div className="editor-filters">
-          <button aria-pressed={!onlyDrafts} onClick={()=>filter(false)}>All {rows.length}</button>
-          <button aria-pressed={onlyDrafts} onClick={()=>filter(true)}>Drafts {rows.filter(q=>q.draft).length}</button>
-        </div>
-        <nav aria-label="Shared questions">{filtered.map(q=><button key={key(q)} disabled={busy}
-          aria-current={key(q)===selected ? "page" : undefined} onClick={()=>choose(q)}>
-          <small>Field v{q.fieldRevision} · {q.uses.length} uses</small>{q.id}{q.draft && <em>Draft</em>}
-        </button>)}{!filtered.length && <p>No matching questions.</p>}</nav>
+        <QuestionBrowser rows={rows} groups={groups} selected={row} choose={choose} busy={busy} />
       </aside>
       <section className="editor-main">
         <div className="reader-tools"><span>Shared question v{published.revision}</span>
           <span>{dirty ? "Unsaved changes" : draft ? "Private draft" : "Published"}</span></div>
+        {groups.length > 0 && <p className="group-path">{path?.map(g => g.label).join(" / ")}</p>}
         <h2>{row.id}</h2>
         <div className="paper editor-paper">
           <div className="scope-note">
