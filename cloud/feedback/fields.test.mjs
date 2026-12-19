@@ -1,3 +1,4 @@
+import { migrateGroups } from "./field-groups.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -25,6 +26,24 @@ test("shared fields preserve reader snapshots, ordering, type safety and revisio
   assert.equal(stats.versions,56);
   assert.equal((await migrateFields(db)).created,false);
   assert.deepEqual(await Promise.all(["/catalog","/clauses"].map(path => clauseResponse(db,path))),before);
+  assert.equal((await migrateGroups(db,true)).created,true);
+  assert.equal((await migrateGroups(db)).fields,127);
+  assert.equal((await migrateGroups(db)).created,false);
+  assert.deepEqual(await Promise.all(["/catalog","/clauses"].map(path => clauseResponse(db,path))),before);
+  const active = async answers => (await db.query("SELECT * FROM standard_active_groups('lease@1',$1)", [JSON.stringify(answers)])).rows;
+  const initial = await active({});
+  assert.ok(initial.some(g => g.group_id==="landlords" && g.needs_rows));
+  assert.ok(!initial.some(g => g.group_id.startsWith("landlords.") || g.group_id==="guarantors"));
+  const rows = await active({"Lessor Information":[
+    {"Lessor Type":"Individual","Lessor Marital Status":"Married"},
+    {"Lessor Type":"Entity","Lessor Marital Status":"Married","Signer for Lessor Entity Information":[{},{}]}],
+    "Lessee Information":[{"Lessee Type":"Individual"}],"Include Guaranty Agreement":true});
+  const paths = id => rows.filter(g => g.group_id===id).map(g => g.occurrence.map(Number));
+  assert.deepEqual(paths("landlords.spouse"),[[1]]);
+  assert.deepEqual(paths("landlords.signers"),[[2,1],[2,2]]);
+  assert.deepEqual(paths("tenants.signers"),[]);
+  assert.deepEqual(paths("guarantors"),[[]]);
+  await assert.rejects(db.query("UPDATE standard_field_groups SET label='Changed'"),/revision/);
   const count = await db.query("SELECT count(*) FROM standard_clause_fields WHERE field_id='Lessor Type'");
   assert.equal(Number(count.rows[0].count),2);
   await assert.rejects(db.query("DELETE FROM standard_field_definitions WHERE field_id='Lessor Type'"),/revision/);

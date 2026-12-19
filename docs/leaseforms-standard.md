@@ -136,6 +136,33 @@ ORDER BY d.field_id,d.revision;
 
 The SQL insert trigger inherits the parent's ordered references on publication. For new clauses an importer can supply an ordered JSON object such as `{"Lessor Type":1,"Lessor Name":1}` under `metadata.hotdocs.fieldRefs`. Supply compatible visibility rules separately. The trigger resolves the shared definitions into the frozen `fields` snapshot used by existing clients. Omit the snapshot when changing references. Conflicting snapshots are rejected. Use a new field revision and a new reviewed clause version for type or choice changes. Labels, guidance and conditions remain per clause. This library stores definitions only. Separate deal intake work is needed to store answers by party and occurrence.
 
+## Field groups
+
+Run `node cloud/feedback/field-groups.mjs` after the shared fields migration. The default is a rollback. Use `--apply` to commit. The `lease-groups-v1` migration verifies its original layout on reruns. Local SQL startup applies it automatically. In Cloud SQL the `leaseforms_feedback` creator in `public` was verified to grant full table privileges to `postgres` for the new tables and view.
+
+The [lease layout seed](../cloud/feedback/lease-groups.mjs) defines 17 top-level groups and 20 subgroups. `standard_field_groups` holds reusable revisions. `standard_field_group_members` assigns ordered field revisions. `standard_field_group_layout` places groups in a tree and specifies optional conditions on the parent record. Insert members before placing a group. Reuse existing revisions in new layouts or create new group revisions for membership changes. Each field has one home in `lease@1`. The five dialog fields identify repeat collections. Security deposit and the repeatable rent schedule are reserved and have no input fields yet.
+
+```sql
+SELECT group_path, repeatable, condition_field, expected, field_id, field_type
+FROM standard_grouped_fields
+WHERE layout_id = 'lease@1'
+ORDER BY sort_path, field_position;
+```
+
+To evaluate group conditions, pass confirmed values and arrays of party records. Missing answers cannot unlock a conditional group. Empty reserved groups are skipped. A repeat group without rows is marked `needs_rows`. Each occurrence path uses one-based indices for the supplied snapshot. Persist stable record IDs separately when saving transactions. Group visibility complements the clause question rules and never asserts a legal election.
+
+```sql
+SELECT * FROM standard_active_groups('lease@1', '{
+  "Lessor Information": [
+    {"Lessor Type":"Individual","Lessor Marital Status":"Married"},
+    {"Lessor Type":"Entity","Signer for Lessor Entity Information":[{},{}]}
+  ]
+}'::jsonb)
+WHERE group_id IN ('landlords.spouse','landlords.signers');
+```
+
+This returns the spouse group for landlord 1 and separate signer occurrences for landlord 2. The SQL function stores no answers. The website, MCP and interview still use their existing clause-specific question flows.
+
 ## Clause question visibility
 
 In **Manage clauses**, choose a configurable clause and open **Questions**. Choose an existing field, edit its label and guidance, then choose **Always**, **When conditions match** or **Never**. Conditions within a group must all match. Alternative groups let any group match. Only existing elections in this clause can drive a condition. Check the preview for unanswered details and omitted wording, especially after hiding a question. Reset restores the selected question from the base version.
