@@ -8,6 +8,7 @@ import { editClause, type Registry } from "./actions";
 const date = (value: string) => new Date(value).toLocaleString("en-US", {
   month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago",
 }) + " CT";
+const controls = (text: string) => JSON.stringify(text.match(/\u00ab[^\u00ab\u00bb]*\u00bb|[\u00ab\u00bb]/g) ?? []);
 const tokens = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
 
 export default function Editor({ groups, selected, initial, name }: {
@@ -30,7 +31,7 @@ export default function Editor({ groups, selected, initial, name }: {
   const [busy, setBusy] = useState(false);
   const dirty = text !== (draft?.text ?? base.text);
   const fields = tokens(base.text);
-  const validFields = fields.join("|") === tokens(text).join("|") && !/[{}]/.test(text.replace(/\{\w+\}/g,""));
+  const validFields = controls(text) === controls(base.text) && fields.join("|") === tokens(text).join("|") && !/[{}]/.test(text.replace(/\{\w+\}/g,""));
   const changes = review ? compare(base.text, text) : undefined;
   const filtered = groups.filter(g => (!onlyDrafts || draftFor(g)) &&
     [g.title, g.family, ...g.versions.map(v => v.id)].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
@@ -112,9 +113,10 @@ export default function Editor({ groups, selected, initial, name }: {
             <p className="approval-note">Approval publishes this exact wording as a new public version. New leases use this revision for the matching clause. Existing drafts keep their wording unless the drafter accepts an update.</p>
           </> : <>
             <label className="wording-label" htmlFor="wording">Clause wording</label>
+            {base.hotdocs && <p className="muted">Keep HotDocs controls and fields unchanged and in order.</p>}
             {!!fields.length && <p className="muted">Keep these merge fields unchanged {fields.join(", ")}</p>}
             <textarea id="wording" value={text} disabled={busy} maxLength={12000} onChange={e => { setText(e.target.value); setMessage(""); setError(""); }} />
-            {!validFields && <p role="alert">Restore the original merge fields before saving.</p>}
+            {!validFields && <p role="alert">Restore the original controls and merge fields before saving.</p>}
           </>}
           <div role="status">{busy ? "Saving…" : message}</div>
           {error && <p role="alert">{error}</p>}

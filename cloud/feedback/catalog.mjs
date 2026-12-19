@@ -54,6 +54,7 @@ export function buildCatalog(libraries, notes) {
       const group = groups.get(key);
       if (!number || group.versions.some(v => v.number === number)) throw Error("Ambiguous version " + record.id);
       group.versions.push({ id: record.id, number, status: record.status, current: false,
+        ...(record.hotdocs ? { hotdocs: record.hotdocs } : {}),
         text: record.text, publishedAt: record.publishedRevision, assemblyRoot: record.assemblyRoot ?? record.id, ...example(record, note) });
     }
   }

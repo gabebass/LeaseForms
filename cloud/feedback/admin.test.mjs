@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
+import { importR107 } from "./import-r107.mjs";
 import { migrate } from "./migrate.mjs";
 import { clauseResponse } from "./clauses.mjs";
 import { administer, editorSession } from "./admin.mjs";
@@ -11,6 +12,7 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   const db = new PGlite();
   t.after(() => db.close());
   await migrate(db);
+  await importR107(db);
   await db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
   const owner = randomUUID(), other = randomUUID();
   for (const id of [owner, other])
@@ -27,6 +29,8 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
     for (const v of group.versions) {
       const save = {action:"save", baseId:v.id, revision:null, original:v.text, text:v.text+" Revised."};
       assert.equal((await call({...save, text:"Invalid {unknown}"})).status,422);
+      if (v.text.includes("\u00ab"))
+        assert.equal((await call({...save, text:v.text.replace("\u00ab", "")})).status,422);
       const draft = await call(save);
       assert.equal(draft.status,200);
       assert.equal((await call(save)).status,409);

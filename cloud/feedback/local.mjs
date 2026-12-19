@@ -6,7 +6,9 @@ import { migrate } from "./migrate.mjs";
 
 mkdirSync(".standard-local", { recursive: true });
 const db = new PGlite(process.argv.includes("--memory") ? undefined : ".standard-local/clauses");
+import { importR107 } from "./import-r107.mjs";
 await migrate(db);
+await importR107(db);
 const server = createServer(async (req, res) => {
   if (req.method !== "GET" || !["/catalog", "/clauses"].includes(req.url)) return res.writeHead(404).end();
   try {

@@ -12,6 +12,7 @@ export async function editorSession(db, account) {
   return token;
 }
 
+const controls = text => JSON.stringify(text.match(/\u00ab[^\u00ab\u00bb]*\u00bb|[\u00ab\u00bb]/g) ?? []);
 const fields = text => (text.match(/\{[a-zA-Z_][a-zA-Z_0-9]*\}/g) ?? []).sort().join("|");
 const invalid = text => /[{}]/.test(text.replace(/\{[a-zA-Z_][a-zA-Z_0-9]*\}/g, "")) ||
   /<!--\s*leaseforms:|[\u0000-\u0008\u000b-\u001f]/i.test(text);
@@ -48,7 +49,7 @@ export async function administer(db, body) {
   if (body.action === "save") {
     const text = body.text;
     if (typeof text !== "string" || text.length > 12000 || !text.trim() || text === base.wording ||
-        fields(text) !== fields(base.wording) || invalid(text)) return deny(422);
+        controls(text) !== controls(base.wording) || fields(text) !== fields(base.wording) || invalid(text)) return deny(422);
     if (body.original !== base.wording || (draft && draft.base_hash !== digest(base.wording))) return deny(409);
     const { rows } = await db.query(`INSERT INTO standard_clause_drafts
       (variant, base_id, base_hash, wording, revision, editor) VALUES ($1,$2,$3,$4,$5,$6)

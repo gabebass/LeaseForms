@@ -1,0 +1,724 @@
+[
+  {
+    "roots": [
+      "r107.preamble.p0001@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.premises.p0010@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.term.p0017@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.term.p0021@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.term.p0023@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.term.p0025@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.expense-share.p0026@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.rent.p0031@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.rent.p0033@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.rent.p0035@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.rent.p0052@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.rent.p0056@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.rent.p0060@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.rent.p0065@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.rent.p0067@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.dishonored-checks.p0069@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.real-estate-taxes.p0077@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.property-insurance.p0079@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.common-areas.p0082@source-1"
+    ]
+  },
+  {
+    "control": "«IF Require Security Deposit»"
+  },
+  {
+    "roots": [
+      "r107.security-deposit@source-1"
+    ]
+  },
+  {
+    "control": "«END IF»"
+  },
+  {
+    "roots": [
+      "r107.use.p0107@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.animals.p0109@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.maintenance.heading@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.maintenance.landlord-intro@source-1"
+    ]
+  },
+  {
+    "control": "«IF Party Responsible for Interior Repairs = \"Landlord\"»"
+  },
+  {
+    "roots": [
+      "r107.maintenance.interior-landlord@source-1"
+    ]
+  },
+  {
+    "control": "«END IF»"
+  },
+  {
+    "control": "«IF Party Responsible for Roof and Exterior Repairs = \"Landlord\"»"
+  },
+  {
+    "roots": [
+      "r107.maintenance.structure-landlord@source-1"
+    ]
+  },
+  {
+    "control": "«END IF»"
+  },
+  {
+    "control": "«IF Party Responsible for Electric Plumbing and HVAC = \"Landlord\"»"
+  },
+  {
+    "roots": [
+      "r107.maintenance.systems-landlord@source-1"
+    ]
+  },
+  {
+    "control": "«END IF»"
+  },
+  {
+    "control": "«IF Party Responsible for Lawn Maintenance = \"Landlord\"»"
+  },
+  {
+    "roots": [
+      "r107.maintenance.landscape-landlord@source-1"
+    ]
+  },
+  {
+    "control": "«END IF»"
+  },
+  {
+    "control": "«IF Party Responsible for Interior Repairs = \"Tenant\" AND Party Responsible for Roof and Exterior Repairs = \"Tenant\" AND Party Responsible for Electric Plumbing and HVAC = \"Tenant\" AND Party Responsible for Lawn Maintenance = \"Tenant\"»"
+  },
+  {
+    "roots": [
+      "r107.maintenance.all-tenant-no-landlord-items@source-1"
+    ]
+  },
+  {
+    "control": "«END IF»"
+  },
+  {
+    "roots": [
+      "r107.maintenance.tenant-intro@source-1"
+    ]
+  },
+  {
+    "control": "«IF Party Responsible for Interior Repairs = \"Tenant\"»"
+  },
+  {
+    "roots": [
+      "r107.maintenance.interior-tenant@source-1"
+    ]
+  },
+  {
+    "control": "«END IF»"
+  },
+  {
+    "control": "«IF Party Responsible for Roof and Exterior Repairs = \"Tenant\"»"
+  },
+  {
+    "roots": [
+      "r107.maintenance.structure-tenant@source-1"
+    ]
+  },
+  {
+    "control": "«END IF»"
+  },
+  {
+    "control": "«IF Party Responsible for Electric Plumbing and HVAC = \"Tenant\"»"
+  },
+  {
+    "roots": [
+      "r107.maintenance.systems-tenant-single@source-1",
+      "r107.maintenance.systems-tenant-multi@source-1"
+    ]
+  },
+  {
+    "control": "«END IF»"
+  },
+  {
+    "control": "«IF Party Responsible for Lawn Maintenance = \"Tenant\"»"
+  },
+  {
+    "roots": [
+      "r107.maintenance.landscape-tenant@source-1"
+    ]
+  },
+  {
+    "control": "«END IF»"
+  },
+  {
+    "roots": [
+      "r107.maintenance.tenant-residual@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.maintenance.smoke-detectors@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.maintenance.hvac-filters@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.maintenance.bulbs@source-1"
+    ]
+  },
+  {
+    "control": "«IF Include Lessee HVAC Service Agreement»"
+  },
+  {
+    "roots": [
+      "r107.maintenance.hvac-service-agreement@source-1"
+    ]
+  },
+  {
+    "control": "«END IF»"
+  },
+  {
+    "roots": [
+      "r107.maintenance.neglect-and-cost-recovery@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.maintenance.work-notice-and-liability@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.services.p0170@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.services.p0174@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.services.p0176@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.services.p0178@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.janitorial-pest.p0180@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.transfers.p0182@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.transfers.p0187@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.parking.p0189@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.rules-compliance.p0191@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.signage.p0193@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.improvements.p0195@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.improvements.p0199@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.improvements.p0201@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.improvements.p0203@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.improvements.p0204@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.improvements.p0208@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.improvements.p0212@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.improvements.p0231@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.landlord-liability.p0233@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.hazardous-substances.p0235@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.hazardous-substances.p0239@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.hazardous-substances.p0241@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.hazardous-substances.p0243@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.indemnity-insurance.p0249@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.indemnity-insurance.p0253@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.indemnity-insurance.p0255@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.indemnity-insurance.p0257@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.indemnity-insurance.p0259@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.casualty.p0261@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.condemnation.p0267@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.liens.p0269@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.liens.p0273@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.extension.p0274@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.purchase-option.p0318@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.first-refusal.p0324@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.estoppel-subordination.p0329@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.estoppel-subordination.p0353@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.estoppel-subordination.p0355@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.estoppel-subordination.p0357@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.notices.p0359@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.notices.p0361@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.notices.p0387@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.default-remedies.p0415@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.default-remedies.p0429@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.default-remedies.p0433@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.surrender-holdover.p0461@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.surrender-holdover.p0465@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.surrender-holdover.p0467@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.quiet-enjoyment.p0469@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0471@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0475@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0476@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0481@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0483@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0485@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0487@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0489@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0491@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0493@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0495@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0497@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0499@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0501@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0503@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0505@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0507@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0509@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0511@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0513@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0515@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0517@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0519@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0521@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0523@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0525@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0527@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0537@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0538@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.miscellaneous.p0549@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.execution.p0551@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.execution.p0577@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.execution.p0596@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.exhibit-legal-description.p0614@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.exhibit-project.p0625@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.exhibit-parking.p0636@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.exhibit-rules.p0648@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.exhibit-signage.p0693@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.exhibit-landlord-work.p0710@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.exhibit-tenant-work.p0725@source-1"
+    ]
+  },
+  {
+    "roots": [
+      "r107.guaranty.p0736@source-1"
+    ]
+  }
+]

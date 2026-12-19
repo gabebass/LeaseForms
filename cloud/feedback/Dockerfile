@@ -3,5 +3,6 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY server.mjs admin.mjs schema.sql clauses.mjs catalog.mjs ./
+COPY import-r107.mjs r107-seed.json r107-hashes.json ./
 USER node
 CMD ["node", "server.mjs"]

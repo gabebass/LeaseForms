@@ -1,0 +1,95 @@
+// Strict interpreter for the controls in R107. No script execution.
+function parse(text) {
+  const parts = text.split(/«([^»]*)»/u);
+  let i = 0;
+  function block() {
+    const nodes = [];
+    while (i < parts.length) {
+      nodes.push(parts[i++]);
+      if (i === parts.length) break;
+      const token = parts[i++].trim().replace(/^END IF\|$/, "END IF");
+      if (/^(END |ELSE)/.test(token)) return { nodes, stop: token };
+      if (token.startsWith("IF ")) {
+        const arms = [];
+        let test = token.slice(3);
+        for (;;) {
+          const body = block();
+          arms.push({ test, nodes: body.nodes });
+          if (body.stop === "END IF") break;
+          if (!test || !/^ELSE( IF .+)?$/.test(body.stop)) throw Error("Unclosed IF");
+          test = body.stop.slice(8);
+        }
+        nodes.push({ arms });
+      } else if (token.startsWith("REPEAT ")) {
+        const [name, format] = token.slice(7).split(":");
+        const body = block();
+        if (body.stop !== "END REPEAT") throw Error("Unclosed repeat");
+        nodes.push({ name, format, repeat: body.nodes });
+      } else if (![".a", ".ae"].includes(token)) {
+        const [name, format] = token.split(":");
+        nodes.push({ name, format });
+      }
+    }
+    return { nodes };
+  }
+  const result = block();
+  if (result.stop) throw Error("Unmatched " + result.stop);
+  return result.nodes;
+}
+
+const present = v => v !== undefined && v !== null && String(v).trim() !== "";
+export function renderSource(text, answers, fields = {}) {
+  const issues = new Set();
+  function value(scope, name) {
+    const v = Object.hasOwn(scope, name) ? scope[name] : undefined;
+    const field = fields[name];
+    if (!present(v) || (field?.type === "multipleChoice" && !field.options.includes(v)) ||
+        (field?.type === "trueFalse" && typeof v !== "boolean")) {
+      issues.add("Check " + name);
+      return undefined;
+    }
+    return v;
+  }
+  function atom(expr, scope) {
+    const fn = /^(ANSWERED|COUNT)\(\s*(.*?)\s*\)( > 1)?$/.exec(expr);
+    if (fn) return fn[1] === "ANSWERED" ? present(scope[fn[2]]) : scope[fn[2]]?.length > 1;
+    const match = /^(.+?)\s+(!?=) ("(.*)"|TRUE)$/.exec(expr);
+    if (!match) return value(scope, expr) === true;
+    const actual = value(scope, match[1]);
+    let expected = match[4] ?? true;
+    if (expected === "Landlor broker only") {
+      expected = "Landlord broker only";
+      if (actual === expected) issues.add("Verify landlord broker selection against the R107 spelling discrepancy");
+    }
+    return actual !== undefined && (match[2] === "=" ? actual === expected : actual !== expected);
+  }
+  function run(nodes, scope) {
+    return nodes.map(node => {
+      if (typeof node === "string") return node;
+      if (node.arms) {
+        const arm = node.arms.find(({ test }) => !test ||
+          test.split(" OR ").some(group => group.split(" AND ").every(expr => atom(expr.trim(), scope))));
+        return arm ? run(arm.nodes, scope) : "";
+      }
+      const v = value(scope, node.name);
+      if (node.repeat) {
+        if (!Array.isArray(v) || !v.length) {
+          issues.add("Supply " + node.name);
+          return "[" + node.name + "]";
+        }
+        const items = v.map(row => run(node.repeat, { ...scope, ...row }).trim());
+        if (!node.format || items.length < 2) return items.join("\n");
+        const last = items.pop();
+        return items.join(", ") + (items.length > 1 && node.format.includes(", and") ? "," : "") + " and " + last;
+      }
+      if (v === undefined) return "[" + node.name + "]";
+      return node.format === "LIKE THIS" ? String(v).toUpperCase() : String(v);
+    }).join("");
+  }
+  if (text.includes("IF Rent Type =") && answers["Rent Type"] === "Annual")
+    issues.add("Annual rent has no R107 wording");
+  const output = run(parse(text), answers).replace(/\n{3,}/g, "\n\n").trim();
+  if (output.includes("Year\nPSF\nMonthly\nAnnually")) issues.add("Complete the rent schedule");
+  if (/EXHIBIT __|_{2,}/.test(output)) issues.add("Complete blanks and verify exhibit references or signature lines");
+  return { text: output, issues: [...issues] };
+}
