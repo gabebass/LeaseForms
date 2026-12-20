@@ -24,10 +24,17 @@ test("private drafts keep their published snapshot and reject stale and foreign 
   assert.deepEqual((await run(b,"list")).data,[]);
   assert.equal((await run(b,"open",{id})).status,404);
   assert.equal((await run(b,"save",{id,revision,answers})).status,409);
-  const saved=await run(a,"save",{id,revision,answers});
+  assert.equal((await run(b,"reserveAI",{id,revision})).status,429);
+  for(let i=0;i<30;i++) assert.equal((await run(a,"reserveAI",{id,revision})).status,200);
+  assert.equal((await run(a,"reserveAI",{id,revision})).status,429);
+  const intake={turns:[{message:"Private LOI"}],events:[],decisions:{}};
+  const saved=await run(a,"save",{id,revision,answers,intake});
   assert.equal(saved.status,200);
   assert.notEqual(saved.data.revision,revision);
   assert.equal((await run(a,"save",{id,revision,answers:{}})).status,409);
   assert.deepEqual((await run(a,"open",{id})).data.answers,answers);
   assert.equal((await run(a,"list")).data[0].title,"Office");
+  assert.equal((await run(a,"save",{id,revision:saved.data.revision,answers})).status,200);
+  assert.deepEqual((await run(a,"open",{id})).data.intake,intake);
+  assert.equal((await run(b,"open",{id})).status,404);
 });

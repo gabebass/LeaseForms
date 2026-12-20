@@ -26,17 +26,26 @@ export async function interviewSnapshot(db) {
     if (!groups.length) throw Error("Missing published interview layout");
     const catalog = await clauseResponse(db,"/catalog");
     const clauses = [];
+    // These native equipment decisions are outside the imported field layout.
+    // Keep the approved candidates with the draft, never resolve against a later release.
+    const equipment = [];
+    const topics = new Set(["feature-allocation","direct-capital-recovery","expense-pool-capital-recovery",
+      "systems-landlord","systems-tenant-single","systems-tenant-multi"]);
     const seen = new Set();
     for (const {title,slug,versions} of catalog) {
       for (const v of versions) {
         if (v.status !== "approved" || seen.has(v.assemblyRoot)) continue;
         seen.add(v.assemblyRoot);
+        const key = v.id.split("@")[0];
+        if (v.current && key.startsWith("leaseforms.maintenance.") && topics.has(key.split(".").at(-1))
+            && !v.hotdocs && !/[\u00ab\u00bb]/u.test(v.text))
+          equipment.push({id:v.id,title,key:key.split(".").at(-1),text:v.text});
         if (v.hotdocs && Object.keys(v.hotdocs.fields).length)
           clauses.push({id:v.id,title,slug,text:v.text,definition:v.hotdocs});
       }
     }
     await db.query("COMMIT");
-    return {layout,groups,clauses};
+    return {layout,groups,clauses,equipment};
   } catch (error) {
     await db.query("ROLLBACK");
     throw error;

@@ -5,7 +5,7 @@ const own = (o,k) => Object.hasOwn(o,k);
 const canonical = o => Object.fromEntries(Object.entries(o).map(([k,v])=>[fieldId(k),v]));
 
 // Compile on the server. Only published prompts and structured controls go to the browser.
-export function prepareInterview({layout, groups, clauses}) {
+export function prepareInterview({layout, groups, clauses, equipment=[]}) {
   const fields = new Map(groups.flatMap(g=>g.fields.map(f=>[f.id,f])));
   const warnings = new Set();
   const prepared = clauses.map(({id,title,slug,text,definition:d})=>{
@@ -21,7 +21,7 @@ export function prepareInterview({layout, groups, clauses}) {
       when:Object.fromEntries(Object.entries(d.visibility.when).map(([k,paths])=>[fieldId(k),paths.map(canonical)])) };
     return {id,title,slug,fields:fieldsById,prompts,rules,program:compileSource(text)};
   });
-  return {layout,groups,clauses:prepared,warnings:[...warnings]};
+  return {layout,groups,equipment,clauses:prepared,warnings:[...warnings]};
 }
 
 function valid(f,v) {

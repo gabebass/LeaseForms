@@ -165,6 +165,18 @@ WHERE group_id IN ('landlords.spouse','landlords.signers');
 
 This returns the spouse group for landlord 1 and separate signer occurrences for landlord 2. The SQL function stores no answers. Clause previews and MCP retain their clause-specific question flows.
 
+## Conversational intake
+
+Create or reopen a draft under **My leases**. Start with a message or attach a searchable PDF, DOCX or UTF-8 TXT file. Extraction runs in the browser. Inspect the text before consenting and submitting. Files are limited to 5 MB, 40 PDF pages and 60,000 extracted characters. Scans need transcription. DOCX uses main document text, which may omit headers, graphics or revision context. Check tables, missing pages and reading order manually.
+
+The website needs a server-only `OPENAI_API_KEY` in the Vercel Production environment. Redeploy after setting it. `OPENAI_INTAKE_MODEL` defaults to `gpt-4.1-mini` and must support the Responses API with structured outputs. Without a key, guided entry and topic-based clause review remain available. Use synthetic inputs first. Check provider retention, organization permissions and confidentiality before processing client material.
+
+With consent, the server sends extracted text, the current message, recent discussion, field choices and transaction answers to OpenAI with `store: false`. Review [OpenAI data controls](https://developers.openai.com/api/docs/guides/your-data) for retention outside the app. The authenticated owner's SQL draft stores extracted text, file names, conversations, proposed facts, source excerpts and decisions. Original binaries stay in the browser. The draft retains this history across sessions. There is no automatic purge or separate source removal in this release. Requests are capped at 30 attempts per account per UTC hour and 80 saved turns per draft.
+
+Each proposal can be accepted, corrected, rejected or deferred. Verify the citation and the meaning of the extracted value. The application checks that the excerpt occurs in the supplied text. It cannot establish that the model interpreted it correctly. Check the guided form for conditional fields, repeated signers and omitted decisions. New party names add separate records. Correct existing parties in the guided form. The assistant collects HVAC decisions separately from form fields. They require review before assembly. Earlier drafts retain the clauses available when created.
+
+**Review clauses** opens the relevant saved SQL versions from an AI question or term. The topic browser offers independent review. Candidates and previews are examples using the pinned wording and current answers. Reviewing them does not change the deal. Use Escape or Close to return to the draft response.
+
 ## Lease interview
 
 Open **My leases** at `/interview`. Sign in or register, name a lease and start the interview. Only the signed-in owner can list or resume a draft. Sign back in with the same account on another device. The public clause catalog remains available without signing in.

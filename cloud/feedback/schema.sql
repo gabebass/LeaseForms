@@ -91,4 +91,10 @@ CREATE TABLE IF NOT EXISTS lease_interviews (
   answers jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(answers) = 'object'),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE lease_interviews ADD COLUMN IF NOT EXISTS intake jsonb
+  NOT NULL DEFAULT '{"turns":[],"events":[],"decisions":{}}' CHECK (jsonb_typeof(intake)='object');
+
+ALTER TABLE lease_interviews ADD COLUMN IF NOT EXISTS ai_created timestamptz NOT NULL DEFAULT now(),
+  ADD COLUMN IF NOT EXISTS ai_hour timestamptz,
+  ADD COLUMN IF NOT EXISTS ai_calls integer NOT NULL DEFAULT 0;
 CREATE INDEX IF NOT EXISTS lease_interviews_owner_date ON lease_interviews(owner_id, updated_at DESC);

@@ -1,10 +1,10 @@
 # LeaseForms development roadmap
 
-19 December 2026 • [Master requirements and architecture](architecture.md) • Reviewed at `a945350`
+19 December 2026 • [Master requirements and architecture](architecture.md) • Intake reviewed at `ebc1d4d`
 
-**Next engineering milestone — publish one reproducible reference configuration and prove exception-based review for a narrow transaction.** Continue the hosted read-only MCP pilot in parallel. The configuration work gives the website, document engine and future integrations a common answer to “what is standard?” The existing MCP can continue to serve individual clauses without waiting for complete Word generation.
+**Current milestone — validate AI-assisted intake with an authorized OpenAI key.** The [conversation](../app/interview/conversation.tsx), [LOI reader](../app/interview/upload.ts), [server action](../app/interview/chat-actions.ts) and [review rules](../standard/intake.ts) implement the first workflow. Compare the model's extraction with synthetic source passages and the manual path before using client material. The [intake requirements](architecture.md#conversational-intake-and-document-uploads) and [clause review requirements](architecture.md#clause-review-during-ai-questions) govern this work.
 
-This is a recommended work order based on implementation gaps. It preserves the adopted multi-channel plan and brings the evidence needed for Standard, Draft and Compare into the first complete drafting workflow. An independent library release and a verified lease release have separate completion criteria.
+Continue the reproducible standard configuration and hosted read-only MCP pilot in parallel. Neither complete Word assembly nor a hosted MCP launch is a prerequisite for testing intake. Keep independent release criteria for the library and a verified lease.
 
 ## Current implementation
 
@@ -16,16 +16,58 @@ The local SQL fixture returned 143 clause groups, 154 versions and 46 displayed 
 | Publication and history · R1, R2 | **Partial.** [Owner workflow](../cloud/feedback/admin.mjs) and [database](../cloud/feedback/clauses.sql) support drafts, approval evidence, new versions and lineage. [Visual question editing](../app/admin/questions.tsx) supports private drafts, preview and exact approval of labels, guidance and conditions. [Publication tests](../cloud/feedback/admin.test.mjs) verify historical rules and reject cycles. The [shared question library](leaseforms-standard.md#shared-questions) gives 127 field definitions independent prompt history. SQL and browser tests cover exact approval, two-clause inheritance, local override and reset. [Question navigation tests](../tests/question-navigation.test.mjs) cover published order, nested search, drafts and alphabetical browsing. Reader comparison and version-specific feedback exist. | Independent immutable standard releases, versioned logic, editorial rationale and impact, withdrawal handling, public reverse lookup, personal review history. |
 | Version retention · R3 | **Partial.** [Lease selection](../leaseforms/assembly/versions.py) and [updates](../app/updates/updates.tsx) preserve pins, offer revisions and import explicit choices. | Local lease records and uploaded manifests do not provide a hosted history, configuration upgrade or conflict-aware negotiation merge. |
 | Delivery channels · R7 | **Working locally.** [Standard operations](../leaseforms/standard.py) and [stdio MCP](mcp.md) search, retrieve, list variations, compare rendered text and suggest related clauses. | Related results are heuristic. A selected wording diff cannot verify an entire standard. The authenticated internal service is not an externally supported API or remote MCP offering. |
-| Transaction and intake · R4, R6 | **Partial.** [Four-model schema](../leaseforms/schemas/crelease.schema.json), [office preset](../leaseforms/intake/presets/office.json), [question selection](../leaseforms/intake/guide.py) and [examples](crelease/README.md). [SQL visibility](leaseforms-standard.md#clause-question-visibility) drives website previews, clause intake and MCP. [Cross-channel tests](../tests/test_standard.py) cover changing party types and evidence requirements. | Persist revisions, evidence and participant permissions. Connect full R107 to canonical decisions. Add document extraction, adaptive questions and proposal review. |
+| Transaction and intake · R4, R6 | **Partial.** [Four-model schema](../leaseforms/schemas/crelease.schema.json), [office preset](../leaseforms/intake/presets/office.json), [question selection](../leaseforms/intake/guide.py) and [examples](crelease/README.md). [SQL visibility](leaseforms-standard.md#clause-question-visibility) drives website previews, clause intake and MCP. [Cross-channel tests](../tests/test_standard.py) cover changing party types and evidence requirements. | Persist revisions, evidence and participant permissions. Connect full R107 to canonical decisions. Extend extraction, adaptive follow-up and proposal review to more documents, repeated records and cross-source conflicts. |
 | Assembly · R5, R6 | **Partial.** [Native maintenance](../leaseforms/assembly/maintenance.py), [deposit](../leaseforms/assembly/security_deposit.py), expense and bespoke modules coexist with the [full R107 review draft](crelease/r107-sql.md). | Full draft consumes source-style answers, emits Markdown and lists included versions and issues. It lacks complete per-occurrence verification and finished DOCX output. |
 | Compare · R2, R5 | **Partial.** [Anchored maintenance review](crelease/maintenance-native/README.md), [bespoke tests](../tests/test_bespoke_placement.py) and clause redlines demonstrate pieces. | No comprehensive elections and deviations package for every family, returned Word reconciliation, or general negotiation timeline. |
-| Workspace and partner delivery · R4, R7 | **Implemented locally.** [My leases](../app/interview/page.tsx) supports account-owned SQL drafts with autosave. [Tests](../cloud/feedback/leases.test.mjs) verify isolation, snapshot retention and stale write rejection. | Production rollout, invitations, shared workspaces, hosted tools, partner adapters, licensing and organizational isolation remain open. |
+| Workspace and partner delivery · R4, R7 | **Account drafts implemented.** [My leases](../app/interview/page.tsx) supports account-owned SQL drafts with autosave. [Tests](../cloud/feedback/leases.test.mjs) verify isolation, snapshot retention and stale write rejection. | Invitations, shared workspaces, hosted tools, partner adapters, licensing and organizational isolation remain open. |
 
-Verification at this review used local PostgreSQL, 65 Python tests, nine Node tests and a real stdio client calling all five tools. It did not exercise a hosted MCP server or Word round trip.
+The earlier baseline review at `a945350` used local PostgreSQL, 65 Python tests, nine Node tests and a real stdio client calling all five tools. It did not exercise a hosted MCP server or Word round trip.
+
+**First intake implementation.** The [saved lease](../cloud/feedback/leases.mjs) retains extracted text, messages, cited proposals and review events under the existing owner and revision checks. The [SQL snapshot](../cloud/feedback/interview.mjs) pins approved equipment alternatives for new drafts. The guided form remains available. [Intake tests](../tests/intake.test.mts) cover evidence rejection, corrections, party identity and equivalent HVAC decisions with a message or an LOI. [Lease tests](../cloud/feedback/leases.test.mjs) cover isolation, quotas and saved history. A local Chrome check used synthetic TXT, DOCX and searchable PDF inputs and simulated OpenAI responses. It checked comparison, keyboard dismissal, unsent text, separate decisions and reopening. Live model accuracy remains unverified. See [setup and limits](leaseforms-standard.md#conversational-intake).
 
 ## Delivery sequence and exit checks
 
-### 1. Publish and reproduce one reference baseline · R1–R3, R5–R6
+### 1. Start a conversation from an LOI or message · R3, R4, R6, R7
+
+1. Extend saved deals with revisions, source locations, competing assertions, decision events, permissions and pinned versions. Map existing answers to typed facts with stable party and signer IDs. Keep existing drafts, CLI inputs and manifests readable.
+2. Accept a synthetic LOI and free-form instructions in either order. Keep uploads private to the authorized deal. Check access, retention and provider handling before processing client documents. Treat document contents as evidence only. Report unreadable passages and allow manual entry.
+3. Propose terms with supporting excerpts. Let the drafter accept, correct, reject or defer them. Validate types, dependencies and calculations in the application. Ask a focused follow-up about an unresolved issue, with **Review clauses** on that question from the first working example.
+
+**Exit** — A synthetic LOI assigns routine HVAC maintenance to the tenant but leaves replacement open. Confirm the maintenance term and check that the assistant asks about replacement without repeating the maintenance question. Open the relevant approved alternatives directly from the question, compare the wording and return with a partially typed answer intact. Respond in ordinary language about both responsibility and reimbursement. Confirm the two decisions independently and trace each to evidence and the affected clause. Repeat from conversation alone and verify identical selections for identical confirmed inputs.
+
+### 2. Expand evidence review and adaptive follow-up · R3, R4, R6
+
+Add term sheets, correspondence, prior leases and reuse of previous deals. Support batch confirmation and corrections. Preserve source locations and distinguish extracted values, profile information, calculations and user decisions. Refresh open issues after each new source or changed answer.
+
+**Exit** — An email conflicts with the LOI rent. Show both passages and ask which governs. Rejecting the proposed change preserves the confirmed deal. Accepting a correction records the decision and refreshes dependent amounts and questions. Reopen the deal and recover the evidence, including inactive answers. Test repeat parties, nested signatures, options, expenses, absent equipment and missing evidence.
+
+### 3. Synchronize the workspace and clause recommendations · R1, R3, R4, R7
+
+Keep conversation, editable terms, unresolved issues and the lease preview synchronized. Explain eligible approved variations and show the wording affected by a proposed decision before acceptance. Use the same decision and clause operations for the website and authorized host integrations.
+
+**Exit** — Test zero, one and multiple relevant provisions, an unavailable version and a new publication during an older draft. Compare displayed wording and version IDs with the pinned approved SQL records. Verify that AI explanations and proposed changes remain distinct from approved text. On mobile and by keyboard, open and close review without navigation, lost input or implicit approval. Switching between form and chat preserves the same confirmed answers.
+
+### 4. Route focused questionnaires to participants · R4, R6, R7
+
+Generate an editable questionnaire for unresolved issues within a participant's authority. Let the drafter review it before sharing, reserve legal decisions for the designated reviewer and hold replies for acceptance.
+
+**Exit** — A broker, landlord, tenant and attorney see only authorized questions and evidence. Resolve a conflict, regenerate the questionnaire and verify that settled questions disappear. Trace accepted changes to affected provisions. Rejected replies leave confirmed terms unchanged.
+
+### 5. Complete Word assembly and verification · R1–R6
+
+Expand the reference configuration across the supported R107 scope. Exercise Word formatting early with numbering, conditional sections, schedules, repeating parties, signatures and exhibits. Preserve native decision evidence through formatting. Resolve or visibly block annual rent without source wording, the landlord-only broker spelling discrepancy, HVAC service frequency ambiguity, incomplete schedules and exhibit references. Require owner approval for substantive changes.
+
+**Exit** — generate, reopen and inspect representative Word leases with the published baseline and recipient package. Return a document edited outside the platform and detect changed, inserted, missing, reordered and unmapped content. Check text and layout separately. Verify historical reconstruction after an upgrade. Never mark an incomplete draft final.
+
+### 6. Complete collaborative review and delivery · R2–R5, R7
+
+Connect the intake workspace to negotiation, redlines and Word downloads. Include personal changes-since-review reports. Keep access to a single clause independent of a deal.
+
+**Exit** — complete a synthetic transaction from intake through negotiation and download. Reopen the original, inspect changes and confirm a recipient can verify the published baseline without seeing private notes. Measure time to identify deviations and the number of missed exceptions.
+
+## Parallel workstreams
+
+### A. Publish and reproduce one reference baseline · R1–R3, R5–R6
 
 **Proposed first example** — an office configuration limited to maintenance, equipment replacement, expense recovery and a deposit. Reuse the [worked example](crelease/maintenance-worked-example.md) and [native profiles](../leaseforms/profiles). Mark its scope as partial. Do not advertise it as a complete standard lease.
 
@@ -36,31 +78,15 @@ Verification at this review used local PostgreSQL, 65 Python tests, nine Node te
 
 **Exit** — one checked-in synthetic fixture suite proves reproducibility, review coverage and the three comparison modes within the supported scope. Document unsupported cases.
 
-### 2. Pilot hosted read-only distribution · R2, R7
+### B. Pilot hosted read-only distribution · R2, R7
 
 Can begin alongside milestone 1. Extract a versioned public service contract from the existing operations. Add authenticated HTTP and remote MCP adapters with scoped access, account isolation, usage records, rate limits, revocation and bulk extraction controls. Preserve free human access to published history. Keep service credentials and private editorial records behind the service boundary.
 
 **Exit** — a test client outside the developer environment can invoke the same five tools without local cloud credentials. Compare website, API and MCP results for the same IDs and elections. Verify clean wording, explicit defaults, omission handling, draft exclusion and denied access after revocation. Pilot one provider after validating its terms and distribution requirements. Provider selection and public listing remain separate decisions.
 
-### 3. Persist deals and connect intake to the four models · R3, R4, R6
+## Further expansion
 
-Add revisions, sources, fact assertions, elections, review events, permissions, pins and artifact records. Bridge legacy answers to canonical paths and occurrence IDs incrementally. Keep the current CLI and manifests readable. Test repeat parties, nested signatures, options, expenses, absent equipment and missing evidence.
-
-**Exit** — ingest a synthetic LOI and conflicting instructions. A broker, landlord, tenant and attorney see only their authorized questions and evidence. Resolve a conflict, regenerate the questionnaire, and show an auditable change to the affected provisions. Rejection leaves the approved transaction unchanged. The same confirmed inputs yield the same selections across clients.
-
-### 4. Complete Word assembly and verification · R1–R6
-
-Expand the reference configuration across the supported R107 scope. Exercise Word formatting early with numbering, conditional sections, schedules, repeating parties, signatures and exhibits. Preserve native decision evidence through formatting. Resolve or visibly block annual rent without source wording, the landlord-only broker spelling discrepancy, HVAC service frequency ambiguity, incomplete schedules and exhibit references. Require owner approval for substantive changes.
-
-**Exit** — generate, reopen and inspect representative Word leases with the published baseline and recipient package. Return a document edited outside the platform and detect changed, inserted, missing, reordered and unmapped content. Check text and layout separately. Verify historical reconstruction after an upgrade. Never mark an incomplete draft final.
-
-### 5. Deliver the optional workspace · R2–R5, R7
-
-Expose saved deals, adaptive intake, structured edits, live review, optional client questionnaires, controlled collaboration, redlines and Word downloads. Include personal changes-since-review reports. Keep access to a single clause independent of a deal.
-
-**Exit** — complete a synthetic transaction from intake through negotiation and download. Reopen the original, inspect changes and confirm a recipient can verify the published baseline without seeing private notes. Measure time to identify deviations and the number of missed exceptions.
-
-### 6. Extend coverage and distribution · R1, R6, R7
+### Extend coverage and distribution · R1, R6, R7
 
 Prioritize additional property configurations, the separate R108 source review, jurisdiction coverage, amendments and partner mappings from demonstrated demand. Evaluate Word integration, organization-specific standards, provider packages, embedded components and enterprise licensing. Preserve unrepresentable fields and identify mapping losses in partner round trips.
 
@@ -70,4 +96,4 @@ Use CLE and real estate CE pilots to test comprehension of elections versus devi
 
 ## Maintaining the roadmap
 
-Run the [local SQL setup](leaseforms-standard.md) and [MCP check](mcp.md). With local SQL selected, run `python -m unittest discover -s tests` and `node --test tests/*.test.mjs cloud/feedback/*.test.mjs`. When advancing a milestone, link the implementation, tests, limitations and release evidence. Keep policy decisions in the [master](architecture.md).
+Run the [local SQL setup](leaseforms-standard.md) and [MCP check](mcp.md). With local SQL selected, run `python -m unittest discover -s tests` and `node --test tests/*.test.mjs cloud/feedback/*.test.mjs`. Run `node --experimental-strip-types --test tests/intake.test.mts` for the conversation rules. When advancing a milestone, link the implementation, tests, limitations and release evidence. Keep policy decisions in the [master](architecture.md).

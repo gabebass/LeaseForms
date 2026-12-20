@@ -1,0 +1,29 @@
+.intake-switch,.term-actions {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}
+.intake-switch [aria-pressed=true]{background:var(--ink);color:white}
+.intake{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start;gap:28px;overflow-wrap:anywhere}
+.intake fieldset{padding:0;border:none;min-width:0;margin:0}
+.dialogue,.term-card{padding:clamp(16px,2.4vw,32px)}
+.intake p,.intake details{margin:10px 0}
+.intake small,.consent{display:block;color:var(--soft);font-size:13px}
+.intake textarea,.term-card input,.term-card select{background:white;border:1px solid #b6c5be;width:100%;border-radius:8px;padding:12px;resize:vertical;color:var(--ink);font-size:16px}
+.intake textarea{margin-top:18px;display:block}
+.intake .consent{display:flex;gap:8px;align-items:flex-start;margin:16px 0}
+.consent a,.intake .inline{text-decoration:underline;text-underline-offset:3px}
+.intake .bubble{background:var(--canvas);border-radius:12px 12px 0 12px;padding:14px 18px;margin:14px 0 18px 12%;white-space:pre-wrap}
+.next-question{margin-top:16px;padding:16px 20px;background:var(--accent-surface);border-left:3px solid var(--accent);border-radius:0 9px 9px 0}
+.next-question p{font:500 21px/1.35 var(--serif)}
+.terms,.intake details{min-width:0}
+.term-card{margin-bottom:14px}
+.term-card select+button{margin-top:12px}
+.term-card blockquote{margin:12px 0;padding:4px 14px;border-left:2px solid var(--line);color:var(--soft)}
+.intake .attention{color:#883f24;background:#fff3e8;border-radius:6px;padding:12px;font-size:14px}
+.intake summary{cursor:pointer;color:var(--accent);font-weight:600}
+.excerpt{white-space:pre-wrap;max-height:260px;overflow:auto}
+.clause-sheet{inset:0 0 0 auto;margin:0;border:0;background:var(--paper);color:var(--ink);padding:0 clamp(16px,3vw,38px) 40px;width:min(650px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;overflow:auto;overscroll-behavior:contain}
+.clause-sheet::backdrop{background:#10292460}
+.clause-sheet .deal-row{position:sticky;top:0;padding:18px 0;background:var(--paper)}
+.clause-sheet article{border-top:1px solid var(--line);padding:24px 0}
+.clause-sheet h3{margin:8px 0}
+.clause-sheet .legal{font:18px/1.6 var(--serif);white-space:pre-wrap}
+.clause-sheet mark{background:#f9e7ac}
+@media(max-width:820px){.intake{grid-template-columns:minmax(0,1fr);gap:16px}.intake .deal-row{flex-wrap:wrap}}

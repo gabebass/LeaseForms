@@ -1,6 +1,8 @@
 "use client";
 
 import {answerSources} from "@/cloud/feedback/library-model.mjs";
+import Conversation from "./conversation";
+import type {Ledger} from "@/standard/intake";
 import {saveLease} from "./actions";
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {interviewView, renderInterviewClause, type Answers, type Interview, type Section,
@@ -22,7 +24,10 @@ function inputValue(q:Question){
   return q.type==="trueFalse" ? q.value===undefined?"":q.value?"Yes":"No" : String(q.value??"");
 }
 
-export default function InterviewForm({spec,id,title,revision,initial}:{spec:Interview;id:string;title:string;revision:string;initial:Answers}) {
+export default function InterviewForm({spec,id,title,revision,initial,initialIntake,enabled}:{initialIntake:Ledger;enabled:boolean;spec:Interview;id:string;title:string;revision:string;initial:Answers}) {
+  const [chat,setChat]=useState(true);
+  const [intake,setIntake]=useState(initialIntake);
+  const [working,setWorking]=useState(false);
   const [answers,setAnswers]=useState<Answers>(initial);
   const [selected,select]=useState("transaction");
   const [clauseId,preview]=useState("");
@@ -143,7 +148,16 @@ export default function InterviewForm({spec,id,title,revision,initial}:{spec:Int
         {error&&<p role="alert">{error}</p>}
         {spec.warnings.map(w=><p key={w} role="alert">{w}</p>)}
       </div>
-      {!group ? <p className="paper deal-form">No questions are currently visible for this lease.</p> :
+      <div className="intake-switch">
+        <button className="outline" aria-pressed={chat} disabled={working} onClick={()=>setChat(true)}>Conversation</button>
+        <button className="outline" aria-pressed={!chat} disabled={working} onClick={()=>setChat(false)}>Guided form</button>
+      </div>
+      <div hidden={!chat}>
+        <Conversation spec={spec} id={id} revision={token.current} answers={view.answers} ledger={intake}
+          enabled={enabled} locked={dirty||saving} working={working} setWorking={setWorking}
+          applied={result=>{token.current=result.revision;setIntake(result.intake);setAnswers(result.answers);setError("");}}/>
+      </div>
+      {chat?null:!group ? <p className="paper deal-form">No questions are currently visible for this lease.</p> :
       <div className="deal-columns">
         <aside>
           <strong>{done} of {total} visible questions answered</strong>

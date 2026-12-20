@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth, signOut } from "@/auth";
 import { backend, BackendError } from "@/standard/backend";
 import { prepareInterview, type Answers } from "@/standard/interview.mjs";
+import type {Ledger} from "@/standard/intake";
 import InterviewForm from "./form";
 import "./interview.css";
 
@@ -10,7 +11,8 @@ export const dynamic = "force-dynamic";
 export const metadata = {title:"My leases | LeaseForms"};
 
 type Lease = {id:string;title:string;updated:string};
-type Draft = {title:string;revision:string;answers:Answers;snapshot:unknown};
+export const maxDuration=60;
+type Draft = {intake:Ledger;title:string;revision:string;answers:Answers;snapshot:unknown};
 
 export default async function InterviewPage({searchParams}:{searchParams:Promise<{lease?:string}>}) {
   const {lease} = await searchParams;
@@ -23,7 +25,7 @@ export default async function InterviewPage({searchParams}:{searchParams:Promise
     try {
       const draft = await backend<Draft>("/leases","POST",undefined,{operation:"open",owner,id});
       return <InterviewForm key={id} id={id} title={draft.title} initial={draft.answers}
-        revision={draft.revision} spec={prepareInterview(draft.snapshot)}/>;
+        initialIntake={draft.intake} enabled={!!process.env.OPENAI_API_KEY} revision={draft.revision} spec={prepareInterview(draft.snapshot)}/>;
     } catch (error) {
       if (error instanceof BackendError && error.status===404) notFound();
       throw error;
@@ -48,7 +50,7 @@ export default async function InterviewPage({searchParams}:{searchParams:Promise
     <div className="deal-row"><Link href="/">← Clause index</Link>
       <form action={logout}>{viewer.name} · <button className="inline">Sign out</button></form></div>
     <div className="deal-head"><h1>My leases</h1>
-      <p>Your interviews are private to this account. Sign in on any device to continue.</p></div>
+      <p>{process.env.OPENAI_API_KEY?"Name your lease, then describe the deal, upload a letter of intent or use the guided form.":"Name your lease to explore standard clauses and fill out the guided form."} Drafts are private to this account.</p></div>
     <form className="paper" action={create}>
       <label>Lease name<input name="title" required pattern=".*\S.*" maxLength={120}
         placeholder="e.g. Market Street · Suite 200" autoComplete="off"/></label>

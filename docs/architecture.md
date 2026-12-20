@@ -1,10 +1,12 @@
 # LeaseForms product requirements and architecture
 
-Planning baseline • 19 December 2026 • Implementation reviewed at `a945350`
+Planning baseline • 19 December 2026 • Intake implementation reviewed at `ebc1d4d`
 
 This is the master planning document. Use the [development roadmap](distribution.md) for delivery order and acceptance tests, [Standard operations](leaseforms-standard.md) for the deployed library, and [crelease](crelease/README.md) for source evidence and the early schema. This document records product decisions. It grants no approval to publish legal language.
 
 ## Product promise
+
+LeaseForms is an AI-assisted transaction and document preparation platform. A drafter can describe the deal, upload documents or do both. The assistant builds a structured record of what is known, shows the evidence and asks about the gaps. Users can inspect the relevant approved clauses as they answer. Structured forms remain available for guided entry and precise edits at any time.
 
 A recipient should be able to open a lease and answer four questions quickly.
 
@@ -59,7 +61,23 @@ Offer a drafter a comparison before upgrading an in-progress lease. Allow retent
 
 ### R4. Flexible intake and drafting
 
-Let users begin with an LOI, correspondence, prior lease, conversation, structured editing, a questionnaire or an integration. Retain source locations and conflicting assertions. Ask only relevant unresolved questions. Update them after a new source or decision, preserving prior answers and flagging contradictions. Tailor wording to the participant and show why an answer matters. Support a traditional guided path when useful.
+#### Conversational intake and document uploads
+
+**Required** — Make conversation and document upload the primary ways to start and continue a lease. Accept a letter of intent (LOI), term sheet, email, prior lease or additional instructions at any point. Allow reuse of an existing transaction with review of what carries forward. A user may start without a document, switch to a structured form, return to chat or contribute through a questionnaire or integration. All paths update the same scoped transaction record.
+
+The Field Library defines what information matters. The LLM selects how to ask for it. Use field types, inclusion, applicability, repeat scope and approved guidance to find unresolved decisions. Let the participant choose the topic, answer several questions at once, ask for an explanation or defer a decision. Tailor the language to the participant and explain the consequences of a choice. Group order is a navigation aid. Never require a pass through every group or re-ask confirmed facts unless new evidence or a changed dependency warrants review.
+
+**Review and evidence.** Show proposed terms beside the supporting passage or message and its location. Keep preferred source separate from actual provenance. Record competing assertions, corrections and superseded decisions by transaction and occurrence. Show the inputs and method for calculated values. Let authorized users confirm, correct, reject or defer items individually or in groups. Require explicit resolution of conflicts. A later upload cannot silently replace an accepted value. Recompute open questions, affected clauses and previews after each decision. Retain inactive evidence for history while excluding inapplicable values from assembly.
+
+#### Clause review during AI questions
+
+**Required** — Give each question with relevant provisions a direct **Review clauses** action showing the count. One action opens the applicable standard text alongside the question, without a catalog search or page reload. Keep the question, draft response, conversation position and party context intact when opening, comparing and closing clauses. Support keyboard and mobile use. A side panel on wide screens and a returnable sheet on small screens are design options.
+
+- Associate each question with its decision and field IDs, occurrence and relevant clause bindings. Resolve these through shared application operations against approved SQL versions pinned to the deal. Use the same visibility and eligibility rules as assembly. For an undecided election, label eligible alternatives as candidates. Keep a newer release separate until explicitly adopted.
+- Show each title, version, why it matters and the relevant passage with access to the complete clean wording. Highlight affected text and allow comparison of approved variations. Distinguish the standard, the deal preview, proposed edits and the AI explanation. Show missing values explicitly. Reviewing a clause or previewing an answer makes no selection or approval.
+- For a question without a linked provision, explain its purpose without inventing a citation. If a linked version cannot be retrieved or verified, show that limitation and offer retry. Never substitute generated wording, an editorial draft or a different version.
+
+#### Field administration and decision controls
 
 Provide one owner-only Field Library for definitions, questions, visibility and usage history alongside the Clause Library. Keep separate SQL drafts, version histories and approval boundaries for the layout, each shared question and each clause. Show the scope of each approval and the pinned field revision. Preserve unsaved changes when switching tabs.
 
@@ -69,7 +87,7 @@ Define each reusable field ID, type and ordered choices once per field revision 
 
 Treat AI extraction, recommendations and generated language as proposals. Prefer approved options and authorized parameters. Surface gaps for review. Validate critical calculations, conditional requirements and cross-provision effects deterministically. Show the affected wording and related terms before accepting changes. Keep model choice replaceable and allow host-assisted orchestration. Keep instructions inside uploaded documents separate from system permissions.
 
-**Design** — allow the drafter to edit and route targeted economic or property questions to a client, hold responses for acceptance and keep legal drafting decisions with the appropriate reviewer. Tie roles and sharing to each deal. Keep private sources, strategy, notes and unpublished proposals out of recipient reports. The exact invitation and approval workflow is open.
+**Required** — allow the drafter to generate, edit and route targeted economic or property questions to a client, hold responses for acceptance and keep legal drafting decisions with the appropriate reviewer. Tie roles and sharing to each deal. Keep private sources, strategy, notes and unpublished proposals out of recipient reports. The exact invitation and approval workflow is open.
 
 ### R5. Deliver a verifiable document package
 
@@ -111,7 +129,7 @@ Use the existing classifications `standard`, `standard-election`, `parameterized
 | Boundary | Responsibility |
 | --- | --- |
 | Domain | Typed deal, clause, decision and document models. Deterministic economic calculations, eligibility, validation, version selection and reconciliation. |
-| Application operations | Search, retrieve, compare, explain choices, propose changes, approve, assemble, validate and export. Enforce authority before executing each operation. |
+| Application operations | Ingest sources, propose evidenced facts, resolve conflicts, identify outstanding decisions and retrieve their approved clauses. Search, retrieve, compare, explain choices, propose changes, approve, assemble, validate and export. Enforce authority before executing each operation. |
 | Interfaces and adapters | Website, versioned API, MCP, provider packages, embedded tools, Word rendering and external data mappings call shared operations. Keep provider-specific code outside the core. |
 | Storage | PostgreSQL is authoritative for runtime clause content and approvals. Preserve immutable artifacts, manifests and transaction history with scoped access. Website interviews belong to the signed-in account and save active answers in Cloud SQL. New drafts capture the published layout and clause versions. Reject conflicting writes. Local files remain an interim implementation for command-line assembly. |
 

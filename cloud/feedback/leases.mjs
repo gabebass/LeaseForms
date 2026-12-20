@@ -24,15 +24,34 @@ export async function leases(db, request, snapshot = interviewSnapshot) {
     return {status:201,data:rows[0]};
   }
   if (typeof id !== "string" || !uuid.test(id)) return failure(400);
+  if (operation === "reserveAI") {
+    if(typeof revision!=="string" || !uuid.test(revision)) return failure(400);
+    // Serialize reservations on one stable row per account across its leases.
+    const result=await db.query(`UPDATE lease_interviews SET
+      ai_calls=CASE WHEN ai_hour=date_trunc('hour',now()) THEN ai_calls+1 ELSE 1 END,
+      ai_hour=date_trunc('hour',now())
+      WHERE id=(SELECT id FROM lease_interviews WHERE owner_id=$1 ORDER BY ai_created,id LIMIT 1)
+        AND EXISTS (SELECT 1 FROM lease_interviews WHERE owner_id=$1 AND id=$2 AND revision=$3)
+        AND (ai_hour IS DISTINCT FROM date_trunc('hour',now()) OR ai_calls<30)
+      RETURNING ai_calls`,[owner,id,revision]);
+    return result.rows.length ? {status:200,data:{ok:true}} : failure(429);
+  }
   if (operation === "open") {
     const {rows} = await db.query(
-      "SELECT title,revision,snapshot,answers FROM lease_interviews WHERE owner_id=$1 AND id=$2",[owner,id]);
+      "SELECT title,revision,snapshot,answers,intake FROM lease_interviews WHERE owner_id=$1 AND id=$2",[owner,id]);
     return rows.length ? {status:200,data:rows[0]} : failure(404);
   }
   if (operation !== "save" || typeof revision !== "string" || !uuid.test(revision) ||
       !answers || typeof answers !== "object" || Array.isArray(answers)) return failure(400);
+  // Only server-side intake operations may supply the evidence ledger.
+  // A structured form save preserves it and shares the same revision guard.
+  const ledger = request.intake;
+  if (ledger !== undefined && (!ledger || !Array.isArray(ledger.turns) ||
+      !Array.isArray(ledger.events) || !ledger.decisions || typeof ledger.decisions !== "object" ||
+      Array.isArray(ledger.decisions))) return failure(400);
   const {rows} = await db.query(
-    "UPDATE lease_interviews SET answers=$4,revision=$5,updated_at=now() WHERE owner_id=$1 AND id=$2 AND revision=$3 RETURNING revision",
-    [owner,id,revision,JSON.stringify(answers),randomUUID()]);
+    `UPDATE lease_interviews SET answers=$4,revision=$5,updated_at=now(),intake=COALESCE($6::jsonb,intake)
+      WHERE owner_id=$1 AND id=$2 AND revision=$3 RETURNING revision`,
+    [owner,id,revision,JSON.stringify(answers),randomUUID(),ledger===undefined?null:JSON.stringify(ledger)]);
   return rows.length ? {status:200,data:rows[0]} : failure(409);
 }
