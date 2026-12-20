@@ -53,3 +53,7 @@
 .my-leases h2 {margin-top:42px}
 .my-leases small {color:var(--soft)}
 .deal-head h1 {overflow-wrap:anywhere}
+
+.ai-usage { font-size:.86rem; margin: .6rem 0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; max-height:20rem; overflow:auto; }
+.ai-usage summary { cursor:pointer; font-weight:600; padding:.45rem 0; }
+.ai-usage > div { padding:.65rem 0; border-top:1px solid #ccd6d4; line-height:1.55; }

@@ -1,5 +1,7 @@
 "use client";
 
+import type {UsageRow} from "@/standard/ai-models";
+import Usage from "./usage";
 import {answerSources} from "@/cloud/feedback/library-model.mjs";
 import Conversation from "./conversation";
 import type {Ledger,Original} from "@/standard/intake";
@@ -24,7 +26,8 @@ function inputValue(q:Question){
   return q.type==="trueFalse" ? q.value===undefined?"":q.value?"Yes":"No" : String(q.value??"");
 }
 
-export default function InterviewForm({spec,id,title,revision,initial,initialIntake,enabled,originals}:{originals:Original[];initialIntake:Ledger;enabled:boolean;spec:Interview;id:string;title:string;revision:string;initial:Answers}) {
+export default function InterviewForm({initialUsage,spec,id,title,revision,initial,initialIntake,enabled,originals}:{initialUsage:UsageRow[];originals:Original[];initialIntake:Ledger;enabled:boolean;spec:Interview;id:string;title:string;revision:string;initial:Answers}) {
+  const [usage,setUsage]=useState(initialUsage);
   const [chat,setChat]=useState(true);
   const [intake,setIntake]=useState(initialIntake);
   const [working,setWorking]=useState(false);
@@ -149,12 +152,14 @@ export default function InterviewForm({spec,id,title,revision,initial,initialInt
         {error&&<p role="alert">{error}</p>}
         {spec.warnings.map(w=><p key={w} role="alert">{w}</p>)}
       </div>
+      <Usage rows={usage}/>
       <div className="intake-switch">
         <button className="outline" aria-pressed={chat} disabled={working} onClick={()=>setChat(true)}>Conversation</button>
         <button className="outline" aria-pressed={!chat} disabled={working} onClick={()=>setChat(false)}>Guided form</button>
       </div>
       <div hidden={!chat}>
-        <Conversation originals={originals} spec={spec} id={id} revision={token.current} answers={view.answers} ledger={intake}
+        <Conversation onUsage={rows=>setUsage(old=>[...rows,...old.filter(r=>!rows.some(n=>n.id===r.id))])}
+          originals={originals} spec={spec} id={id} revision={token.current} answers={view.answers} ledger={intake}
           enabled={enabled} locked={dirty||saving} working={working} setWorking={setWorking}
           applied={result=>{token.current=result.revision;setIntake(result.intake);setAnswers(result.answers);setError("");}}/>
       </div>

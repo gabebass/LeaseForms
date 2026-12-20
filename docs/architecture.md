@@ -148,3 +148,9 @@ Database operations must preserve full table privileges for `postgres` on existi
 **Open commercial choices.** Test education for lawyers and real estate licensees as discovery and distribution. Gather recurring questions, pilot interest and evidence of reduced review time. Evaluate free courses, partnerships, advisory participation, attorney discovery, enterprise libraries and licensing without assuming accreditation, endorsements, prices or commercial commitments. Favor reusable capabilities and low support burden. Earlier converter, domain hosting and Docassemble ideas remain optional. No fixed provider, renderer, national rollout, directory or governance structure is mandated.
 
 **Maintenance of this record.** Update this document when an owner decision changes. For each roadmap milestone record evidence and remaining gaps. Keep implementation choices separate from owner approvals, and maintain legal approvals in the versioned library.
+
+## Task-specific AI models and transaction costs
+
+The server chooses a model by task in `standard/ai-models.ts`. Interview messages and next questions use Sol. Document turns use Terra for extraction and question selection in a single call. Review and drafting have independent Astra settings reserved for future AI workflows. Clause browsing, proposal decisions and guided entry make no model requests.
+
+The private SQL lease is the cost boundary. Reserve a usage row with the hourly quota check before each provider request. Finalize it once using provider-reported usage and model, even if parsing or draft saving fails. The receipt has its own ID and survives revision changes. Store token counts and estimated USD nanodollars with the rate snapshot. Exclude prompts, documents and reasoning text from receipts. Cache reads and writes are input subsets. Reasoning tokens are an output subset. Only the lease owner sees the ledger through the interview.

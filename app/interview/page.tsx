@@ -1,3 +1,4 @@
+import type {UsageRow} from "@/standard/ai-models";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth, signOut } from "@/auth";
@@ -12,7 +13,7 @@ export const metadata = {title:"My leases | LeaseForms"};
 
 type Lease = {id:string;title:string;updated:string};
 export const maxDuration=60;
-type Draft = {originals:Original[];intake:Ledger;title:string;revision:string;answers:Answers;snapshot:unknown};
+type Draft = {usage:UsageRow[];originals:Original[];intake:Ledger;title:string;revision:string;answers:Answers;snapshot:unknown};
 
 export default async function InterviewPage({searchParams}:{searchParams:Promise<{lease?:string}>}) {
   const {lease} = await searchParams;
@@ -24,7 +25,7 @@ export default async function InterviewPage({searchParams}:{searchParams:Promise
   if (id) {
     try {
       const draft = await backend<Draft>("/leases","POST",undefined,{operation:"open",owner,id});
-      return <InterviewForm key={id} id={id} title={draft.title} initial={draft.answers}
+      return <InterviewForm key={id} id={id} title={draft.title} initial={draft.answers} initialUsage={draft.usage??[]}
         originals={draft.originals??[]} initialIntake={draft.intake} enabled={!!process.env.OPENAI_API_KEY} revision={draft.revision} spec={prepareInterview(draft.snapshot)}/>;
     } catch (error) {
       if (error instanceof BackendError && error.status===404) notFound();

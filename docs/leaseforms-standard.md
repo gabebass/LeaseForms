@@ -177,7 +177,7 @@ Set `LEASE_DOCUMENT_BUCKET` on the Cloud Run service to a dedicated private Goog
 
 Create or reopen a draft under **My leases**. Start with a message or attach a searchable PDF, DOCX or UTF-8 TXT file. Extraction runs in the browser. Inspect the text before consenting and submitting. Files are limited to 5 MB, 40 PDF pages and 60,000 extracted characters. Scans need transcription. DOCX uses main document text, which may omit headers, graphics or revision context. Check tables, missing pages and reading order manually.
 
-The website needs a server-only `OPENAI_API_KEY` in the Vercel Production environment. Redeploy after setting it. `OPENAI_INTAKE_MODEL` defaults to `gpt-4.1-mini` and must support the Responses API with structured outputs. Without a key, guided entry and topic-based clause review remain available. Use synthetic inputs first. Check provider retention, organization permissions and confidentiality before processing client material.
+The website needs a server-only `OPENAI_API_KEY` in the Vercel Production environment. Redeploy after setting it. `OPENAI_INTAKE_MODEL` defaults to `gpt-6.2-sol` for messages and follow-ups. `OPENAI_EXTRACTION_MODEL` defaults to `gpt-6.1-terra` for the entire turn containing an attached document, including any accompanying question. Both must support structured outputs through the Responses API. `OPENAI_REVIEW_MODEL` and `OPENAI_DRAFTING_MODEL` default to `gpt-6.3-astra` for future workflows. Existing Vercel variables override defaults, so check them before redeploying. Without a key, guided entry and topic-based clause review remain available. Use synthetic inputs first. Check provider retention, organization permissions and confidentiality before processing client material.
 
 Before leaving, click **Save for later** to keep an unsent message and extracted file text. Wait for the saved timestamp. To discard it, remove the attachment, clear the message and select **Clear saved draft**. Submitted turns save automatically on success. Sign in with the same account and open the same lease under **My leases**. **Conversation history** shows messages, saved questions, short explanations when available, source passages and review events. Older exchanges can only show questions previously recorded. The model never receives unsent drafts on a separate request.
 
@@ -308,3 +308,9 @@ editor role that must be assigned by a database operator. For the native
 account, the operator can set `standard_accounts.moderator` to `true` for the
 approved username in PostgreSQL. If Google sign-in is enabled, approved
 editor addresses can instead be set in `STANDARD_MODERATORS`.
+
+## Checking AI usage
+
+Deploy the API first. Check that schema startup creates `public.lease_ai_usage` and that postgres inherits full table privileges through the creating role's defaults. Then release the website. Send a fictional message, analyze a fictional LOI, sign out and reopen the draft. Verify actual returned models and totals in AI usage. Older untracked requests cannot be reconstructed.
+
+Review [OpenAI pricing](https://developers.openai.com/api/docs/pricing) before changing models. Update `cloud/feedback/usage.mjs` and its tests for new rates. The estimate assumes standard short-context pricing with default 30-minute writes. Unknown rates or missing usage show as unpriced. A pending reservation after a timeout may represent a charge. Check provider records before retrying. Replaying the same receipt cannot double-count the request.

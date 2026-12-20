@@ -114,3 +114,18 @@ CREATE TABLE IF NOT EXISTS lease_documents (
 CREATE INDEX IF NOT EXISTS lease_documents_lease ON lease_documents(lease_id,created_at);
 
 CREATE INDEX IF NOT EXISTS lease_interviews_owner_date ON lease_interviews(owner_id, updated_at DESC);
+
+-- One attempt per model call, without prompts, document text or answers.
+CREATE TABLE IF NOT EXISTS lease_ai_usage (
+  call_id uuid PRIMARY KEY,
+  lease_id uuid NOT NULL REFERENCES lease_interviews(id),
+  task text NOT NULL CHECK(task IN ('intake','extraction','review','drafting')),
+  requested text NOT NULL,
+  model text,
+  response_id text,
+  status text NOT NULL DEFAULT 'pending',
+  metrics jsonb NOT NULL DEFAULT '{"cost":null}',
+  started_at timestamptz NOT NULL DEFAULT now(),
+  finished_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS lease_ai_usage_by_lease ON lease_ai_usage(lease_id,started_at);

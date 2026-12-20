@@ -1,4 +1,5 @@
 "use client";
+import type {UsageRow} from "@/standard/ai-models";
 import "./conversation.css";
 import {useState,useRef,useEffect} from "react";
 import type {Answers,Interview} from "@/standard/interview.mjs";
@@ -8,7 +9,7 @@ import Documents,{retain} from "./documents";
 import History from "./history";
 import {readLOI} from "./upload";
 
-type Props={originals:Original[];id:string;revision:string;spec:Interview;ledger:Ledger;answers:Answers;enabled:boolean;
+type Props={onUsage:(rows:UsageRow[])=>void;originals:Original[];id:string;revision:string;spec:Interview;ledger:Ledger;answers:Answers;enabled:boolean;
   locked:boolean;working:boolean;setWorking:(v:boolean)=>void;
   applied:(r:{revision:string;answers:Answers;intake:Ledger})=>void};
 
@@ -90,6 +91,7 @@ export default function Conversation(props:Props){
         finally{report("");}
       }
       const result=await intakeAction(id,revision,saveDraft?{saveDraft:{message,source:submitted}}:review?{review}:{send:{message,source:submitted,consent,next}});
+      if(result.usage.length)props.onUsage(result.usage);
       if("error" in result){fail(result.error??"Unable to save.");return;}
       applied(result);
       if(!review&&!saveDraft){write("");attach(undefined);showAll(false);}

@@ -1,3 +1,4 @@
+import { finishAI,validModel } from "./usage.mjs";
 import { documentPart } from "./documents.mjs";
 import { randomUUID } from "node:crypto";
 import { interviewSnapshot } from "./interview.mjs";
@@ -26,21 +27,31 @@ export async function leases(db, request, snapshot = interviewSnapshot) {
   }
   if (typeof id !== "string" || !uuid.test(id)) return failure(400);
   if (operation==="upload"||operation==="download")return documentPart(db,request);
+  if (operation==="finishAI")return finishAI(db,request);
   if (operation === "reserveAI") {
+    const {task,model}=request;
+    if(task!==undefined&&(!["intake","extraction","review","drafting"].includes(task)||!validModel(model)))return failure(400);
+    const call=randomUUID();
     if(typeof revision!=="string" || !uuid.test(revision)) return failure(400);
     // Serialize reservations on one stable row per account across its leases.
-    const result=await db.query(`UPDATE lease_interviews SET
+    const result=await db.query(`WITH reserved AS (UPDATE lease_interviews SET
       ai_calls=CASE WHEN ai_hour=date_trunc('hour',now()) THEN ai_calls+1 ELSE 1 END,
       ai_hour=date_trunc('hour',now())
       WHERE id=(SELECT id FROM lease_interviews WHERE owner_id=$1 ORDER BY ai_created,id LIMIT 1)
         AND EXISTS (SELECT 1 FROM lease_interviews WHERE owner_id=$1 AND id=$2 AND revision=$3)
         AND (ai_hour IS DISTINCT FROM date_trunc('hour',now()) OR ai_calls<30)
-      RETURNING ai_calls`,[owner,id,revision]);
-    return result.rows.length ? {status:200,data:{ok:true}} : failure(429);
+      RETURNING ai_calls), logged AS (
+        INSERT INTO lease_ai_usage(call_id,lease_id,task,requested)
+        SELECT $4,$2,$5,$6 FROM reserved WHERE $5::text IS NOT NULL
+      ) SELECT ai_calls FROM reserved`,[owner,id,revision,call,task??null,model??null]);
+    return result.rows.length ? {status:200,data:{ok:true,call}} : failure(429);
   }
   if (operation === "open") {
     const {rows} = await db.query(
       `SELECT title,revision,snapshot,answers,intake,
+         COALESCE((SELECT json_agg(json_build_object('id',call_id,'started',started_at,'task',task,'requested',requested,
+           'model',model,'status',status,'metrics',metrics) ORDER BY started_at DESC)
+           FROM lease_ai_usage WHERE lease_id=$2),'[]') AS usage,
          COALESCE((SELECT json_agg(json_build_object('id',d.id,'name',d.name,'size',d.size,'sha256',d.sha256,'saved',d.created_at)
            ORDER BY d.created_at DESC) FROM lease_documents d WHERE d.lease_id=$2 AND generation IS NOT NULL),'[]') AS originals
        FROM lease_interviews WHERE owner_id=$1 AND id=$2`,[owner,id]);

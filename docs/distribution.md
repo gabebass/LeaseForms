@@ -101,3 +101,9 @@ Use CLE and real estate CE pilots to test comprehension of elections versus devi
 ## Maintaining the roadmap
 
 Run the [local SQL setup](leaseforms-standard.md) and [MCP check](mcp.md). With local SQL selected, run `python -m unittest discover -s tests` and `node --test tests/*.test.mjs cloud/feedback/*.test.mjs`. Run `node --experimental-strip-types --test tests/intake.test.mts` for the conversation rules. When advancing a milestone, link the implementation, tests, limitations and release evidence. Keep policy decisions in the [master](architecture.md).
+
+## AI usage by transaction
+
+The web interview exposes recorded tokens, estimated cost and per-request details in AI usage on the private lease. Verify routing with a fictional message and LOI and check the totals again after sign-in. Future AI review, drafting and other distribution channels should use the same task policy and transaction accounting when they initiate provider requests. Do not include private usage in public clause or MCP catalog responses. User billing and provider invoice reconciliation remain separate work.
+
+Local verification covered SQL ownership and duplicate receipts, model selection and rate calculations. The production build passed a browser test with a simulated upload and two interview requests. After reopening, the lease retained all 3,300 tokens and the $0.006675 estimate.
