@@ -120,9 +120,9 @@ class Standard:
                 self.entries[version['id']] = group, version
 
     @classmethod
-    def load(cls):
+    def load(cls, *, meter=None):
         try:
-            return cls(fetch_snapshot('/catalog'))
+            return cls(fetch_snapshot('/catalog', meter=meter) if meter else fetch_snapshot('/catalog'))
         except Exception:
             raise RuntimeError('Clause service unavailable. Check the connection and sign-in.') from None
 

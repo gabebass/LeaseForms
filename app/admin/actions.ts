@@ -1,5 +1,6 @@
 "use server";
 
+import type {AICommand,AIState} from "./ai/types";
 import type { FieldLibrary, Model } from "@/cloud/feedback/library-model.mjs";
 import type { Visibility } from "@/standard/hotdocs.mjs";
 import { headers } from "next/headers";
@@ -29,6 +30,14 @@ export type Command = { action:"fields" } | {
 type Result = { error: string } | { data: Draft | Registry | Library | FieldResult | { id: string } | { discarded: true } };
 
 export async function editClause(command: Command): Promise<Result> {
+  return ownerAction<Extract<Result,{data:unknown}>["data"]>(command);
+}
+
+export async function manageAI(command:AICommand){
+  return ownerAction<{ai:AIState}>({...command,action:"ai"});
+}
+
+async function ownerAction<T>(command:Command|AICommand):Promise<{error:string}|{data:T}>{
   const secret = process.env.AUTH_SECRET;
   if (!secret) return { error: "Sign in with the owner account." };
   const requestHeaders = await headers();
@@ -37,12 +46,14 @@ export async function editClause(command: Command): Promise<Result> {
   if (typeof token?.editorGrant !== "string" || typeof token.standardId !== "string" ||
       !token.standardId.startsWith("account:")) return { error: "Sign in again with the owner account." };
   try {
-    const data = await backend<Draft | Registry | Library | FieldResult | { id: string } | { discarded: true }>(
+    const data = await backend<T>(
       "/clause-admin", "POST", undefined, { ...command, actor: token.standardId, grant: token.editorGrant });
     return { data };
   } catch (error) {
     const status = error instanceof BackendError ? error.status : 503;
     if (status === 403) return { error: "Editor access expired or was revoked. Sign in again." };
+    if(command.action==="ai"&&status===409)return {error:"Settings changed. Reload this page before saving."};
+    if(command.action==="ai"&&status===422)return {error:"Check rates, plan and account. Model IDs must be unique. Reassign any tasks before disabling a model."};
     if (status === 409) return { error: "This draft changed elsewhere. Copy your edits, then refresh before continuing." };
     if (status === 422 && command.action.endsWith("Fields")) return {error:"Check field types, membership and group conditions before saving."};
     if (status === 422) return { error: "Check the question text, guidance and rules. Preserve the original merge fields." };

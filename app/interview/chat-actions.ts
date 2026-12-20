@@ -1,5 +1,5 @@
 "use server";
-import {modelFor,type UsageRow} from "@/standard/ai-models";
+import {type UsageRow} from "@/standard/ai-models";
 
 import {historyFor,remember} from "@/standard/history";
 import {auth} from "@/auth";
@@ -83,9 +83,8 @@ async function processIntake(id:string,revision:string,command:Command,receipts:
       const payload=JSON.stringify({...context,history});
       if(payload.length>115000)return {error:"Too much context. Try a smaller excerpt or the guided form."};
       const task=input.source?"extraction":"intake";
-      const model=modelFor(task);
-      if(!model)return {error:input.source?"Document analysis is not configured.":"AI interview is not configured."};
-      const {call}=await request<{call:string}>("reserveAI",{task,model});
+      const {call,model}=await request<{call:string;model:string}>("reserveAI",{task});
+      if(!model)return {error:"Model assignment unavailable. Please reopen the lease."};
       if(!call)return {error:"Unable to record AI usage. Try again later."};
       let json;
       let status="unknown";
@@ -133,6 +132,7 @@ async function processIntake(id:string,revision:string,command:Command,receipts:
     return {revision:saved.revision,answers,intake};
   }catch(e){
     if(e instanceof BackendError && e.status===409)return {error:conflict};
+    if(e instanceof BackendError && e.status===422)return {error:"This AI task is disabled. Use guided entry or contact the owner."};
     if(e instanceof BackendError && e.status===429)return {error:"AI request limit reached. Retry next hour or continue in the guided form."};
     return {error:"Could not complete this step. Check your connection and reopen the draft before retrying."};
   }

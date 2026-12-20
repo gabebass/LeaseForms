@@ -129,3 +129,82 @@ CREATE TABLE IF NOT EXISTS lease_ai_usage (
   finished_at timestamptz
 );
 CREATE INDEX IF NOT EXISTS lease_ai_usage_by_lease ON lease_ai_usage(lease_id,started_at);
+
+-- Provider catalog. Seeds run once per key and never replace a published version.
+CREATE TABLE IF NOT EXISTS ai_models (
+  model text PRIMARY KEY, provider text NOT NULL DEFAULT 'OpenAI' CHECK(provider='OpenAI'),
+  active boolean NOT NULL DEFAULT true, follow boolean NOT NULL DEFAULT false,
+  verified timestamptz, pending integer[], warning text
+);
+CREATE TABLE IF NOT EXISTS ai_prices (
+  id serial PRIMARY KEY, model text NOT NULL REFERENCES ai_models,
+  rates integer[] NOT NULL CHECK(cardinality(rates)=4 AND 0<=ALL(rates)),
+  effective timestamptz NOT NULL DEFAULT clock_timestamp(), source text NOT NULL,
+  UNIQUE(model,effective)
+);
+CREATE TABLE IF NOT EXISTS ai_tasks (
+  task text PRIMARY KEY CHECK(task IN ('intake','extraction','review','drafting')),
+  model text REFERENCES ai_models
+);
+CREATE TABLE IF NOT EXISTS ai_settings (
+  singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),
+  revision integer NOT NULL DEFAULT 1, checked timestamptz, problem text
+);
+INSERT INTO ai_settings(singleton) VALUES(true) ON CONFLICT DO NOTHING;
+INSERT INTO ai_models(model,follow) VALUES ('gpt-6.2-sol',true),('gpt-6.1-terra',true),
+  ('gpt-6.3-astra',true),('gpt-4.1-mini',false) ON CONFLICT DO NOTHING;
+INSERT INTO ai_prices(model,rates,effective,source) VALUES
+ ('gpt-6.2-sol',ARRAY[2000,100,2500,10000],'2026-12-20T00:00Z','Migration'),
+ ('gpt-6.1-terra',ARRAY[1000,50,1250,5000],'2026-12-20T00:00Z','Migration'),
+ ('gpt-6.3-astra',ARRAY[8000,400,10000,40000],'2026-12-20T00:00Z','Migration'),
+ ('gpt-4.1-mini',ARRAY[400,100,400,1600],'2026-12-20T00:00Z','Migration')
+ ON CONFLICT DO NOTHING;
+INSERT INTO ai_tasks VALUES ('intake','gpt-6.2-sol'),('extraction','gpt-6.1-terra'),
+ ('review','gpt-6.3-astra'),('drafting','gpt-6.3-astra') ON CONFLICT DO NOTHING;
+ALTER TABLE lease_ai_usage ADD COLUMN IF NOT EXISTS price_id integer REFERENCES ai_prices;
+CREATE TABLE IF NOT EXISTS ai_admin_log (
+ id serial PRIMARY KEY, at timestamptz NOT NULL DEFAULT clock_timestamp(), actor text NOT NULL,
+ operation text NOT NULL, details jsonb NOT NULL
+);
+
+-- Commercial rates are immutable USD nanodollars, independent of provider estimates.
+CREATE TABLE IF NOT EXISTS commercial_plans (
+ id serial PRIMARY KEY, name text NOT NULL, channel text NOT NULL CHECK(channel IN ('web','mcp')),
+ monthly bigint NOT NULL CHECK(monthly>=0), per_lease bigint NOT NULL CHECK(per_lease>=0),
+ per_call bigint NOT NULL CHECK(per_call>=0), per_token bigint NOT NULL CHECK(per_token>=0),
+ created timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE TABLE IF NOT EXISTS commercial_terms (
+ id serial PRIMARY KEY, customer text NOT NULL, channel text NOT NULL, plan integer REFERENCES commercial_plans,
+ starts timestamptz NOT NULL DEFAULT clock_timestamp(), ends timestamptz,
+ key_hash text UNIQUE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_current_contract ON commercial_terms(customer,channel) WHERE ends IS NULL;
+CREATE TABLE IF NOT EXISTS commercial_mcp_reads (
+ event uuid PRIMARY KEY, contract integer NOT NULL REFERENCES commercial_terms, occurred timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+-- Assign a plan at event time. Later changes cannot reprice previous events.
+CREATE OR REPLACE VIEW commercial_statement AS
+WITH events AS (
+ SELECT owner_id customer,'web' channel,ai_created occurred,1 leases,0 calls,0 tokens,0::bigint cost,0 missing FROM lease_interviews
+ UNION ALL SELECT l.owner_id,'web',u.started_at,0,(u.status='completed')::int,
+ CASE WHEN u.status='completed' THEN COALESCE((metrics->>'input')::int+(metrics->>'output')::int,0) ELSE 0 END,
+ COALESCE((metrics->>'cost')::bigint,0),((metrics->>'cost') IS NULL)::int
+ FROM lease_ai_usage u JOIN lease_interviews l ON l.id=u.lease_id
+ UNION ALL SELECT t.customer,'mcp',r.occurred,0,1,0,0,0 FROM commercial_mcp_reads r JOIN commercial_terms t ON t.id=r.contract
+), activity AS (
+ SELECT e.*,date_trunc('month',occurred AT TIME ZONE 'UTC') period,t.plan FROM events e
+ LEFT JOIN commercial_terms t ON t.customer=e.customer AND t.channel=e.channel AND e.occurred>=t.starts AND (t.ends IS NULL OR e.occurred<t.ends)
+), subscriptions AS (
+ SELECT DISTINCT ON(customer,channel,period) customer,channel,period,plan
+ FROM commercial_terms t CROSS JOIN LATERAL generate_series(date_trunc('month',starts AT TIME ZONE 'UTC'),
+ (coalesce(ends-interval '1 microsecond',now()) AT TIME ZONE 'UTC'),interval '1 month') period
+ WHERE plan IS NOT NULL ORDER BY customer,channel,period,starts,id
+), lines AS (
+ SELECT customer,channel,period,plan,leases,calls,tokens,cost,missing,0 recurring FROM activity
+ UNION ALL SELECT customer,channel,period,plan,0,0,0,0,0,1 FROM subscriptions
+)
+SELECT customer,lines.channel,to_char(period,'YYYY-MM') AS month,plan,p.name,
+ sum(leases) leases,sum(calls) calls,sum(tokens) tokens,sum(cost) cost,sum(missing) missing,
+ sum(recurring*p.monthly+leases*p.per_lease+calls*p.per_call+tokens*p.per_token) charge
+ FROM lines LEFT JOIN commercial_plans p ON p.id=plan GROUP BY customer,lines.channel,period,plan,p.name;

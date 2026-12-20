@@ -18,7 +18,7 @@ class NoRedirect(HTTPRedirectHandler):
 PRODUCTION = 'https://leaseforms-standard-feedback-558705298234.us-central1.run.app'
 
 
-def fetch_snapshot(path):
+def fetch_snapshot(path, *, meter=None):
     base = os.environ.get('LEASEFORMS_CLAUSE_API') or os.environ.get('FEEDBACK_API_URL')
     if not base:
         base = 'http://127.0.0.1:8791' if os.environ.get('LEASEFORMS_LOCAL_SQL') == '1' else PRODUCTION
@@ -38,6 +38,12 @@ def fetch_snapshot(path):
         headers['Authorization'] = 'Bearer ' + token
     elif base != 'http://127.0.0.1:8791':
         raise ValueError('The hosted clause API requires HTTPS')
+    if meter:
+        from uuid import uuid4
+        if base != PRODUCTION or path != '/catalog':
+            raise ValueError('Metering requires the production catalog')
+        headers['X-LeaseForms-Meter'] = meter
+        headers['X-LeaseForms-Event'] = str(uuid4())
     req = Request(base.rstrip('/') + path, headers=headers)
     with build_opener(NoRedirect).open(req, timeout=15) as response:
         return json.load(response)

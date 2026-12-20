@@ -1,0 +1,19 @@
+.ai-management {max-width:1120px;padding-block:36px 70px;overflow-wrap:anywhere}
+.ai-management h1 {margin:24px 0;font-size:clamp(2rem,4vw,3.5rem)}
+.ai-management nav {display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid #b9c9c3}
+.ai-management nav button {padding:12px 16px;border:none;background:transparent;border-bottom:3px solid transparent;cursor:pointer;color:inherit;font:inherit}
+.ai-management nav [aria-pressed=true] {border-color:#145447;background:#e4f1ec;color:#14473b}
+.ai-management fieldset {min-width:0;padding:0;border:0;margin:0}
+.ai-management section {background:#fff;padding:clamp(14px,3vw,32px);border:1px solid #d5dfdb;border-radius:12px}
+.ai-management p {line-height:1.6;margin:14px 0}
+.ai-management form {display:grid;gap:16px;margin:20px 0;justify-items:start}
+.ai-management .ai-grid {display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px}
+.ai-management label {display:block;min-width:0;max-width:100%;font-weight:600}
+.ai-management :is(input:not([type=checkbox]),select) {display:block;font:inherit;font-weight:400;width:100%;max-width:100%;padding:10px;border:1px solid #98b3aa;border-radius:6px;background:white;margin-top:6px}
+.ai-management details {border-top:1px solid #d5dfdb;padding:15px 0}
+.ai-management summary {cursor:pointer;font-weight:600}
+.ai-management aside {padding:16px;background:#fff3d7;margin:12px 0}
+.ai-management code {display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-management .ai-scroll {overflow:auto;margin-top:20px}
+.ai-management table {width:100%;white-space:nowrap;font-size:.9rem;border-collapse:collapse}
+.ai-management :is(td,th) {border-bottom:1px solid #d5dfdb;padding:12px;text-align:left}

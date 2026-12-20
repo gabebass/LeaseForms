@@ -1,4 +1,4 @@
-import {intakeAvailability,type UsageRow} from "@/standard/ai-models";
+import type {IntakeAvailability,UsageRow} from "@/standard/ai-models";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth, signOut } from "@/auth";
@@ -22,7 +22,10 @@ export default async function InterviewPage({searchParams}:{searchParams:Promise
   if (!viewer || !/^(google|account):/.test(viewer.id))
     redirect("/sign-in?next="+encodeURIComponent(id?"/interview?lease="+id:"/interview"));
   const owner = viewer.id;
-  const enabled=intakeAvailability();
+  const off={interview:false,extraction:false};
+  const enabled=process.env.OPENAI_API_KEY?.trim()
+    ? await backend<IntakeAvailability>("/leases","POST",undefined,{operation:"availability",owner}).catch(()=>off)
+    : off;
   if (id) {
     try {
       const draft = await backend<Draft>("/leases","POST",undefined,{operation:"open",owner,id});

@@ -3,6 +3,8 @@ import { randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import pg from "pg";
+import {checkDue} from "./pricing.mjs";
+import {recordRead} from "./ai-admin.mjs";
 import { leases } from "./leases.mjs";
 import { interviewSnapshot } from "./interview.mjs";
 import { administer, editorSession } from "./admin.mjs";
@@ -155,7 +157,14 @@ createServer(async (request, response) => {
       finally { client.release(); }
     }
     if (request.method === "GET" && ["/clauses", "/catalog"].includes(url.pathname)) {
-      return json(response, 200, await clauseResponse(pool, url.pathname));
+      const catalog=await clauseResponse(pool,url.pathname);
+      if(url.pathname==="/catalog"&&request.headers["x-leaseforms-meter"]!==undefined){
+        initialized ??= initialize().catch((error)=>{initialized=undefined;throw error;});
+        await initialized;
+        if(!await recordRead(pool,request.headers["x-leaseforms-meter"],request.headers["x-leaseforms-event"]))
+          return json(response,403,{error:"MCP plan unavailable"});
+      }
+      return json(response,200,catalog);
     }
     initialized ??= initialize().catch((error) => { initialized = undefined; throw error; });
     await initialized;
@@ -164,6 +173,7 @@ createServer(async (request, response) => {
       if (!body) return json(response,400,{error:"Invalid lease request"});
       const client = await pool.connect();
       try {
+        if(body.operation==="reserveAI"&&body.task)await checkDue(client);
         const result = await leases(client,body);
         return json(response,result.status,result.data);
       } finally { client.release(); }

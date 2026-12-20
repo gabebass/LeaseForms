@@ -1,4 +1,4 @@
-import { finishAI,validModel } from "./usage.mjs";
+import { finishAI } from "./usage.mjs";
 import { documentPart } from "./documents.mjs";
 import { randomUUID } from "node:crypto";
 import { interviewSnapshot } from "./interview.mjs";
@@ -11,6 +11,10 @@ export async function leases(db, request, snapshot = interviewSnapshot) {
   const {owner,operation,id,title,revision,answers} = request ?? {};
   if (typeof owner !== "string" || !/^(account:|google:)[a-zA-Z0-9_-]{1,128}$/.test(owner))
     return failure(403);
+  if(operation==="availability"){
+    const {rows}=await db.query("SELECT task FROM ai_tasks JOIN ai_models USING(model) WHERE active");
+    return {status:200,data:{interview:rows.some(r=>r.task==="intake"),extraction:rows.some(r=>r.task==="extraction")}};
+  }
   if (operation === "list") {
     const {rows} = await db.query(
       "SELECT id,title,updated_at AS updated FROM lease_interviews WHERE owner_id=$1 ORDER BY updated_at DESC,id",
@@ -29,8 +33,12 @@ export async function leases(db, request, snapshot = interviewSnapshot) {
   if (operation==="upload"||operation==="download")return documentPart(db,request);
   if (operation==="finishAI")return finishAI(db,request);
   if (operation === "reserveAI") {
-    const {task,model}=request;
-    if(task!==undefined&&(!["intake","extraction","review","drafting"].includes(task)||!validModel(model)))return failure(400);
+    const {task}=request;
+    const {rows:[price]}=await db.query(`SELECT p.id,p.model FROM ai_tasks t JOIN ai_models m USING(model)
+      JOIN ai_prices p USING(model) WHERE t.task=$1 AND m.active ORDER BY effective DESC LIMIT 1`,[task??null]);
+    if(task!==undefined&&!price)return failure(422);
+    const model=price?.model;
+    if(request.model!==undefined&&request.model!==model)return failure(409);
     const call=randomUUID();
     if(typeof revision!=="string" || !uuid.test(revision)) return failure(400);
     // Serialize reservations on one stable row per account across its leases.
@@ -41,10 +49,10 @@ export async function leases(db, request, snapshot = interviewSnapshot) {
         AND EXISTS (SELECT 1 FROM lease_interviews WHERE owner_id=$1 AND id=$2 AND revision=$3)
         AND (ai_hour IS DISTINCT FROM date_trunc('hour',now()) OR ai_calls<30)
       RETURNING ai_calls), logged AS (
-        INSERT INTO lease_ai_usage(call_id,lease_id,task,requested)
-        SELECT $4,$2,$5,$6 FROM reserved WHERE $5::text IS NOT NULL
-      ) SELECT ai_calls FROM reserved`,[owner,id,revision,call,task??null,model??null]);
-    return result.rows.length ? {status:200,data:{ok:true,call}} : failure(429);
+        INSERT INTO lease_ai_usage(call_id,lease_id,task,requested,price_id)
+        SELECT $4,$2,$5,$6,$7 FROM reserved WHERE $5::text IS NOT NULL
+      ) SELECT ai_calls FROM reserved`,[owner,id,revision,call,task??null,model??null,price?.id??null]);
+    return result.rows.length ? {status:200,data:{ok:true,call,model}} : failure(429);
   }
   if (operation === "open") {
     const {rows} = await db.query(

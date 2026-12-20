@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import {useEffect, useState} from "react";
 import {answerSources,libraryError,tree,types,type Model,type Group,type Field} from "@/cloud/feedback/library-model.mjs";
@@ -181,6 +182,7 @@ export default function Manager({initial, field, group, initialTab, revision}:{
     <header className="topbar"><div className="topbar-inner">
       <a className="brand" href="/"><span className="brand-icon">L</span><strong>LeaseForms</strong></a>
       <div className="account">
+        <Link className="outline" href="/admin/ai">AI Model Management</Link>
         <a className="outline" href="/admin">Clause Library</a></div>
     </div></header>
     <main className="shell admin-shell field-admin shared-library">

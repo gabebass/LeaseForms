@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useEffect, useState } from "react";
 import type { Variant } from "@/standard/catalog";
@@ -146,7 +147,8 @@ export default function Editor({ groups, selected, initial, name, focus }: {
   return <>
     <header className="topbar"><div className="topbar-inner">
       <a href="/" className="brand"><span className="brand-icon">L</span><strong>LeaseForms</strong></a>
-      <div className="account"><span>{name}</span><a className="outline" href="/">Clause index</a></div>
+      <div className="account">
+        <Link className="outline" href="/admin/ai">AI Model Management</Link><span>{name}</span><a className="outline" href="/">Clause index</a></div>
     </div></header>
     <main className="shell admin-shell">
       <aside>

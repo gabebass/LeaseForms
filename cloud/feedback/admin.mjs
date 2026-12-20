@@ -1,3 +1,4 @@
+import {aiAdmin} from "./ai-admin.mjs";
 import { fieldAdmin } from "./field-admin.mjs";
 import { sharedAdmin } from "./shared-admin.mjs";
 import { isDeepStrictEqual } from "node:util";
@@ -31,6 +32,7 @@ export async function administer(db, body) {
     FOR SHARE OF o`, [digest(body.grant), body.actor]);
   const owner = auth.rows[0]?.account_id;
   if (!owner) return deny(403);
+  if(body.action==="ai")return aiAdmin(db,body,owner);
   if (["fields","saveFields","discardFields","approveFields"].includes(body.action))
     return fieldAdmin(db,body,owner);
   if (["questions","saveQuestion","approveQuestion","discardQuestion"].includes(body.action))
