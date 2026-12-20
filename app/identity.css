@@ -1,0 +1,100 @@
+:root {--ink:#183b36;--soft:#516763;--line:#d8ded4;--paper:#fffefa;--canvas:#f8f8f3;--accent:#155648;--accent-surface:#e8f0e9}
+.lf-header{background:var(--paper);border-bottom:1px solid var(--line);min-height:76px}
+.lf-row,.lf-logo,.lf-row nav,.lf-row form,.lf-buttons,.lf-heading,.lf-search,.lf-topics a,.lf-foot,.lf-tools,.lf-template{display:flex;align-items:center}
+.lf-logo{gap:10px;font:600 29px/1 var(--serif);letter-spacing:-1.45px;color:var(--accent)}
+.lf-row{min-height:76px;gap:clamp(32px,6vw,98px)}
+.lf-row nav{gap:clamp(18px,2.4vw,40px);flex:1;font-size:14px;font-weight:550}
+.lf-row nav>a:not(.lf-login){padding:26px 0 23px;border-bottom:3px solid transparent}
+.lf-row nav>a[aria-current]:not(.lf-login),.lf-row nav>a:hover:not(.lf-login){border-color:var(--accent);color:var(--accent)}
+.lf-row form,.lf-login{margin-left:auto;gap:14px}
+.lf-row form span{max-width:13ch;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.lf-login{border:1px solid #a9bdb4;border-radius:6px;padding:8px 18px}
+.lf-login span{margin-left:10px}
+.lf-login:hover,.lf-menu:hover,.lf-tools [aria-current],.lf-tools a:hover{background:var(--accent-surface)}
+.lf-tools{gap:8px;flex-wrap:wrap;padding-top:20px;font-weight:600;font-size:14px}
+.lf-tools a{padding:8px 12px;border-radius:6px}
+.lf-menu{display:none}
+.lf-skip{position:absolute;top:-100px;background:white;padding:12px;z-index:4}
+.lf-skip:focus{top:0}
+#page-start:focus{outline:none}
+.lf-hero{background:#f7f6ed;border-bottom:1px solid var(--line);overflow:hidden}
+.lf-hero .shell{display:grid;align-items:center;grid-template-columns:1fr 1fr;min-height:clamp(490px,40vw,585px)}
+.lf-copy{padding:60px 0;position:relative;z-index:1}
+.lf-scene{width:111%;margin-left:-6%;display:block}
+.lf-kicker{display:flex;align-items:center;gap:13px;font-size:11px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--accent)}
+.lf-kicker:before{content:"";width:35px;height:2px;background:#bb8046}
+.lf-hero h1{font-size:clamp(48px,5.5vw,80px);line-height:1.02;letter-spacing:-.049em;margin:22px 0}
+.lf-hero em{color:#236554;font-weight:400}
+.lf-lead,.lf-inner>p:not(.lf-kicker){font-size:clamp(16px,1.3vw,19px);line-height:1.65;max-width:49ch;color:var(--soft)}
+.lf-buttons{gap:14px;margin-top:30px;flex-wrap:wrap}
+.lf-buttons a,.lf-inner .primary,.lf-search button{padding:13px 21px;font-size:15px;font-weight:600;min-height:50px}
+.lf-buttons span{font-size:21px;font-weight:400;line-height:1}
+.lf-buttons .outline{background:transparent;border-color:#a7b9ac}
+.lf-buttons .outline:hover{background:var(--accent-surface)}
+.lf-explore{padding-block:48px 74px}
+.lf-heading{justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:23px}
+.lf-heading a,.lf-foot a,.lf-template span{color:var(--accent);font-size:14px;font-weight:600}
+.lf-heading a:hover,.lf-foot a:hover{text-decoration:underline}
+.lf-heading h2,.lf-inner h2{font:400 clamp(29px,3vw,42px)/1.12 var(--serif);letter-spacing:-.04em}
+.lf-search{background:var(--paper);border:1px solid #bdccc2;gap:14px;padding:7px 8px 7px 20px;border-radius:9px}
+.lf-search input{color:inherit;min-width:0;flex:1;border:0;background:none;font-size:16px;outline:none}
+.lf-search:focus-within{outline:2px solid var(--accent)}
+.lf-search button{padding:9px 25px;min-height:44px}
+.lf-topics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+.lf-topics a{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:23px 20px;gap:15px;font-weight:600}
+.lf-topics svg{color:var(--accent);flex-shrink:0}
+.lf-topics span{margin-left:auto;color:#6a8378;font-size:18px}
+.lf-topics a:hover,.lf-template:hover{border-color:var(--accent);box-shadow:0 5px 14px #183b360b}
+.lf-foot{padding:24px 0;border-top:1px solid var(--line);gap:22px;flex-wrap:wrap}
+.lf-foot span{margin-right:auto;font:600 21px var(--serif)}
+.lf-inner{max-width:920px;padding-block:clamp(34px,6vw,82px)}
+.lf-inner h1{margin:18px 0}
+.lf-inner h2{font-size:30px}
+.lf-inner>p:not(.lf-kicker){max-width:65ch;margin-bottom:30px}
+.lf-template{justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--paper);border:1px solid #afc2b6;border-radius:10px;padding:26px;margin-bottom:42px}
+.lf-planned{border-top:1px solid var(--line);padding-block:22px;margin-top:14px}
+.lf-planned p,.lf-template p{margin-top:8px;color:var(--soft)}
+.lf-planned code{overflow-wrap:anywhere}
+.lf-inner .primary{margin-top:14px}
+@media(max-width:1080px){
+ .lf-topics{grid-template-columns:repeat(2,1fr)}
+ .lf-row{gap:22px}.lf-row nav{gap:16px;font-size:13px}
+ .lf-row form span{display:none}
+}
+@media(max-width:880px){
+ .lf-header,.lf-row{min-height:65px}
+ .lf-row{flex-wrap:wrap;gap:0;padding-block:13px}
+ .lf-menu{display:block;margin-left:auto;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:transparent;padding:6px 11px}
+ .lf-row nav{display:none}
+ .lf-row nav[data-open=true]{display:flex;flex-basis:100%;align-items:stretch;flex-direction:column;gap:0;padding:12px 0;font-size:15px}
+ .lf-row nav>a:not(.lf-login){padding:10px 6px;border-bottom-width:1px}
+ .lf-row form,.lf-login{margin:14px auto 0 0}
+ .lf-row form span{display:block}
+ .lf-hero .shell{grid-template-columns:55% 45%;min-height:0}
+ .lf-copy{padding:42px 0}
+ .lf-scene{width:122%;margin-left:-9%}
+ .lf-buttons a{padding:10px 13px;font-size:14px;min-height:44px}
+}
+@media(max-width:740px){
+ .lf-hero .shell{display:flex;flex-direction:column}
+ .lf-copy{padding:38px 0 0;width:100%}
+ .lf-hero h1{font-size:clamp(35px,10.3vw,60px);margin:15px 0}
+ .lf-scene{width:min(96%,420px);margin:10px auto 12px}
+ .lf-buttons{gap:10px;margin-top:20px}
+ .lf-explore{padding-block:32px 44px}
+ .lf-search{padding-left:10px;gap:7px}
+ .lf-search button{padding:8px 12px;font-size:14px}
+ .lf-topics{gap:10px}
+ .lf-topics a{padding:16px 12px;gap:8px;flex-wrap:wrap;font-size:14px}
+ .lf-topics span{display:none}
+ .lf-tools{font-size:13px;gap:0}
+ .lf-tools a{padding:6px}
+ .lf-logo{font-size:26px}
+}
+@media(max-width:390px){.lf-buttons a{padding:10px;font-size:13px}.lf-topics a{flex-direction:column;align-items:flex-start}}
+
+@media(max-width:490px){
+ .lf-foot{gap:10px 20px}
+ .lf-foot span{flex-basis:100%}
+ .lf-search input{font-size:16px}
+}

@@ -16,7 +16,7 @@ export default async function Admin({ searchParams }: {
   const result = viewer.editor ? await editClause({ action: "list" }) : { error: "This page requires the owner account. If access was just granted, sign out and sign in again." };
   if ("error" in result || !("drafts" in result.data)) return <main className="shell intro">
     <h1>Clause Library</h1><p>{"error" in result ? result.error : "Editor unavailable."}</p>
-    <Link className="back-link" href="/">← Clause index</Link></main>;
+    <Link className="back-link" href="/clauses">← Clause library</Link></main>;
   const variants = await loadCatalog();
   const { clause, v } = await searchParams;
   const selected = variants.find(group => group.slug === clause);

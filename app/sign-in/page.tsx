@@ -56,7 +56,7 @@ export default async function SignIn({ searchParams }: {
     }
   }
   return <main className="sign-in">
-    <Link className="back-link" href={destination.startsWith("/interview")?"/":destination}>← Back to clause library</Link>
+    <Link className="back-link" href={destination.startsWith("/interview")?"/":destination}>← Back</Link>
     <div className="paper login-card">
       <h1>{register ? "Create an account" : "Sign in to LeaseForms"}</h1>
       <p className="muted">Save private lease interviews, resume them on another device, and discuss clause wording.</p>

@@ -1,7 +1,6 @@
 "use client";
 
 import {useState,type FormEvent} from "react";
-import Link from "next/link";
 import {manageAI} from "../actions";
 import type {AIState,Model} from "./types";
 
@@ -48,7 +47,6 @@ export default function Manager({initial}:{initial:AIState}){
   }
   const rows=state.statements.filter(r=>!month||r.month===month);
   return <main className="shell ai-management">
-    <Link href="/admin">← Clause Library</Link> · <Link href="/admin/fields">Field Library</Link>
     <h1>AI Model Management</h1>
     <nav>{tabs.map((name,i)=><button key={name} aria-pressed={tab===i} onClick={()=>{select(i);show("");}}>{name}</button>)}</nav>
     <p role="status">{busy?"Working…":message}</p>

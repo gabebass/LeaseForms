@@ -1,4 +1,5 @@
 "use client";
+import {protectDraft} from "@/app/draft-guard";
 
 import type {UsageRow,IntakeAvailability} from "@/standard/ai-models";
 import Usage from "./usage";
@@ -57,8 +58,7 @@ export default function InterviewForm({initialUsage,spec,id,title,revision,initi
   useEffect(()=>{
     if(!dirty) return;
     const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=true;};
-    window.addEventListener("beforeunload",warn);
-    return ()=>window.removeEventListener("beforeunload",warn);
+    return protectDraft(warn);
   },[dirty]);
 
   function navigate(id:string){
@@ -140,14 +140,10 @@ export default function InterviewForm({initialUsage,spec,id,title,revision,initi
     </div>;
   }
   return <>
-    <header className="topbar"><div className="topbar-inner">
-      <a href="/" className="brand"><span className="brand-icon">L</span><strong>LeaseForms</strong></a>
-      <div className="account"><a className="back-link" href="/interview">My leases</a>
+    <main className="shell deal">
+      <div className="deal-head"><div className="deal-row"><h1>{title}</h1>
         <button className="primary" disabled={!dirty||saving} onClick={save}>{saving?"Saving...":"Save now"}</button>
       </div>
-    </div></header>
-    <main className="shell deal">
-      <div className="deal-head"><h1>{title}</h1>
         <p role="status">{saving?"Saving to your account...":dirty?"Unsaved changes":"Saved to your account"}</p>
         {error&&<p role="alert">{error}</p>}
         {spec.warnings.map(w=><p key={w} role="alert">{w}</p>)}

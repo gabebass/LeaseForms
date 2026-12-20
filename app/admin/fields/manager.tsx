@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import {protectDraft} from "@/app/draft-guard";
 
 import {useEffect, useState} from "react";
 import {answerSources,libraryError,tree,types,type Model,type Group,type Field} from "@/cloud/feedback/library-model.mjs";
@@ -77,8 +77,7 @@ export default function Manager({initial, field, group, initialTab, revision}:{
   useEffect(()=>{
     if(!modified) return;
     function warn(e:BeforeUnloadEvent){e.preventDefault();e.returnValue=true;}
-    window.addEventListener("beforeunload",warn);
-    return ()=>window.removeEventListener("beforeunload",warn);
+    return protectDraft(warn);
   },[modified]);
 
   async function sync(nextRows?:SharedQuestion[],publishedChange=false) {
@@ -179,12 +178,6 @@ export default function Manager({initial, field, group, initialTab, revision}:{
   const newItem=editingField?"New field":"New group";
   const previous=published.fields.find(x=>x.id===f.id);
   return <>
-    <header className="topbar"><div className="topbar-inner">
-      <a className="brand" href="/"><span className="brand-icon">L</span><strong>LeaseForms</strong></a>
-      <div className="account">
-        <Link className="outline" href="/admin/ai">AI Model Management</Link>
-        <a className="outline" href="/admin">Clause Library</a></div>
-    </div></header>
     <main className="shell admin-shell field-admin shared-library">
       <aside>
         <h1>Field Library</h1>

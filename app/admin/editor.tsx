@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import {protectDraft} from "@/app/draft-guard";
 
 import { useEffect, useState } from "react";
 import type { Variant } from "@/standard/catalog";
@@ -55,8 +55,7 @@ export default function Editor({ groups, selected, initial, name, focus }: {
   useEffect(() => {
     if (!dirty) return;
     const guard = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = true; };
-    window.addEventListener("beforeunload", guard);
-    return () => window.removeEventListener("beforeunload", guard);
+    return protectDraft(guard);
   }, [dirty]);
 
   function choose(next: Variant, source = next.versions[0]) {
@@ -145,15 +144,9 @@ export default function Editor({ groups, selected, initial, name, focus }: {
   if (focus) return content;
 
   return <>
-    <header className="topbar"><div className="topbar-inner">
-      <a href="/" className="brand"><span className="brand-icon">L</span><strong>LeaseForms</strong></a>
-      <div className="account">
-        <Link className="outline" href="/admin/ai">AI Model Management</Link><span>{name}</span><a className="outline" href="/">Clause index</a></div>
-    </div></header>
     <main className="shell admin-shell">
       <aside>
         <h1>Clause Library</h1>
-        <a className="inline library-link" href="/admin/fields">Field Library</a>
         <input type="search" aria-label="Find a clause" placeholder="Find a clause" value={query} onChange={e => setQuery(e.target.value)} />
         <div className="editor-filters">
           <button aria-pressed={!onlyDrafts} onClick={() => setOnlyDrafts(false)}>All {groups.length}</button>

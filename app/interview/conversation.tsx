@@ -1,4 +1,5 @@
 "use client";
+import {protectDraft} from "@/app/draft-guard";
 import type {UsageRow,IntakeAvailability} from "@/standard/ai-models";
 import "./conversation.css";
 import {useState,useRef,useEffect} from "react";
@@ -73,8 +74,7 @@ export default function Conversation(props:Props){
   useEffect(()=>{
     if(!unsaved&&!working)return;
     const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=true;};
-    window.addEventListener("beforeunload",warn);
-    return ()=>window.removeEventListener("beforeunload",warn);
+    return protectDraft(warn);
   },[unsaved,working]);
   async function submit(review?:Review,next?:true,saveDraft=false){
     if(working||locked||reading)return;

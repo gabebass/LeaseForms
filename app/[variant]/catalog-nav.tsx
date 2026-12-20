@@ -9,14 +9,14 @@ import Reader from "./reader";
 
 type Props = {
   variants: Variant[]; viewer?: { name: string; moderator: boolean; editor?: boolean };
-  logout: () => Promise<void>; available: boolean;
+  available: boolean;
 };
 
-export default function Catalog({ variants, viewer, logout, available }: Props) {
+export default function Catalog({ variants, viewer, available }: Props) {
   const pathname = usePathname();
   const params = useSearchParams();
   const current = variants.find(v => "/" + v.slug === pathname);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(params.get("q")??"");
   const [family, setFamily] = useState("");
   const [expanded, setExpanded] = useState(false);
   const search = useRef<HTMLInputElement>(null);
@@ -29,10 +29,13 @@ export default function Catalog({ variants, viewer, logout, available }: Props) 
   const visible = results.filter(v => !family || v.family === family);
   const versionCount = visible.reduce((n,v) => n + v.versions.length, 0);
   const position = visible.findIndex(v => v.slug === current?.slug);
-  const returnTo = pathname + (params.size ? "?" + params.toString() : "");
+  const incoming=params.get("q")??"";
+  useEffect(()=>{
+    if(pathname==="/clauses")setQuery(incoming);
+  },[incoming,pathname]);
   useEffect(() => {
     setExpanded(false);
-    document.title = (current?.title ?? "Clause index") + " | LeaseForms Standard";
+    document.title = (current?.title ?? "Clause library") + " | LeaseForms";
     const active = document.querySelector<HTMLElement>(".library-list [aria-current=page]");
     if (active) active.scrollIntoView({ block: "nearest" });
   }, [current]);
@@ -51,19 +54,10 @@ export default function Catalog({ variants, viewer, logout, available }: Props) 
   const noResults = <div className="empty-state"><strong>No clauses found</strong>
     <button type="button" onClick={reset}>Clear filters</button></div>;
   return <>
-    <header className="topbar"><div className="topbar-inner">
-      <BrowseLink href="/" className="brand"><span className="brand-icon" aria-hidden="true">L</span>
-        <strong>LeaseForms</strong><span className="top-divider" /><span className="brand-section">Standard</span></BrowseLink>
-      <Link className="back-link updates-link" href="/updates" prefetch={false}>Review updates</Link>
-      {viewer ? <form className="account" action={logout}>{viewer.editor && <Link className="primary small" prefetch={false}
-          href={current ? "/admin?clause=" + encodeURIComponent(current.slug) + "&v=" + encodeURIComponent(params.get("v") ?? current.versions[0].number) : "/admin"}>Manage clauses</Link>}
-        <span>{viewer.name}</span><button className="outline small">Sign out</button></form>
-        : <Link prefetch={false} className="outline small" href={"/sign-in?next=" + encodeURIComponent(returnTo)}>Sign in ↗</Link>}
-    </div></header>
     <main className={"shell library " + (current ? "reading" : "browsing")}>
       <aside className="library-rail">
         {current && <div className="rail-tools">
-          <BrowseLink href="/" className="back-link">← Clause index</BrowseLink>
+          <BrowseLink href={query?"/clauses?q="+encodeURIComponent(query):"/clauses"} className="back-link">← Clause library</BrowseLink>
           <button className="outline small mobile-browse" aria-expanded={expanded} aria-controls="filters"
             onClick={() => setExpanded(!expanded)}>{expanded ? "Close" : "Browse clauses"}</button>
         </div>}
@@ -94,6 +88,7 @@ export default function Catalog({ variants, viewer, logout, available }: Props) 
         {current ? <>
           <div className="reader-tools">
             <span>{current.family === current.title ? "Clause library" : current.family}</span>
+            {viewer?.editor&&<Link className="inline" href={"/admin?clause="+encodeURIComponent(current.slug)+"&v="+encodeURIComponent(params.get("v")??current.versions[0].number)}>Manage clause</Link>}
             <nav aria-label="Adjacent clauses">
               {position > 0 && <BrowseLink href={"/" + visible[position - 1].slug}>← Previous</BrowseLink>}
               {position >= 0 && position < visible.length - 1 && <BrowseLink href={"/" + visible[position + 1].slug}>Next →</BrowseLink>}
@@ -101,8 +96,8 @@ export default function Catalog({ variants, viewer, logout, available }: Props) 
           </div>
           <Reader collection={current} viewer={viewer} available={available} />
         </> : <>
-          <div className="index-title"><h1>Clause index</h1>
-            <Link className="primary" href="/interview" prefetch={false}>My leases</Link>
+          <div className="index-title"><h1>Clause library</h1>
+            <Link className="outline" href="/updates">Review updates</Link>
             <p aria-live="polite">{visible.length} {visible.length === 1 ? "clause" : "clauses"} · {versionCount} {versionCount === 1 ? "version" : "versions"}</p>
           </div>
           {!visible.length && noResults}

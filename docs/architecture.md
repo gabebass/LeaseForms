@@ -4,6 +4,10 @@ Planning baseline • 19 December 2026 • Intake implementation reviewed at `eb
 
 This is the master planning document. Use the [development roadmap](distribution.md) for delivery order and acceptance tests, [Standard operations](leaseforms-standard.md) for the deployed library, and [crelease](crelease/README.md) for source evidence and the early schema. This document records product decisions. It grants no approval to publish legal language.
 
+## Document workspace and identity
+
+LeaseForms covers commercial leases and related documents. The primary action is **New document**. A shared header links Home, My documents, Clause library and Integrations. The owner also sees administration. The homepage introduces the workflow and searches the live clause index at `/clauses`. Keep document types separate from their interview engines. A commercial lease is the first available template. Amendments, assignments and assumptions, and subordination, nondisturbance and attornment agreements are planned. Only implemented types can open a workflow. Preserve clause permalinks and private draft links as the catalog expands.
+
 ## Product promise
 
 LeaseForms is an AI-assisted transaction and document preparation platform. A drafter can describe the deal, upload documents or do both. The assistant builds a structured record of what is known, shows the evidence and asks about the gaps. Users can inspect the relevant approved clauses as they answer. Structured forms remain available for guided entry and precise edits at any time.
