@@ -177,7 +177,18 @@ For assisted intake, run `python -m leaseforms.intake.guide --lease` to list unr
 
 ## Managing fields and groups
 
-Sign in as the clause owner and open [Fields and groups](https://leaseforms.vercel.app/admin/fields) from Manage clauses. Search by field, group, shared question or clause version. Use the group editor to move fields, set their order, nest groups and choose a parent condition. A repeating group needs one repeat collection field unless it is empty. Move the fields and subgroups elsewhere before removing a group from the layout. Published IDs are stable. A new field must belong to one group and starts with its ID as its question.
+Sign in as the clause owner and open [Field Library](https://leaseforms.vercel.app/admin/fields) from **Clause Library**. Select a field revision to open its editor. Changes stay in place when switching tabs.
+
+| Tab | What you can change or inspect | Approval scope |
+| --- | --- | --- |
+| Definition | Type, answer choices and group assignment. Historical definitions are read-only. | The entire field and group layout |
+| Question | Shared label and guidance or a specific clause override | The shared question for that field revision, or the full clause draft for an override |
+| Visibility | Published group conditions, dependent questions and the selected clause version's rules | Group conditions use the layout draft. Clause rules use the full clause draft. |
+| Usage & History | Field revisions, question publications and linked clause versions | Read-only |
+
+Use **Groups** to manage the hierarchy, including empty groups. The grouped field list reflects pending layout changes. A new field gets its own shared question after layout approval. Shared question or clause publication can change the references behind a saved layout draft. Save the layout again and review it if prompted.
+
+ Search by field, group, shared question or clause version. Use the group editor to move fields, set their order, nest groups and choose a parent condition. A repeating group needs one repeat collection field unless it is empty. Move the fields and subgroups elsewhere before removing a group from the layout. Published IDs are stable. A new field must belong to one group and starts with its ID as its question.
 
 Save draft captures all pending field and group edits together. Review changes shows proposed definitions, placement and conditions and identifies clause versions that retain the previous field revision. Approval creates a new numbered layout and copies the latest approved shared prompt into each changed field revision. Private prompt drafts remain on their original revision. Bindings on approved clauses stay pinned. Adding a field does not add a merge token to a clause or change assembly. The owner can edit the shared question separately.
 
@@ -185,7 +196,7 @@ The service initializes `standard_library_drafts` and `standard_library_publicat
 
 ## Shared questions
 
-Open **Manage clauses** and select **Shared questions**. **Grouped** follows the published SQL layout and field order. Expand the group headings or search by group, field ID, question text or clause ID. Matching branches open automatically. Draft counts include descendants. **Alphabetical** lists all field IDs in order. Switching views preserves the selection and edits. All revisions remain available regardless of interview conditions. Empty groups are omitted. Reopen the library after publishing layout changes. Save a private draft and review the previous and proposed text, guidance and usage list. Only the owner can approve. A changed draft, base revision or usage list requires another review. Question history retains each publication. To restore earlier text, copy it into a new draft and approve it.
+Select **Question** in the Field Library. Older shared question links open the same field revision here. **Grouped** follows the working layout and field order. Expand the group headings or search by group, field ID, question text or clause ID. Matching branches open automatically. Draft counts include descendants. **Alphabetical** lists all field IDs in order. Switching views preserves the selection and edits. All revisions remain available regardless of interview conditions. Empty groups are omitted. Save a private draft and review the previous and proposed text, guidance and usage list. Only the owner can approve. A changed draft, base revision or usage list requires another review. Question history retains each publication. To restore earlier text, copy it into a new draft and approve it.
 
 Each field revision starts with its existing field ID as the label and no guidance. The latest approved pair applies to every clause version bound to that field revision, including older versions. A local override replaces both values. Edit a question inside a clause to create an override or select **Use shared question** to resume inheritance. Both changes require a new approved clause version. Visibility changes alone keep inheritance intact. Shared approval never republishes clause wording, changes field choices or edits a lease.
 
@@ -197,7 +208,7 @@ Run `node cloud/feedback/question-library.mjs` after the group name migration wi
 
 ## Clause question visibility
 
-In **Manage clauses**, choose a configurable clause and open **Questions**. Choose an existing field, edit its label and guidance, then choose **Always**, **When conditions match** or **Never**. Conditions within a group must all match. Alternative groups let any group match. Only existing elections in this clause can drive a condition. Check the preview for unanswered details and omitted wording, especially after hiding a question. Reset restores the selected question from the base version.
+In **Clause Library**, choose a configurable clause and open **Questions**. Choose an existing field, edit its label and guidance, then choose **Always**, **When conditions match** or **Never**. Conditions within a group must all match. Alternative groups let any group match. Only existing elections in this clause can drive a condition. Check the preview for unanswered details and omitted wording, especially after hiding a question. Reset restores the selected question from the base version.
 
 **Save draft** stores private changes in `standard_clause_drafts.questions`. Review the changes and explicitly approve to publish a new clause version, even for changes to questions alone. Existing versions retain their rules. Optional `prompts` entries contain `label` and `help` under each stable field ID. Changes to field IDs, types, allowed answers and assembly conditions require separate development and review.
 

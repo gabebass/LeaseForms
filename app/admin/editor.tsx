@@ -15,7 +15,9 @@ const date = (value: string) => new Date(value).toLocaleString("en-US", {
 const controls = (text: string) => JSON.stringify(text.match(/\u00ab[^\u00ab\u00bb]*\u00bb|[\u00ab\u00bb]/g) ?? []);
 const tokens = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
 
-export default function Editor({ groups, selected, initial, name }: {
+export default function Editor({ groups, selected, initial, name, focus }: {
+  focus?: { field: string; visibility: boolean; onDirty: (dirty:boolean)=>void; onBusy: (busy:boolean)=>void;
+    onDrafts: (drafts:Registry["drafts"])=>void; published: (id:string)=>Promise<void> };
   groups: Variant[]; selected?: string; initial: Registry; name: string;
 }) {
   const [drafts, setDrafts] = useState(initial.drafts);
@@ -41,6 +43,8 @@ export default function Editor({ groups, selected, initial, name }: {
   const [busy, setBusy] = useState(false);
   const dirty = text !== (draft?.text ?? base.text) ||
     JSON.stringify(rules) !== JSON.stringify(draft?.questions ?? original);
+  const report = focus?.onDirty;
+  useEffect(() => { report?.(dirty); }, [report, dirty]);
   const fields = tokens(base.text);
   const validFields = controls(text) === controls(base.text) && fields.join("|") === tokens(text).join("|") && !/[{}]/.test(text.replace(/\{\w+\}/g,""));
   const changes = review ? compare(readable(base.text), readable(text)) : undefined;
@@ -70,56 +74,37 @@ export default function Editor({ groups, selected, initial, name }: {
     if (busy) return;
     if (action === "discard" && !confirm("Discard this saved draft and any unsaved edits? Approved wording will be preserved.")) return;
     if (action === "approve" && (!review || dirty || !draft)) return;
-    setBusy(true); setError(""); setMessage("");
+    focus?.onBusy(true); setBusy(true); setError(""); setMessage("");
     try {
       const result = await editClause({ action, baseId: base.id, text, original: base.text, questions: rulesChanged || draft?.questions ? rules : null, revision: draft?.revision ?? null });
       if ("error" in result) { setError(result.error); return; }
       const saved = result.data;
       if ("revision" in saved) {
-        setDrafts([saved, ...drafts.filter(d => d.baseId !== base.id)]);
+        const next = [saved, ...drafts.filter(d => d.baseId !== base.id)];
+        setDrafts(next); focus?.onDrafts(next);
         setMessage("Saved privately. Review the changes when ready.");
       } else if ("discarded" in saved) {
-        setDrafts(drafts.filter(d => d.baseId !== base.id)); setText(base.text); setRules(original);
+        const next = drafts.filter(d => d.baseId !== base.id);
+        setDrafts(next); focus?.onDrafts(next); setText(base.text); setRules(original);
         setReview(false); setMessage("Draft discarded.");
       } else if ("id" in saved) {
+        if (focus) { await focus.published(saved.id); return; }
         window.location.replace("/" + group.slug + "?v=" + encodeURIComponent(saved.id.split("@")[1]));
       }
     } catch { setError("Connection interrupted. Check the saved draft before trying again."); }
-    finally { setBusy(false); }
+    finally { setBusy(false); focus?.onBusy(false); }
   }
 
-  return <>
-    <header className="topbar"><div className="topbar-inner">
-      <a href="/" className="brand"><span className="brand-icon">L</span><strong>LeaseForms</strong></a>
-      <div className="account"><span>{name}</span><a className="outline" href="/">Clause index</a></div>
-    </div></header>
-    <main className="shell admin-shell">
-      <aside>
-        <h1>Manage clauses</h1>
-        <a className="inline library-link" href="/admin/fields">Fields and groups</a><br/>
-        <a className="inline library-link" href="/admin/questions">Shared questions</a>
-        <input type="search" aria-label="Find a clause" placeholder="Find a clause" value={query} onChange={e => setQuery(e.target.value)} />
-        <div className="editor-filters">
-          <button aria-pressed={!onlyDrafts} onClick={() => setOnlyDrafts(false)}>All {groups.length}</button>
-          <button aria-pressed={onlyDrafts} onClick={() => setOnlyDrafts(true)}>Drafts {drafts.length}</button>
-        </div>
-        <nav aria-label="Choose clause">{filtered.map(g => <button key={g.slug} disabled={busy}
-          aria-current={g.slug === group.slug ? "page" : undefined} onClick={() => choose(g)}>
-          <small>{g.family}</small>{g.title} {draftFor(g) && <em>Draft</em>}
-        </button>)}{!filtered.length && <p className="muted">No matching clauses.</p>}</nav>
-      </aside>
-      <section className="editor-main">
-        <div className="reader-tools"><span>{group.family}</span><span>{dirty ? "Unsaved changes" : draft ? "Private draft" : "New revision"}</span></div>
-        <h2>{group.title}</h2>
+  const content = (
         <div className="paper editor-paper">
-          <label className="base-choice">Based on
+          {!focus && <label className="base-choice">Based on
             <select value={base.id} disabled={busy || !!draft} onChange={e => choose(group, group.versions.find(v => v.id === e.target.value))}>
               {group.versions.map(v => <option key={v.id} value={v.id}>{v.number} · {v.status}</option>)}
             </select>
-          </label>
+          </label>}
           <code>{base.id}</code>
           {draft && <p className="muted">Saved {date(draft.savedAt)}. This draft stays tied to the selected version.</p>}
-          {!review && configurable && <div className="edit-tabs">
+          {!focus && !review && configurable && <div className="edit-tabs">
             <button aria-pressed={!questionsOpen} onClick={() => setQuestionsOpen(false)}>Wording</button>
             <button aria-pressed={questionsOpen} onClick={() => setQuestionsOpen(true)}>Questions ({Object.keys(base.hotdocs!.fields).length})</button>
           </div>}
@@ -131,8 +116,8 @@ export default function Editor({ groups, selected, initial, name }: {
               <p className="legal">{parts.map((piece,j) => !piece.changed ? <span key={j}>{piece.text}</span>
                 : i ? <ins key={j}>{piece.text}</ins> : <del key={j}>{piece.text}</del>)}</p></div>)}</div>}
             <p className="approval-note">Approval publishes this wording and question configuration as a new public version. New leases use this revision for the matching clause. Existing drafts keep their wording unless the drafter accepts an update.</p>
-          </> : questionsOpen && configurable && rules ?
-            <Questions key={base.id} base={base} text={text} rules={rules} disabled={busy} problem={problem || !validFields ? "Invalid" : ""}
+          </> : (focus || questionsOpen) && configurable && rules ?
+            <Questions focus={focus} key={base.id} base={base} text={text} rules={rules} disabled={busy} problem={problem || !validFields ? "Invalid" : ""}
               update={next => { setRules(next); setMessage(""); setError(""); }} /> : <>
             <label className="wording-label" htmlFor="wording">Clause wording</label>
             {!!fields.length && <p className="muted">Keep these merge fields unchanged {fields.join(", ")}</p>}
@@ -146,7 +131,7 @@ export default function Editor({ groups, selected, initial, name }: {
           <div className="editor-actions">
             {review ? <>
               <button className="outline" disabled={busy} onClick={() => setReview(false)}>Back to editing</button>
-              <button className="primary" disabled={busy || dirty} onClick={() => submit("approve")}>Approve and publish</button>
+              <button className="primary" disabled={busy || dirty} onClick={() => submit("approve")}>{focus ? "Approve and publish clause" : "Approve and publish"}</button>
             </> : <>
               {draft && <button className="discard" disabled={busy} onClick={() => submit("discard")}>Discard draft</button>}
               <button className={draft && !dirty ? "outline" : "primary"} onClick={() => submit("save")}
@@ -155,6 +140,32 @@ export default function Editor({ groups, selected, initial, name }: {
             </>}
           </div>
         </div>
+  );
+  if (focus) return content;
+
+  return <>
+    <header className="topbar"><div className="topbar-inner">
+      <a href="/" className="brand"><span className="brand-icon">L</span><strong>LeaseForms</strong></a>
+      <div className="account"><span>{name}</span><a className="outline" href="/">Clause index</a></div>
+    </div></header>
+    <main className="shell admin-shell">
+      <aside>
+        <h1>Clause Library</h1>
+        <a className="inline library-link" href="/admin/fields">Field Library</a>
+        <input type="search" aria-label="Find a clause" placeholder="Find a clause" value={query} onChange={e => setQuery(e.target.value)} />
+        <div className="editor-filters">
+          <button aria-pressed={!onlyDrafts} onClick={() => setOnlyDrafts(false)}>All {groups.length}</button>
+          <button aria-pressed={onlyDrafts} onClick={() => setOnlyDrafts(true)}>Drafts {drafts.length}</button>
+        </div>
+        <nav aria-label="Choose clause">{filtered.map(g => <button key={g.slug} disabled={busy}
+          aria-current={g.slug === group.slug ? "page" : undefined} onClick={() => choose(g)}>
+          <small>{g.family}</small>{g.title} {draftFor(g) && <em>Draft</em>}
+        </button>)}{!filtered.length && <p className="muted">No matching clauses.</p>}</nav>
+      </aside>
+      <section className="editor-main">
+        <div className="reader-tools"><span>{group.family}</span><span>{dirty ? "Unsaved changes" : draft ? "Private draft" : "New revision"}</span></div>
+        <h2>{group.title}</h2>
+        {content}
         <details className="editor-history"><summary>Publication history</summary>
           {group.versions.map(v => {
             const record = initial.history.find(h => h.id === v.id);

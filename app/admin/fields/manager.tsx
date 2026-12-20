@@ -1,8 +1,11 @@
 "use client";
 
 import {useEffect, useState} from "react";
-import {libraryError,tree,types,type FieldLibrary,type Model,type Group,type Field} from "@/cloud/feedback/library-model.mjs";
-import {editClause} from "../actions";
+import {libraryError,tree,types,type Model,type Group,type Field} from "@/cloud/feedback/library-model.mjs";
+import {editClause, type SharedQuestion} from "../actions";
+import {readFieldContext,type FieldContext} from "./context";
+import {Panels,tabs,type Tab} from "./panels";
+import QuestionBrowser from "../questions/browser";
 import {Review,position} from "./review";
 
 type Mode = "fields" | "groups";
@@ -19,16 +22,24 @@ function swap<T>(list:T[],a:number,b:number){
   return copy;
 }
 
-export default function Manager({initial, field, group}:{initial:FieldLibrary;field?:string;group?:string}){
-  const [library,setLibrary]=useState(initial);
+export default function Manager({initial, field, group, initialTab, revision}:{
+  initial:FieldContext; field?:string; group?:string; initialTab?:string; revision:number;
+}){
+  const [context,setContext]=useState(initial);
+  const {library,questions}=context;
+  const [tab,setTab]=useState<Tab>(initialTab && Object.hasOwn(tabs,initialTab)?initialTab as Tab:"definition");
+  const [rev,setRev]=useState(revision || (!field && initialTab==="question" ? questions.find(q=>q.draft)?.fieldRevision : 0));
+  const [sharedDirty,setSharedDirty]=useState(false);
+  const [localDirty,setLocalDirty]=useState(false);
+  const [refreshError,setRefreshError]=useState(false);
   const {published,draft}=library;
   const saved=draft?.model ?? published;
   const [model,setModel]=useState(saved);
   const {fields,groups}=model;
   const [mode,setMode]=useState<Mode>(group?"groups":"fields");
-  const [selected,select]=useState(group ?? field ?? "Lessor Type");
+  const [selected,select]=useState(group ?? field ?? (initialTab==="question"?questions.find(q=>q.draft)?.id:undefined) ?? "Lessor Type");
   const [query,search]=useState("");
-  const [filter,setFilter]=useState("");
+
   const [adding,add]=useState(false);
   const [newId,setId]=useState("");
   const [newLabel,setLabel]=useState("");
@@ -44,7 +55,14 @@ export default function Manager({initial, field, group}:{initial:FieldLibrary;fi
   const home=(id:string)=>groups.find(x=>x.fields.includes(id))!;
   const revisions=library.versions.filter(v=>v.id===f.id);
   const current=revisions[0];
+  const rows:SharedQuestion[]=[...questions,...fields.filter(x=>!questions.some(q=>q.id===x.id)).map(x=>({
+    ...x,fieldRevision:0,uses:[],draft:null,history:[{label:x.id,help:"",revision:0,publishedAt:""}]
+  }))];
+  const row=rows.find(q=>q.id===f.id&&q.fieldRevision===rev) ?? rows.find(q=>q.id===f.id)!;
+  const historical=!!current && row.fieldRevision!==current.revision;
   const dirty=!equal(model,saved);
+  const panelDirty=sharedDirty||localDirty;
+  const modified=dirty||panelDirty||(adding&&!!(newId||newLabel));
   const changed=!equal(model,published);
   const stale=draft && draft.base!==library.fingerprint;
   const problem=libraryError(model,published);
@@ -54,21 +72,47 @@ export default function Manager({initial, field, group}:{initial:FieldLibrary;fi
   const ordered=tree(groups);
   const sorted=fields.slice().sort((a,b)=>a.id.localeCompare(b.id));
   const matches=(...items:string[])=>items.join(" ").toLowerCase().includes(query.trim().toLowerCase());
-  const filtered=editingField ? sorted.filter(x=>(!filter||home(x.id).id===filter) &&
-    matches(x.id,types[x.type],path(groups,home(x.id)),...library.versions.filter(v=>v.id===x.id).flatMap(v=>[v.label,...v.uses]))) :
-    ordered.filter(x=>matches(x.id,path(groups,x),...x.fields));
+  const filtered=ordered.filter(x=>matches(x.id,path(groups,x),...x.fields));
   useEffect(()=>{
-    if(!dirty) return;
+    if(!modified) return;
     function warn(e:BeforeUnloadEvent){e.preventDefault();e.returnValue=true;}
     window.addEventListener("beforeunload",warn);
     return ()=>window.removeEventListener("beforeunload",warn);
-  },[dirty]);
+  },[modified]);
 
-  function choose(next:Mode,id:string){
+  async function sync(nextRows?:SharedQuestion[],publishedChange=false) {
+    if(nextRows) setContext(old=>({...old,questions:nextRows}));
+    if(!publishedChange)return;
+    try{
+      const fresh=await readFieldContext();
+      if(!fresh)throw Error();
+      // Never replace another tab's draft token under pending layout edits.
+      if(!review) {
+        if(fresh.library.draft?.token!==library.draft?.token || fresh.library.layout!==library.layout) {
+          setRefreshError(true);
+          return;
+        }
+      }
+      setContext(fresh);
+    }catch{setRefreshError(true);}
+  }
+  function url(id:string, view:Tab, version:number){
+    const params=new URLSearchParams({field:id,tab:view});
+    if(version)params.set("rev",String(version));
+    history.replaceState(null,"","/admin/fields?"+params);
+  }
+  function choose(next:Mode,id:string,version=0,created=false){
     if(busy)return;
-    if(next!==mode){search("");setFilter("");}
+    if(next===mode && id===selected && !review && !adding && (next==="groups" || (version||current?.revision||0)===row.fieldRevision))return;
+    if(adding && !created && (newId||newLabel) && !confirm("Leave without adding this item?"))return;
+    if(panelDirty && !confirm("Leave this field and lose unsaved question or clause edits?"))return;
+    setSharedDirty(false);setLocalDirty(false);
+    const view=next==="fields" && next===mode && !adding && !review ? tab : "definition";
+    setTab(view);setRev(version);
+    if(next!==mode)search("");
     setMode(next);select(id);setReview(false);add(false);setMove("");setError("");setNotice("");
-    history.replaceState(null,"","/admin/fields?"+new URLSearchParams({[next==="fields"?"field":"group"]:id}));
+    if(next==="fields")url(id,view,version);
+    else history.replaceState(null,"","/admin/fields?"+new URLSearchParams({group:id}));
   }
   function update(next:Model){
     setModel(next);setError("");setNotice("");
@@ -88,10 +132,11 @@ export default function Manager({initial, field, group}:{initial:FieldLibrary;fi
     update({...model,groups:groups.map(x=>x.id===to?
       {...x,fields:[...x.fields,id],...(collection?{repeatable:true,repeat:id}:{})}:
       x.fields.includes(id)?{...x,fields:x.fields.filter(k=>k!==id),...(x.repeat===id?{repeat:null,repeatable:false}:{})}:x)});
-    setMove("");setFilter("");
+    setMove("");
   }
   function begin(){
-    setId("");setLabel("");setDestination(editingField?filter||home(f.id).id:"");add(true);setError("");setNotice("");setReview(false);
+    if(busy||panelDirty)return;
+    setId("");setLabel("");setDestination(editingField?home(f.id).id:"");add(true);setError("");setNotice("");setReview(false);
   }
   function create(){
     const id=newId.trim();
@@ -108,7 +153,7 @@ export default function Manager({initial, field, group}:{initial:FieldLibrary;fi
       update({fields,groups:tree([...groups,{id,label:newLabel.trim(),fields:[],repeat:null,repeatable:false,
         parent:destination||null,condition:null,expected:null}])});
     }
-    search("");setFilter("");choose(mode,id);
+    search("");choose(mode,id,0,true);
   }
   async function submit(action:"saveFields"|"approveFields"|"discardFields"){
     if(busy || (action==="approveFields"&&(!review||dirty||!draft||stale))) return;
@@ -119,7 +164,11 @@ export default function Manager({initial, field, group}:{initial:FieldLibrary;fi
       if("error" in res){setError(res.error);return;}
       if(!("fields" in res.data))throw Error();
       const next=res.data.fields;
-      setLibrary(next);setModel(next.draft?.model??next.published);setReview(false);setFilter("");setMove("");
+      setContext(old=>({...old,library:next}));setModel(next.draft?.model??next.published);setReview(false);setMove("");
+      if(action==="approveFields"){
+        setRev(0);if(editingField)url(f.id,"definition",0);
+        await sync(undefined,true);
+      }
       setNotice(action==="saveFields"?"Private draft saved.":action==="approveFields"?"Published "+next.layout+".":"Draft discarded.");
     }catch{setError("Could not confirm the result. Refresh to check the saved library.");}
     finally{setBusy(false);}
@@ -131,35 +180,62 @@ export default function Manager({initial, field, group}:{initial:FieldLibrary;fi
   return <>
     <header className="topbar"><div className="topbar-inner">
       <a className="brand" href="/"><span className="brand-icon">L</span><strong>LeaseForms</strong></a>
-      <div className="account"><a className="inline" href="/admin/questions">Shared questions</a>
-        <a className="outline" href="/admin">Manage clauses</a></div>
+      <div className="account">
+        <a className="outline" href="/admin">Clause Library</a></div>
     </div></header>
-    <main className="shell admin-shell field-admin">
+    <main className="shell admin-shell field-admin shared-library">
       <aside>
-        <h1>Fields and groups</h1>
+        <h1>Field Library</h1>
         <div className="editor-filters">
           <button aria-pressed={editingField} onClick={()=>choose("fields",f.id)}>Fields {fields.length}</button>
           <button aria-pressed={!editingField} onClick={()=>choose("groups",editingField?home(f.id).id:g.id)}>Groups {groups.length}</button>
         </div>
-        <input type="search" value={query} aria-label={"Find a "+kind} placeholder={editingField?"Find a field or clause":"Find a group or field"} onChange={e=>search(e.target.value)}/>
-        {editingField&&<select aria-label="Filter by group" value={filter} onChange={e=>setFilter(e.target.value)}>
-          <option value="">All groups</option>{groupOptions}</select>}
-        <button className="outline new-item" disabled={busy} onClick={begin}>+ {newItem}</button>
-        <nav aria-label="Field library">{filtered.map(x=>{
-          const isGroup="label" in x;
-          const original=isGroup?published.groups.find(v=>v.id===x.id):published.fields.find(v=>v.id===x.id);
-          const active=x.id===(editingField?f.id:g.id);
-          return <button key={x.id} disabled={busy} aria-current={active&&!adding&&!review?"page":undefined}
-            style={isGroup?{paddingLeft:12+Math.min(4,path(groups,x).split(" / ").length-1)*12}:undefined}
-            onClick={()=>choose(mode,x.id)}>
-            <small>{isGroup?x.fields.length+" fields"+(x.repeatable?" · Repeats":""):home(x.id).label+" · "+types[x.type]}</small>
-            {isGroup?x.label:x.id}{!original?<em>New</em>:!equal(x,original)&&<em>Edited</em>}
-          </button>;
-        })}{!filtered.length&&<p>No matches.</p>}</nav>
+        <button className="outline new-item" disabled={busy||panelDirty||adding} onClick={begin}>+ {newItem}</button>
+        {editingField?<QuestionBrowser rows={rows} groups={groups} selected={row}
+          choose={q=>{if(q!==row||review||adding)choose("fields",q.id,q.fieldRevision);}} busy={busy}
+          edited={fields.filter(x=>!equal(x,published.fields.find(y=>y.id===x.id))).map(x=>x.id)}
+          openGroup={id=>choose("groups",id)}/> : <>
+          <input type="search" value={query} aria-label="Find a group" placeholder="Find a group or field" onChange={e=>search(e.target.value)}/>
+          <nav aria-label="Field groups">{filtered.map(x=>{
+            const original=published.groups.find(v=>v.id===x.id);
+            return <button key={x.id} disabled={busy} aria-current={x.id===g.id&&!adding&&!review?"page":undefined}
+              style={{paddingLeft:12+Math.min(4,path(groups,x).split(" / ").length-1)*12}}
+              onClick={()=>choose("groups",x.id)}>
+              <small>{x.fields.length} fields{x.repeatable?" - Repeats":""}</small>
+              {x.label}{!original?<em>New</em>:!equal(x,original)&&<em>Edited</em>}
+            </button>;
+          })}{!filtered.length&&<p>No matches.</p>}</nav>
+        </>}
       </aside>
       <section className="editor-main">
-        <div className="reader-tools"><span>{library.layout}</span><span>{dirty?"Unsaved changes":draft?"Private draft":"Published"}</span></div>
+        <div className="reader-tools"><span>Layout {library.layout}</span><span>{dirty?"Layout edits":draft?"Layout draft":"Published layout"}</span></div>
+        {refreshError&&<p role="alert">Publication succeeded. Reload before further edits to see the current versions.</p>}
         <h2>{adding?newItem:review?"Fields and groups":editingField?f.id:g.label}</h2>
+        {editingField&&!adding&&!review&&<>
+          <p className="group-path">{path(groups,home(f.id))} {row.fieldRevision?" / Field v"+row.fieldRevision:" / New field"}</p>
+          <div className="edit-tabs" role="group" aria-label="Field editor">
+            {(Object.keys(tabs) as Tab[]).map(t=><button key={t} aria-pressed={tab===t} disabled={busy} aria-label={tabs[t]}
+              onClick={()=>{setTab(t);url(f.id,t,row.fieldRevision);}}>{tabs[t]}
+              {t==="question"&&(sharedDirty||row.draft)?<em>{sharedDirty?"Edited":"Draft"}</em>:null}
+              {t==="visibility"&&localDirty?<em>Edited</em>:null}
+            </button>)}
+          </div>
+        </>}
+        {editingField&&!adding&&row.fieldRevision>0&&<div hidden={review||tab==="definition"}>
+          <Panels key={JSON.stringify([row.id,row.fieldRevision])} row={row} context={context} tab={tab}
+            group={published.groups.find(x=>x.fields.includes(row.id))!} busy={busy} clauseDirty={localDirty}
+            onBusy={setBusy} onShared={setSharedDirty} onLocal={setLocalDirty}
+            onDrafts={drafts=>setContext(c=>({...c,registry:{...c.registry,drafts}}))}
+            update={sync} editGroup={x=>choose("groups",x.id)}/>
+        </div>}
+        {editingField&&!adding&&!review&&tab!=="definition"&&!row.fieldRevision&&<p className="scope-note">
+          Publish this new field from Definition to create its question and version history.</p>}
+        {historical&&editingField&&!adding&&!review&&tab==="definition"&&<div className="paper editor-paper">
+          <h3>Historical definition / Field v{row.fieldRevision}</h3>
+          <p>{types[row.type]}</p><p>{row.options.join(", ")}</p>
+          <button className="outline" disabled={busy} onClick={()=>choose("fields",f.id)}>Open latest definition</button>
+        </div>}
+        <div hidden={editingField&&!review&&!adding&&(tab!=="definition"||historical)}>
         <div className="paper editor-paper">
           {review?<Review library={library} model={model}/>:adding?
             <fieldset disabled={busy} className="question-form">
@@ -186,16 +262,7 @@ export default function Manager({initial, field, group}:{initial:FieldLibrary;fi
                 value={f.options.join("\n")} onChange={e=>patchField({options:e.target.value.split("\n")})}/></label>}
               <button className="field-link" onClick={()=>choose("groups",home(f.id).id)}>Open {home(f.id).label} →</button>
               {previous&&!equal(previous,f)&&<p className="scope-note">Publishing creates a new field revision for the layout. Existing clauses keep v{current.revision}.</p>}
-              {current?<><section className="scope-note"><h3>Shared question · Field v{current.revision}</h3>
-                <p>{current.label}</p>{current.help&&<p>{current.help}</p>}
-                <a className="inline" href={"/admin/questions?"+new URLSearchParams({field:f.id,rev:String(current.revision)})}>Edit shared question →</a>
-              </section>
-              <h3>Clause references</h3>
-              {revisions.map(v=><details key={v.revision} open={v===current}>
-                <summary>Field v{v.revision} · {types[v.type]} · {v.uses.length} uses</summary>
-                {!!v.options.length&&<p>{v.options.join(" · ")}</p>}
-                {v.uses.map(id=><code className="field-use" key={id}>{id}</code>)}
-              </details>)}</>:<p className="muted">Publish to create this field and its shared question.</p>}
+              {!current&&<p className="muted">Publish to create this field and its shared question.</p>}
               {!previous&&<button className="field-link" onClick={()=>{
                 update({fields:fields.filter(x=>x!==f),groups:groups.map(x=>({...x,fields:x.fields.filter(k=>k!==f.id),
                   ...(x.repeat===f.id?{repeat:null,repeatable:false}:{})}))});choose("groups",home(f.id).id);
@@ -248,18 +315,20 @@ export default function Manager({initial, field, group}:{initial:FieldLibrary;fi
               }}>Remove empty group from layout</button>}
             </fieldset>}
           {draft&&!review&&!adding&&<small className="muted">One private draft covers all fields and groups. Last saved {new Date(draft.saved).toISOString().slice(0,16).replace("T"," ")} UTC.</small>}
+          {panelDirty&&<p className="muted">Save question and clause edits before reviewing the layout.</p>}
           {problem&&!adding&&<p role="alert">{problem}</p>}
           {stale&&<p role="alert">The published library changed. Save again and review the current references.</p>}
           {error&&<p role="alert">{error}</p>}
           <div role="status">{busy?"Saving…":notice}</div>
           {!adding&&<div className="editor-actions">
             {review?<><button className="outline" disabled={busy} onClick={()=>setReview(false)}>Back to editing</button>
-              <button className="primary" disabled={busy||dirty||!!stale} onClick={()=>submit("approveFields")}>Approve and publish</button></>:
+              <button className="primary" disabled={busy||modified||!!stale} onClick={()=>submit("approveFields")}>Approve and publish</button></>:
             <>{draft&&<button className="discard" disabled={busy} onClick={()=>submit("discardFields")}>Discard draft</button>}
-              {dirty&&<button className="outline" disabled={busy} onClick={()=>{if(confirm("Reset all unsaved library changes?")){setModel(saved);setError("");setMove("");setFilter("");}}}>Reset edits</button>}
+              {dirty&&<button className="outline" disabled={busy} onClick={()=>{if(confirm("Reset all unsaved library changes?")){setModel(saved);setError("");setMove("");}}}>Reset edits</button>}
               <button className="primary" disabled={busy||!!problem||!changed||(!dirty&&!stale)} onClick={()=>submit("saveFields")}>Save draft</button>
-              {draft&&<button className="primary" disabled={busy||dirty||!!stale} onClick={()=>{setReview(true);setNotice("");}}>Review changes</button>}</>}
+              {draft&&<button className="primary" disabled={busy||modified||!!stale} onClick={()=>{setReview(true);setNotice("");}}>Review changes</button>}</>}
           </div>}
+        </div>
         </div>
         <details className="editor-history"><summary>Layout history</summary>
           {library.history.map(h=><p key={h.layout}>{h.layout} · {new Date(h.published).toISOString().slice(0,10)}</p>)}

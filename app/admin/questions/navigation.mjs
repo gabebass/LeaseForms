@@ -24,7 +24,7 @@ export function questionNavigation(rows, groups, query, draftsOnly) {
     const path = [...parents, group];
     const names = path.map(g => g.label).join(" / ");
     const questions = group.fields.flatMap(id => byField.get(id) ?? []).filter(q =>
-      [names, q.id, q.history[0].label, q.draft?.label, ...q.uses.map(u => u.id)]
+      [names, q.id, q.type, q.history[0].label, q.draft?.label, ...q.uses.map(u => u.id)]
         .some(value => value?.toLowerCase().includes(term)));
     for (const question of questions) matches.push({ question, path });
     const nested = (children.get(group.id) ?? []).map(child => build(child, path)).filter(node => node.count);

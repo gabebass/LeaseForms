@@ -28,12 +28,13 @@ export function QuestionReview({ original, rules, shared }: { shared?: SharedPro
   })}</div>;
 }
 
-export default function Questions({ base, text, rules, update, disabled, problem }: {
+export default function Questions({ base, text, rules, update, disabled, problem, focus }: {
+  focus?: { field:string; visibility:boolean };
   base: Version; text: string; rules: Visibility; update: (next: Visibility) => void; disabled: boolean; problem: string;
 }) {
   const { fields, visibility: original, shared } = base.hotdocs!;
   const ids = Object.keys(fields);
-  const [id, select] = useState(ids[0]);
+  const [id, select] = useState(focus?.field ?? ids[0]);
   const [preview, showPreview] = useState(false);
   const item = prompt(rules, id, shared);
   const common = shared?.[id];
@@ -57,27 +58,30 @@ export default function Questions({ base, text, rules, update, disabled, problem
     JSON.stringify([original.prompts?.[key],original.when[key]]);
   return <>
     <fieldset disabled={disabled} className="question-form">
-      <label>Question to edit
+      {!focus && <label>Question to edit
         <select value={id} onChange={e => select(e.target.value)}>
           {ids.map(key => <option key={key} value={key}>{fieldId(key)}{changed(key) ? " · Edited" : ""}</option>)}
         </select>
-      </label>
+      </label>}
       <div className="question-info">
         <span>{({ trueFalse: "Yes / No", multipleChoice: "Multiple choice", dialog: "Repeat count", date: "Date", text: "Text", number: "Number" } as Record<string,string>)[fields[id].type] ?? fields[id].type}</span>
         {fields[id].options.length > 0 && <details><summary>Answer choices ({fields[id].options.length})</summary>
           {fields[id].options.join(" · ")}</details>}
         <button disabled={!changed(id)} onClick={() => change(original.when[id], prompt(original, id, shared), !!original.prompts?.[id])}>Reset question</button>
       </div>
+      {!focus?.visibility && <>
       {common && <div className="scope-note">
         <strong>{rules.prompts?.[id] ? "Clause override" : "Shared question v" + common.revision}</strong>
         <p>Editing here changes this clause only. Visibility always belongs to this clause.</p>
-        <a className="inline" href={"/admin/questions?" + new URLSearchParams({ field: common.fieldId, rev: String(common.fieldRevision) })}>Edit shared question</a>
+        {!focus && <a className="inline" href={"/admin/fields?" + new URLSearchParams({ tab:"question", field: common.fieldId, rev: String(common.fieldRevision) })}>Edit shared question</a>}
         {rules.prompts?.[id] && <button onClick={() => change(paths, item, false)}>Use shared question</button>}
       </div>}
       <label>Question text<input maxLength={160} value={item.label}
         onChange={e => change(paths, { ...item, label: e.target.value }, true)} /></label>
       <label>Guidance (optional)<input maxLength={320} placeholder="Help someone answer this question" value={item.help}
         onChange={e => change(paths, { ...item, help: e.target.value }, true)} /></label>
+      </>}
+      {(!focus || focus.visibility) && <>
       <div className="visibility-heading">Show this question</div>
       <div className="visibility-options">{[["always","Always"],["conditional","When conditions match"],["never","Never"]].map(([key, label]) =>
         <button key={key} aria-pressed={key === mode} disabled={key === "conditional" && !parents.length}
@@ -108,6 +112,7 @@ export default function Questions({ base, text, rules, update, disabled, problem
           </section>;
         })}
         {paths.length < 20 && <button onClick={() => change([...paths, first(parents[0])])}>+ Add alternative group</button>}
+      </>}
       </>}
     </fieldset>
     <button className="outline preview-toggle" aria-expanded={preview} onClick={() => showPreview(!preview)}>

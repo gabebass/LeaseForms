@@ -1,85 +1,46 @@
-"use client";
-
-import QuestionBrowser from "./browser";
-import { questionNavigation, type QuestionGroup } from "./navigation.mjs";
-import { useMemo, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { editClause, type SharedQuestion } from "../actions";
 
-const key = (row: SharedQuestion) => row.id + "@" + row.fieldRevision;
-const date = (value: string) => new Date(value).toISOString().slice(0,10);
-
-export default function Library({ initial, field, rev, groups }: {
-  groups: QuestionGroup[];
-  initial: SharedQuestion[]; field?: string; rev?: string;
+export function SharedEditor({ row, onDirty, onBusy, updated }: {
+  row: SharedQuestion; onDirty:(value:boolean)=>void; onBusy:(value:boolean)=>void;
+  updated:(rows:SharedQuestion[], published:boolean)=>Promise<void>;
 }) {
-  const layout = useMemo(() => questionNavigation(initial, groups, "", false).matches, [initial, groups]);
-  const start = initial.find(row => row.id === field && (!rev || row.fieldRevision === Number(rev))) ??
-    initial.find(row => row.draft) ?? layout[0]?.question ?? initial[0];
-  const [rows, setRows] = useState(initial);
-  const [selected, setSelected] = useState(key(start));
+  const start = row;
+  const selected = row.id + "@" + row.fieldRevision;
   const [label, setLabel] = useState((start.draft ?? start.history[0]).label);
   const [help, setHelp] = useState((start.draft ?? start.history[0]).help);
   const [busy, setBusy] = useState(false);
   const [review, setReview] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const row = rows.find(q => key(q) === selected)!;
   const { draft, history: [published], uses } = row;
   const saved = draft ?? published;
   const dirty = label !== saved.label || help !== saved.help;
   const changed = label !== published.label || help !== published.help;
   const affected = uses.filter(use => !use.override).length;
-  const path = layout.find(m => key(m.question) === selected)?.path;
-
-  useEffect(() => {
-    if (!dirty) return;
-    const guard = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = true; };
-    window.addEventListener("beforeunload", guard);
-    return () => window.removeEventListener("beforeunload", guard);
-  }, [dirty]);
-
-  function choose(next: SharedQuestion) {
-    if (busy || (dirty && !confirm("Leave this question and lose unsaved edits?"))) return;
-    const value = next.draft ?? next.history[0];
-    setSelected(key(next)); setLabel(value.label); setHelp(value.help);
-    setNotice(""); setError(""); setReview(false);
-    history.replaceState(null, "", "/admin/questions?" + new URLSearchParams({field:next.id,rev:String(next.fieldRevision)}));
-  }
+  useEffect(() => { onDirty(dirty); }, [onDirty,dirty]);
 
   async function submit(action: "saveQuestion" | "approveQuestion" | "discardQuestion") {
     if (busy || (action === "approveQuestion" && (!draft || dirty || !review))) return;
     if (action === "discardQuestion" && !confirm("Discard this private question draft and unsaved edits?")) return;
-    setBusy(true); setError(""); setNotice("");
+    onBusy(true); setBusy(true); setError(""); setNotice("");
     try {
       const result = await editClause({action, id:row.id, fieldRevision:row.fieldRevision, revision:published.revision,
         token:draft?.token ?? null, label, help, uses});
       if ("error" in result) { setError(result.error); return; }
       if (!("library" in result.data)) throw Error();
-      const next = result.data.library.find(q => key(q) === selected)!;
+      const next = result.data.library.find(q => q.id === row.id && q.fieldRevision === row.fieldRevision)!;
       const value = next.draft ?? next.history[0];
-      setRows(result.data.library); setLabel(value.label); setHelp(value.help); setReview(false);
+      await updated(result.data.library, action === "approveQuestion"); setLabel(value.label); setHelp(value.help); setReview(false);
       setNotice(action === "saveQuestion" ? "Private draft saved." : action === "discardQuestion" ?
         "Draft discarded." : "Published shared question v" + next.history[0].revision + ".");
     } catch { setError("Could not confirm the result. Reload before retrying."); }
-    finally { setBusy(false); }
+    finally { setBusy(false); onBusy(false); }
   }
 
   return <>
-    <header className="topbar"><div className="topbar-inner">
-      <a className="brand" href="/"><span className="brand-icon">L</span><strong>LeaseForms</strong></a>
-      <a className="outline" href="/admin">Manage clauses</a>
-    </div></header>
-    <main className="shell admin-shell shared-library">
-      <aside>
-        <h1>Shared questions</h1>
-        <a className="inline library-link" href={"/admin/fields?field="+encodeURIComponent(row.id)}>Fields and groups</a>
-        <QuestionBrowser rows={rows} groups={groups} selected={row} choose={choose} busy={busy} />
-      </aside>
-      <section className="editor-main">
         <div className="reader-tools"><span>Shared question v{published.revision}</span>
           <span>{dirty ? "Unsaved changes" : draft ? "Private draft" : "Published"}</span></div>
-        {groups.length > 0 && <p className="group-path">{path?.map(g => g.label).join(" / ")}</p>}
-        <h2>{row.id}</h2>
         <div className="paper editor-paper">
           <div className="scope-note">
             <strong>{affected} clause {affected === 1 ? "version inherits" : "versions inherit"} this question</strong>
@@ -109,11 +70,5 @@ export default function Library({ initial, field, rev, groups }: {
             </>}
           </div>
         </div>
-        <details className="editor-history" key={selected}><summary>Question history ({row.history.length})</summary>
-          {row.history.map(h=><p key={h.revision}><strong>v{h.revision} · {h.revision===1 ? "Initial field label" : "Owner approved"} · {date(h.publishedAt)}</strong>
-            <br/>{h.label}<br/>{h.help || "No guidance"}</p>)}
-        </details>
-      </section>
-    </main>
   </>;
 }

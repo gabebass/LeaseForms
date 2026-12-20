@@ -6,7 +6,7 @@ import { editClause } from "./actions";
 import Editor from "./editor";
 import "./editor.css";
 
-export const metadata = { title: "Manage clauses | LeaseForms Standard" };
+export const metadata = { title: "Clause Library | LeaseForms Standard" };
 
 export default async function Admin({ searchParams }: {
   searchParams: Promise<{ clause?: string; v?: string }>;
@@ -15,7 +15,7 @@ export default async function Admin({ searchParams }: {
   if (!viewer) redirect("/sign-in?next=/admin");
   const result = viewer.editor ? await editClause({ action: "list" }) : { error: "This page requires the owner account. If access was just granted, sign out and sign in again." };
   if ("error" in result || !("drafts" in result.data)) return <main className="shell intro">
-    <h1>Manage clauses</h1><p>{"error" in result ? result.error : "Editor unavailable."}</p>
+    <h1>Clause Library</h1><p>{"error" in result ? result.error : "Editor unavailable."}</p>
     <Link className="back-link" href="/">← Clause index</Link></main>;
   const variants = await loadCatalog();
   const { clause, v } = await searchParams;
