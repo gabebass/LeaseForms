@@ -1,3 +1,4 @@
+import {directory} from "./profiles.mjs";
 import { finishAI } from "./usage.mjs";
 import { documentPart } from "./documents.mjs";
 import { randomUUID } from "node:crypto";
@@ -22,6 +23,7 @@ export async function leases(db, request, snapshot = interviewSnapshot) {
   const {owner,operation,id,title,revision,answers} = request ?? {};
   if (typeof owner !== "string" || !/^(account:|google:)[a-zA-Z0-9_-]{1,128}$/.test(owner))
     return failure(403);
+  if(["profiles","profile","saveProfile","removeProfile"].includes(operation))return directory(db,request);
   if(operation==="quota"){
     const {rows}=await db.query(`WITH ${policy}
       SELECT cap, GREATEST(0,cap-CASE WHEN ai_hour=bucket THEN ai_calls ELSE 0 END) AS remaining,

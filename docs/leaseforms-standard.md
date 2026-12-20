@@ -354,3 +354,11 @@ The [OpenAI caching guide](https://developers.openai.com/api/docs/guides/prompt-
 ### Tenant information
 
 Layout lease@3 adds a per-lessee Yes/No question with Always inclusion and places the existing healthcare election once under Tenants. The published layout uses a nonrepeating parent with repeatable lessee details and a separate healthcare subgroup. Existing drafts retain their saved layout. The one-time publication uses the Field Library and shared question revision workflows in a single transaction. Do not rerun on later layouts.
+
+### Reusing parties and preferences
+
+Open My documents > Party profiles & playbooks, or expand that panel in a saved document. Create a landlord or tenant, or use Save from document to capture an existing party. Review notice details and authorized signers. Give playbooks distinct names. Add a property description, guidance and individual preferences. Adding a field from a lease preloads its current answer when available.
+
+In a document choose the profile, optionally choose a playbook and check each preference to copy. Confirm and apply writes the approved values to the current draft. Matching uses the party role and trimmed, case-insensitive legal name. Check the identity before confirming. Duplicate matches are blocked. Existing details and signer lists take priority. Resolve hidden or incompatible fields before retrying. Review guidance and the fields applied under Applied profiles and guidance. Normal AI consent covers applied answers. Unapplied library data and private guidance stay outside prompts.
+
+Cloud SQL party_profiles stores one revision-guarded JSON record per user-owned profile, including up to 50 playbooks and 50 signers. Profile and draft revisions are checked independently. Removing the profile deletes its saved playbooks but leaves transaction copies and application history intact. Verify postgres privileges on party_profiles after installation.

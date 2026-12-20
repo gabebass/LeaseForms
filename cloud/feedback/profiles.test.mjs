@@ -1,0 +1,30 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {randomUUID} from "node:crypto";
+import {PGlite} from "@electric-sql/pglite";
+import {migrate} from "./migrate.mjs";
+import {leases} from "./leases.mjs";
+
+test("profiles isolate users and guard edits, removal and playbooks by revision",async t=>{
+  const db=new PGlite();
+  t.after(()=>db.close());
+  await migrate(db);
+  const schema=readFileSync(new URL("./schema.sql",import.meta.url),"utf8");
+  await db.exec(schema);
+  const id=randomUUID(),a="account:alice",b="google:bob";
+  const profile={name:"Fictional",role:"Lessor",signers:[],books:[{name:"Retail"},{name:"Office"}]};
+  const run=(owner,operation,revision=null)=>leases(db,{owner,operation,revision,id,profile});
+  assert.equal((await run("","profiles")).status,403);
+  const {data:first}=await run(a,"saveProfile");
+  await db.exec(schema);
+  assert.equal((await run(a,"profiles")).data[0].profile.books.length,2);
+  assert.deepEqual((await run(b,"profiles")).data,[]);
+  for(const op of ["profile","saveProfile","removeProfile"])assert.equal((await run(b,op,first.revision)).status,409);
+  assert.equal((await run(b,"saveProfile")).status,409);
+  const {data:second}=await run(a,"saveProfile",first.revision);
+  assert.equal((await run(a,"saveProfile",first.revision)).status,409);
+  assert.equal((await run(a,"removeProfile",first.revision)).status,409);
+  assert.equal((await run(a,"removeProfile",second.revision)).status,200);
+  assert.deepEqual((await run(a,"profiles")).data,[]);
+});

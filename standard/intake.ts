@@ -10,7 +10,7 @@ export type Proposal = {id:string;field:string;value:Value;quote:string;page:num
   status:"pending"|"accepted"|"rejected"|"deferred";final?:Value};
 export type Turn = {id:string;date:string;message:string;source?:Source;proposals:Proposal[];
   shown?:(Topic & {date:string})[];plan?:{key:string;question:string;purpose?:string}[];replyTo?:Topic;response:string;target?:string;question?:string;skipped:number};
-export type Ledger = {draft?:{message:string;source?:Source;date:string};turns:Turn[];decisions:Record<string,string>;
+export type Ledger = {sources?:import('./profiles').Source[];draft?:{message:string;source?:Source;date:string};turns:Turn[];decisions:Record<string,string>;
   events:{date:string;actor:string;proposal:string;action:string;value?:Value;prior?:Value;versions:string[]}[]};
 export type Review = {id:string;action:"accepted"|"rejected"|"deferred";value?:Value};
 export type Input = {message:string;source?:Source;consent:boolean;next?:boolean};

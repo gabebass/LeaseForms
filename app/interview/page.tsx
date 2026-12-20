@@ -7,6 +7,8 @@ import { auth } from "@/auth";
 import { backend, BackendError } from "@/standard/backend";
 import { prepareInterview, type Answers } from "@/standard/interview.mjs";
 import type {Ledger,Original} from "@/standard/intake";
+import Profiles from "./profiles";
+import {listProfiles} from "./profile-actions";
 import InterviewForm from "./form";
 import "./interview.css";
 
@@ -17,14 +19,19 @@ type Lease = {templateName:string;id:string;title:string;updated:string};
 export const maxDuration=60;
 type Draft = {usage:UsageRow[];originals:Original[];intake:Ledger;title:string;revision:string;answers:Answers;snapshot:unknown};
 
-export default async function InterviewPage({searchParams}:{searchParams:Promise<{lease?:string;new?:string}>}) {
-  const {lease,new:kind} = await searchParams;
+export default async function InterviewPage({searchParams}:{searchParams:Promise<{lease?:string;new?:string;profiles?:string}>}) {
+  const {lease,new:kind,profiles} = await searchParams;
   const id = typeof lease==="string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(lease) ? lease : "";
-  const destination=typeof kind==="string"?"/interview?new="+encodeURIComponent(kind):"/interview";
+  const destination=profiles==="1"?"/interview?profiles=1":typeof kind==="string"?"/interview?new="+encodeURIComponent(kind):"/interview";
   const viewer = (await auth())?.standardViewer;
   if (!viewer || !/^(google|account):/.test(viewer.id))
     redirect("/sign-in?next="+encodeURIComponent(id?"/interview?lease="+id:destination));
   const owner = viewer.id;
+  if(profiles==="1"){
+    const [library,snapshot]=await Promise.all([listProfiles(),readStandard<unknown>("/interview")]);
+    return <main className="shell deal"><Link href="/interview">← My documents</Link>
+      <h1>Party profiles</h1><Profiles initial={library} spec={prepareInterview(snapshot)}/></main>;
+  }
   const template=!id&&kind?(await readStandard<Template[]>("/templates")).find(t=>t.code===kind&&t.status==="available"):undefined;
   if(!id&&kind&&!template)redirect("/new?changed=1");
   const off={interview:false,extraction:false};
@@ -73,6 +80,7 @@ export default async function InterviewPage({searchParams}:{searchParams:Promise
     <div className="deal-head deal-row"><h1>My documents</h1>
       <Link className="primary" href="/new">+ New document</Link></div>
     <p>Your drafts are private to this account. Select a document to continue.</p>
+    <Link className="outline" href="/interview?profiles=1" prefetch={false}>Party profiles &amp; playbooks</Link>
     <h2>Saved drafts</h2>
     {!leases.length && <p>No saved drafts yet. Choose New document to begin.</p>}
     {leases.map(item=><Link className="paper" key={item.id} prefetch={false} href={"/interview?lease="+item.id}>

@@ -57,3 +57,16 @@
 .ai-usage { font-size:.86rem; margin: .6rem 0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; max-height:20rem; overflow:auto; }
 .ai-usage summary { cursor:pointer; font-weight:600; padding:.45rem 0; }
 .ai-usage > div { padding:.65rem 0; border-top:1px solid #ccd6d4; line-height:1.55; }
+
+.party-library{margin:20px 0;padding:clamp(14px,3vw,26px);overflow-wrap:anywhere}
+.party-library summary{cursor:pointer;font-size:18px;color:var(--accent);font-weight:650}
+.party-library fieldset{padding:0;border:none;min-width:0;margin:0}
+.party-library label{display:block;font-weight:600;min-width:0;margin:7px 0}
+.party-library input:not([type=checkbox]),.party-library select,.party-library textarea{display:block;box-sizing:border-box;padding:10px;width:100%;min-width:0;border:1px solid var(--line);border-radius:6px;margin-top:6px;font:inherit;font-weight:400;background:white;color:var(--ink)}
+.party-library .pb-line{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin:14px 0}
+.party-library .pb-line label{flex:1 1 190px;margin:0}
+.party-library .pb-book{background:var(--accent-surface);padding:18px;border-radius:10px;margin:16px 0}
+.party-library .pb-notes{white-space:pre-wrap}
+.party-library [role=alert]{color:#893513}
+.party-library [role=status]{color:var(--accent);font-weight:600}
+.party-library button{margin:0}

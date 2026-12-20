@@ -247,3 +247,13 @@ BEGIN
       FOREIGN KEY(template_code,template_revision) REFERENCES document_template_versions(code,revision);
   END IF;
 END $$;
+
+-- User-private reusable party information, independent of lease snapshots.
+CREATE TABLE IF NOT EXISTS party_profiles (
+  id uuid PRIMARY KEY,
+  owner_id text NOT NULL,
+  revision uuid NOT NULL,
+  profile jsonb NOT NULL CHECK (jsonb_typeof(profile)='object'),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS party_profiles_owner ON party_profiles(owner_id);

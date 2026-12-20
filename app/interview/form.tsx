@@ -4,6 +4,7 @@ import {protectDraft} from "@/app/draft-guard";
 
 import type {UsageRow,IntakeAvailability} from "@/standard/ai-models";
 import Quota from "../quota";
+import Profiles from "./profiles";
 import Usage from "./usage";
 import {answerSources} from "@/cloud/feedback/library-model.mjs";
 import Conversation from "./conversation";
@@ -151,6 +152,8 @@ export default function InterviewForm({initialUsage,spec,id,title,revision,initi
         {spec.warnings.map(w=><p key={w} role="alert">{w}</p>)}
       </div>
       <Link className="inline" href={"/compare?lease="+id} target="_blank" prefetch={false}>Compare a Word draft with saved clause versions ↗</Link>
+      <Profiles spec={spec} lease={{id,revision:token.current,answers:view.answers,intake,locked:dirty||saving||working,working:setWorking,
+        applied:result=>{changes.current++;token.current=result.revision;setIntake(result.intake);setAnswers(result.answers);setError("");}}}/>
       <Quota refresh={usage}/>
       <Usage rows={usage}/>
       <div className="intake-switch">
@@ -164,7 +167,7 @@ export default function InterviewForm({initialUsage,spec,id,title,revision,initi
           applied={result=>{token.current=result.revision;setIntake(result.intake);setAnswers(result.answers);setError("");}}/>
       </div>
       {chat?null:!group ? <p className="paper deal-form">No questions are currently visible for this lease.</p> :
-      <div className="deal-columns">
+      <div className="deal-columns" inert={working}>
         <aside>
           <strong>{done} of {total} visible questions answered</strong>
           <progress max={total||1} value={done}/>
