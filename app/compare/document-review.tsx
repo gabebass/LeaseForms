@@ -4,6 +4,8 @@
 import {useMemo,useRef,useState} from "react";
 import {compare} from "@/standard/diff";
 import {analyze,checkReference,type Report,type Group,type Finding} from "@/standard/document-review";
+import {ReviewPanel,Commentary,type Notes} from "./review-panel";
+import {labels} from "@/standard/ai-review";
 import {readWord} from "@/standard/read-word";
 
 function Redline({item:f}:{item:Finding}){
@@ -35,7 +37,8 @@ function exportReport(el:HTMLElement){
   a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 
-function Findings({report}:{report:Report}){
+function Findings({report,lease,lock}:{report:Report;lease?:string;lock:(v:boolean)=>void}){
+  const [notes,save]=useState<Notes>({});
   const [done,setDone]=useState<number[]>([]);
   const content=useRef<HTMLDivElement>(null);
   const all=report.findings.map((item,i)=>({item,i}));
@@ -53,12 +56,15 @@ function Findings({report}:{report:Report}){
       {f.href?<a href={f.href} target="_blank" rel="noreferrer">{f.id} ↗</a>:f.id}
       {f.notes.map((note,n)=><p className="report-note" key={n}>{note}</p>)}
       <Redline item={f}/>
+      {notes[i]&&<Commentary note={notes[i]}/> }
       <small>{done.includes(i)?"Marked reviewed":"Not marked reviewed"}</small>
       <button className="outline" onClick={()=>setDone(done.includes(i)?done.filter(n=>n!==i):[...done,i])}>
         {done.includes(i)?"Reopen":"Mark reviewed"}</button>
     </article>):<p>None identified in the reviewed text.</p>;
   }
-  return <div className="report-result">
+  return <>
+    <ReviewPanel findings={report.findings} lease={lease} notes={notes} save={save} lock={lock}/>
+    <div className="report-result">
     <div className="review-buttons">
       <button className="primary" onClick={()=>exportReport(content.current!)}>Download report</button>
       <button className="outline" onClick={()=>window.print()}>Print / Save PDF</button>
@@ -70,6 +76,11 @@ function Findings({report}:{report:Report}){
       <p>{terms.length} deal term{terms.length===1?"":"s"} · {elections.length} possible election{elections.length===1?"":"s"} · {changes.length} possible deviation{changes.length===1?"":"s"} · {unresolved.length} other passages to verify · {matches.length} wording {matches.length===1?"match":"matches"}</p>
       <p className="report-note"><strong>Manual review required.</strong> This is a text comparison, not a determination of conformity. Check each match, especially repeated parties, free-text values and inferred options. Paragraph references count Word paragraphs, including empty ones. Spacing is normalized. Formatting, automatic numbering and visual objects are not compared.</p>
       <p>Deletions and additions are relative to the selected standard with identified values inserted. Uncertain matches can reflect different options or document structure. Long changes may be highlighted as whole passages.</p>
+      {!!Object.keys(notes).length&&<section className="ai-note">
+        <strong>AI suggestions for {Object.keys(notes).length} of {all.length} findings</strong>
+        <p>These passage-level suggestions may be incorrect. Verify each against the full document. Original categories and review marks are independent.</p>
+        <ul>{Object.entries(notes).map(([key,n])=><li key={key}><a href={"#passage-"+key}>{report.findings[Number(key)].location} · {labels[n.category]}</a> — {n.check}</li>)}</ul>
+      </section>}
       {report.warnings.map((w,i)=><p className="report-note" key={i}>{w}</p>)}
       <nav className="report-stats" aria-label="Report sections">
         {["Deal terms","Standard elections","Deviations","Unverified","Matches","Baseline"].map((s,i)=><a key={s} href={"#review-"+i}>{s}</a>)}
@@ -86,10 +97,10 @@ function Findings({report}:{report:Report}){
       <p>Only clauses marked expected are checked for possible omission. Other absent clauses may be optional or outside the transaction.</p>
       <ul>{report.references.map(r=><li key={r.id}>{r.title} · {r.id} · {r.expected?"Expected":"Library"} · {r.found?"Located":"Not located"}</li>)}</ul>
     </div>
-  </div>;
+  </div></>;
 }
 
-export default function DocumentReview({groups,pins}:{groups:Group[];pins?:string[]}){
+export default function DocumentReview({groups,pins,lease}:{groups:Group[];pins?:string[];lease?:string}){
   const pinned=groups.flatMap(g=>g.versions.filter(v=>pins?.includes(v.id)).map(v=>v.id));
   const [source,file]=useState<File>();
   const [prior,reference]=useState<File>();
@@ -118,7 +129,7 @@ export default function DocumentReview({groups,pins}:{groups:Group[];pins?:strin
   }
   return <>
     <div className="report-config">
-      <p>Upload a Word lease to separate deal terms and approved options from possible changes to standard language. Your files stay in this browser tab. No AI request is made.</p>
+      <p>Upload a Word lease to separate deal terms and approved options from possible changes to standard language. Your files stay in this browser tab. Comparison runs locally. Optional AI review sends only selected passages and comparison details to OpenAI.</p>
       {pins&&<p className="report-note">Saved version references take priority where available. {pinned.length} of {pins.length} are in the approved catalog. Review the baseline below. The saved interview covers only part of the library and does not establish which clauses must appear.</p>}
       <fieldset className="paper" disabled={busy||!!report} key={reset}>
         <label>Draft lease (.docx)<input type="file" accept=".docx" onChange={e=>{file(e.target.files?.[0]);fail("");}}/></label>
@@ -137,8 +148,8 @@ export default function DocumentReview({groups,pins}:{groups:Group[];pins?:strin
         {error&&<p role="alert">{error}</p>}
       </fieldset>
       {report&&<><p>Download an HTML copy or save a PDF before leaving. Review marks stay in this tab.</p>
-        <button className="outline" onClick={()=>{show(undefined);file(undefined);reference(undefined);clear(reset+1);}}>Clear files and report</button></>}
+        <button className="outline" disabled={busy} onClick={()=>{show(undefined);file(undefined);reference(undefined);clear(reset+1);}}>Clear files and report</button></>}
     </div>
-    {report&&<Findings report={report}/>}
+    {report&&<Findings report={report} lease={lease} lock={wait}/>}
   </>;
 }

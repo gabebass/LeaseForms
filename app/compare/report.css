@@ -35,3 +35,15 @@
  .report-result h3,.report-result h4{break-after:avoid}
  .report-result .legal{font-size:11pt}
 }
+
+.ai-panel{padding:20px;margin-block:18px;overflow-wrap:anywhere}
+.ai-panel fieldset{border:0;padding:0;margin:12px 0 0}
+.ai-panel select{max-width:100%;padding:8px}
+.ai-panel input{margin-right:9px}
+.ai-panel button:disabled{opacity:.55}
+.ai-panel .primary{margin-top:14px}
+.ai-choices{max-height:335px;overflow:auto}
+.ai-choices>div{border-top:1px solid var(--line);padding:12px 0}
+.ai-choices details{border:none;padding:0;margin:6px 0 0 24px}
+.ai-choices summary{font-weight:400}
+.ai-note{border-left:3px solid var(--accent);padding:14px;background:#edf5f1;margin:16px 0}

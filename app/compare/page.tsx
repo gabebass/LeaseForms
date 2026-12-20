@@ -7,6 +7,7 @@ import Review from "./review";
 import DocumentReview from "./document-review";
 import "./report.css";
 
+export const maxDuration=90;
 export const metadata={title:"Review by exception | LeaseForms"};
 export default async function ComparePage({searchParams}:{searchParams:Promise<{version?:string;mode?:string;lease?:string}>}){
   const {version,mode,lease}=await searchParams;
@@ -35,6 +36,6 @@ export default async function ComparePage({searchParams}:{searchParams:Promise<{
       <Link href="/compare?mode=clause" aria-current={single?"page":undefined}>Single clause</Link>
     </nav>
     {single?<><p>Choose the standard version the parties used. Match the deal terms and approved options, then check one clause at a time for different wording.</p>
-      <Review groups={groups} initial={version}/></>:<DocumentReview key={lease??"catalog"} groups={groups} pins={pins}/>}
+      <Review groups={groups} initial={version}/></>:<DocumentReview key={lease??"catalog"} lease={lease} groups={groups} pins={pins}/>}
   </main>;
 }

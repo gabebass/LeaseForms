@@ -6,7 +6,7 @@ import type {AIState,Model} from "./types";
 
 const date=(s:string|null)=>s?new Date(s).toISOString().slice(0,16).replace("T"," ")+" UTC":"Not checked";
 const dollars=(n:number|string)=>"$"+(Number(n)/1e9).toFixed(6);
-const labels:Record<string,string>={intake:"Lease interview",extraction:"Document analysis",review:"Review · reserved",drafting:"Drafting · reserved"};
+const labels:Record<string,string>={intake:"Lease interview",extraction:"Document analysis",review:"Review · exception reports",drafting:"Drafting · reserved"};
 const rateLabels=["Input","Cached input","30m write","Output"];
 const rates=(ns:number[])=>ns.map(n=>"$"+n/1000).join(" / ");
 const tabs=["Assignments","Provider rates","Plans","Monthly report","History"];
@@ -54,7 +54,7 @@ export default function Manager({initial}:{initial:AIState}){
       <button onClick={()=>set({...state,key:undefined})}>Hide key</button></aside>}
     <fieldset disabled={busy} key={state.revision}>
     {tab===0&&<section><h2>Task assignments</h2>
-      <p>Changes apply to the next request. Review and drafting are reserved for future workflows.</p>
+      <p>Changes apply to the next request. Review applies to selected passages in exception reports. Drafting is reserved.</p>
       <form onSubmit={submit("assign")}><div className="ai-grid">
       {Object.keys(labels).map(task=><label key={task}>{labels[task]}
         <select name={task} defaultValue={state.tasks.find(t=>t.task===task)?.model??""}>
