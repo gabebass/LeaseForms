@@ -150,6 +150,9 @@ CREATE TABLE IF NOT EXISTS ai_settings (
   singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),
   revision integer NOT NULL DEFAULT 1, checked timestamptz, problem text
 );
+ALTER TABLE ai_settings
+  ADD COLUMN IF NOT EXISTS default_hourly integer NOT NULL DEFAULT 30 CHECK(default_hourly BETWEEN 0 AND 1000000),
+  ADD COLUMN IF NOT EXISTS admin_hourly integer NOT NULL DEFAULT 30 CHECK(admin_hourly BETWEEN 0 AND 1000000);
 INSERT INTO ai_settings(singleton) VALUES(true) ON CONFLICT DO NOTHING;
 INSERT INTO ai_models(model,follow) VALUES ('gpt-6.2-sol',true),('gpt-6.1-terra',true),
   ('gpt-6.3-astra',true),('gpt-4.1-mini',false) ON CONFLICT DO NOTHING;
@@ -174,6 +177,7 @@ CREATE TABLE IF NOT EXISTS commercial_plans (
  per_call bigint NOT NULL CHECK(per_call>=0), per_token bigint NOT NULL CHECK(per_token>=0),
  created timestamptz NOT NULL DEFAULT clock_timestamp()
 );
+ALTER TABLE commercial_plans ADD COLUMN IF NOT EXISTS hourly integer CHECK(channel='web' AND hourly BETWEEN 0 AND 1000000 OR hourly IS NULL);
 CREATE TABLE IF NOT EXISTS commercial_terms (
  id serial PRIMARY KEY, customer text NOT NULL, channel text NOT NULL, plan integer REFERENCES commercial_plans,
  starts timestamptz NOT NULL DEFAULT clock_timestamp(), ends timestamptz,

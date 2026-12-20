@@ -92,7 +92,7 @@ export default function Conversation(props:Props){
         finally{report("");}
       }
       const result=await intakeAction(id,revision,saveDraft?{saveDraft:{message,source:submitted}}:review?{review}:{send:{message,source:submitted,consent,next}});
-      if(result.usage.length)props.onUsage(result.usage);
+      if(result.usage.length||'error' in result)props.onUsage(result.usage);
       if("error" in result){fail(result.error??"Unable to save.");return;}
       applied(result);
       if(!review&&!saveDraft){write("");attach(undefined);showAll(false);}

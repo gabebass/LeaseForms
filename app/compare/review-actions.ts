@@ -52,7 +52,8 @@ export async function reviewPassages(id:string,batch:Parameters<typeof validBatc
     if(reserved)return {error:"Could not verify a complete AI response. Usage may apply. Check your transaction before retrying."};
     if(e instanceof BackendError){
       if(e.status===422)return {error:"No active Review model is available in AI Model Management."};
-      if(e.status===429)return {error:"AI request limit reached. Try again later."};
+      if(e.status===409)return {error:"The selected document changed. Reopen it before reviewing."};
+      if(e.status===429)return {error:"AI request limit reached. Check your balance and reset time above."};
     }
     return {error:"Unable to access this document. Reconnect and try again."};
   }

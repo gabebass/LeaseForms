@@ -9,7 +9,7 @@ const dollars=(n:number|string)=>"$"+(Number(n)/1e9).toFixed(6);
 const labels:Record<string,string>={intake:"Lease interview",extraction:"Document analysis",review:"Review · exception reports",drafting:"Drafting · reserved"};
 const rateLabels=["Input","Cached input","30m write","Output"];
 const rates=(ns:number[])=>ns.map(n=>"$"+n/1000).join(" / ");
-const tabs=["Assignments","Provider rates","Plans","Monthly report","History"];
+const tabs=["Assignments","Provider rates","Plans","Monthly report","History","Request limits"];
 
 function ModelFields({item}:{item?:Model}){
   return <>
@@ -53,6 +53,20 @@ export default function Manager({initial}:{initial:AIState}){
     {state.key&&<aside>Copy this MCP metering key now. It is shown once.<code>{state.key}</code>
       <button onClick={()=>set({...state,key:undefined})}>Hide key</button></aside>}
     <fieldset disabled={busy} key={state.revision}>
+    {tab===5&&<section>
+      <h2>Hourly AI request limits</h2>
+      <p>Each account shares one allowance across documents, interviews, uploads analyzed by AI and review batches. It resets at the top of each hour. A reserved request counts even if the provider fails.</p>
+      <p>Administrator settings take priority over web plans. Leave a plan blank to inherit the default. Zero disables requests. Changes apply immediately and preserve this hour's usage.</p>
+      <form onSubmit={submit("limits")}>
+        <div className="ai-grid">
+          <label>Default per account<input name="standard" type="number" required min={0} max={1000000} defaultValue={state.default_hourly}/></label>
+          <label>Administrators<input name="admin" type="number" required min={0} max={1000000} defaultValue={state.admin_hourly}/></label>
+          {state.plans.filter(p=>p.channel==="web").map(p=><label key={p.id}>{p.name} (#{p.id})
+            <input name={"plan_"+p.id} type="number" min={0} max={1000000} placeholder="Use default" defaultValue={p.hourly??""}/></label>)}
+        </div>
+        <button className="primary">Save request limits</button>
+      </form>
+    </section>}
     {tab===0&&<section><h2>Task assignments</h2>
       <p>Changes apply to the next request. Review applies to selected passages in exception reports. Drafting is reserved.</p>
       <form onSubmit={submit("assign")}><div className="ai-grid">

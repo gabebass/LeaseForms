@@ -24,7 +24,7 @@ test("private drafts keep their published snapshot and reject stale and foreign 
   assert.deepEqual((await run(b,"list")).data,[]);
   assert.equal((await run(b,"open",{id})).status,404);
   assert.equal((await run(b,"save",{id,revision,answers})).status,409);
-  assert.equal((await run(b,"reserveAI",{id,revision})).status,429);
+  assert.equal((await run(b,"reserveAI",{id,revision})).status,409);
   const model="gpt-6.2-sol";
   const {call}=(await run(a,"reserveAI",{id,revision,task:"intake",model})).data;
   assert.ok(call);

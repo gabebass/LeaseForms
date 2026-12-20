@@ -6,11 +6,29 @@ import { interviewSnapshot } from "./interview.mjs";
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const failure = status => ({status,data:{error:"Lease request unavailable"}});
 
+// Resolve the same policy for reads and atomic reservations. Keep counters across plan changes.
+const policy=`policy AS (
+  SELECT date_trunc('hour',now(),'UTC') AS bucket,
+    CASE WHEN EXISTS(SELECT 1 FROM standard_clause_owner WHERE 'account:'||account_id::text=$1)
+      THEN admin_hourly ELSE COALESCE((
+        SELECT p.hourly FROM commercial_terms t JOIN commercial_plans p ON p.id=t.plan AND p.channel=t.channel
+        WHERE t.customer=$1 AND t.channel='web' AND starts<=now() AND (ends IS NULL OR ends>now())
+        ORDER BY starts DESC,t.id DESC LIMIT 1),default_hourly) END AS cap
+  FROM ai_settings
+)`;
+
 // Only the IAM-authenticated web service supplies the verified session subject.
 export async function leases(db, request, snapshot = interviewSnapshot) {
   const {owner,operation,id,title,revision,answers} = request ?? {};
   if (typeof owner !== "string" || !/^(account:|google:)[a-zA-Z0-9_-]{1,128}$/.test(owner))
     return failure(403);
+  if(operation==="quota"){
+    const {rows}=await db.query(`WITH ${policy}
+      SELECT cap, GREATEST(0,cap-CASE WHEN ai_hour=bucket THEN ai_calls ELSE 0 END) AS remaining,
+        bucket+interval '1 hour' AS "resetAt"
+      FROM policy LEFT JOIN (SELECT ai_hour,ai_calls FROM lease_interviews WHERE owner_id=$1 ORDER BY ai_created,id LIMIT 1) c ON true`,[owner]);
+    return {status:200,data:rows[0]};
+  }
   if(operation==="availability"){
     const {rows}=await db.query("SELECT task FROM ai_tasks JOIN ai_models USING(model) WHERE active");
     return {status:200,data:{interview:rows.some(r=>r.task==="intake"),extraction:rows.some(r=>r.task==="extraction")}};
@@ -55,17 +73,17 @@ export async function leases(db, request, snapshot = interviewSnapshot) {
     const call=randomUUID();
     if(typeof revision!=="string" || !uuid.test(revision)) return failure(400);
     // Serialize reservations on one stable row per account across its leases.
-    const result=await db.query(`WITH reserved AS (UPDATE lease_interviews SET
-      ai_calls=CASE WHEN ai_hour=date_trunc('hour',now()) THEN ai_calls+1 ELSE 1 END,
-      ai_hour=date_trunc('hour',now())
+    const result=await db.query(`WITH ${policy}, reserved AS (UPDATE lease_interviews SET
+      ai_calls=CASE WHEN ai_hour=bucket THEN ai_calls+1 ELSE 1 END,
+      ai_hour=bucket FROM policy
       WHERE id=(SELECT id FROM lease_interviews WHERE owner_id=$1 ORDER BY ai_created,id LIMIT 1)
         AND EXISTS (SELECT 1 FROM lease_interviews WHERE owner_id=$1 AND id=$2 AND revision=$3)
-        AND (ai_hour IS DISTINCT FROM date_trunc('hour',now()) OR ai_calls<30)
+        AND cap>0 AND (ai_hour IS DISTINCT FROM bucket OR ai_calls<cap)
       RETURNING ai_calls), logged AS (
         INSERT INTO lease_ai_usage(call_id,lease_id,task,requested,price_id)
         SELECT $4,$2,$5,$6,$7 FROM reserved WHERE $5::text IS NOT NULL
-      ) SELECT ai_calls FROM reserved`,[owner,id,revision,call,task??null,model??null,price?.id??null]);
-    return result.rows.length ? {status:200,data:{ok:true,call,model}} : failure(429);
+      ) SELECT EXISTS(SELECT 1 FROM reserved) AS ok, EXISTS(SELECT 1 FROM lease_interviews WHERE owner_id=$1 AND id=$2 AND revision=$3) AS current_draft`,[owner,id,revision,call,task??null,model??null,price?.id??null]);
+    return result.rows[0].ok ? {status:200,data:{ok:true,call,model}} : failure(result.rows[0].current_draft?429:409);
   }
   if (operation === "open") {
     const {rows} = await db.query(

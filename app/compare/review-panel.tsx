@@ -3,6 +3,7 @@
 import {useState,useMemo} from "react";
 import type {Finding} from "@/standard/document-review";
 import {labels,excerpt,validBatch,limit,type Suggestion} from "@/standard/ai-review";
+import Quota from "../quota";
 import {reviewDocuments,reviewPassages} from "./review-actions";
 
 export type Notes=Record<number,Suggestion & {model:string;at:string}>;
@@ -59,6 +60,7 @@ export function ReviewPanel({findings,lease,notes,save,lock}:{findings:Finding[]
         <button className="outline" onClick={connect}>{docs===undefined?"Set up AI review":"Refresh documents"}</button>
       </>}
       {!!docs?.length&&<>
+        <Quota refresh={busy}/>
         <label>Transaction for AI usage <select value={id} disabled={!!lease||!!Object.keys(notes).length} onChange={e=>{setId(e.target.value);agree(false);}}>
           <option value="">Select a saved document</option>{docs.map(d=><option key={d.id} value={d.id}>{d.title}</option>)}
         </select></label>

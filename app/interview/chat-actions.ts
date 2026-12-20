@@ -133,7 +133,7 @@ async function processIntake(id:string,revision:string,command:Command,receipts:
   }catch(e){
     if(e instanceof BackendError && e.status===409)return {error:conflict};
     if(e instanceof BackendError && e.status===422)return {error:"This AI task is disabled. Use guided entry or contact the owner."};
-    if(e instanceof BackendError && e.status===429)return {error:"AI request limit reached. Retry next hour or continue in the guided form."};
+    if(e instanceof BackendError && e.status===429)return {error:"AI request limit reached. Check the account balance and reset time above or continue in the guided form."};
     return {error:"Could not complete this step. Check your connection and reopen the draft before retrying."};
   }
 }

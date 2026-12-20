@@ -338,3 +338,9 @@ The comparison matches word sequences against approved alternatives, normalizes 
 Choose **Set up AI review** in the generated report. Sign in and select a private document for usage tracking, or follow its comparison link for automatic association. Expand passages to preview draft wording, the candidate baseline with inferred values, terms, elections and uncertainty. Each authorization sends one batch to OpenAI through LeaseForms, up to eight body passages and 24,000 serialized characters. The request excludes original files, filenames, other document parts, saved answers and chat. Review omissions, oversized passages and excluded content manually.
 
 The server reserves the Review assignment and price from SQL. No fallback model is used. Provider usage is recorded even if an answer fails validation. Check **AI usage** in the transaction before retrying. A quotation must occur in the corresponding draft text. Verify the interpretation independently. AI suggestions never approve changes or replace local findings. Download the report to preserve them before leaving the page.
+
+### AI request limits
+
+Open **AI Model Management > Request limits**. Default and administrator allowances start at 30 per UTC clock hour. Each web plan can override the default. Blank inherits and zero blocks reservations. Valid values range from 0 through 1,000,000. The SQL administrator setting takes priority over web plans. Changes use the dashboard revision check and history log. Pricing, payment terms and MCP reads are independent.
+
+One reservation consumes one request across all private documents even if the provider later fails. The interview and comparison panel refresh the account balance after requests, on focus and at the hourly boundary. Guided entry and local comparison require no allowance. Existing counters are preserved on deployment and when limits change.

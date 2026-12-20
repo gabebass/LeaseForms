@@ -36,7 +36,14 @@ export async function aiAdmin(db,{op,revision,values:v={}},owner){
   if(!lock.rows.length)return {status:409,data:{error:"Refresh required"}};
   let key;
   if(op==="check")await refresh(db);
-  else if(op==="assign"){
+  else if(op==="limits"){
+    const valid=n=>typeof n==="string"&&/^(0|[1-9][0-9]{0,6})$/.test(n)&&Number(n)<=1000000;
+    if(!valid(v.standard)||!valid(v.admin))return invalid;
+    const plans=(await db.query("SELECT id FROM commercial_plans WHERE channel='web'")).rows;
+    if(plans.some(({id})=>v["plan_"+id]!==""&&!valid(v["plan_"+id]))||Object.keys(v).length!==plans.length+2)return invalid;
+    await db.query("UPDATE ai_settings SET default_hourly=$1, admin_hourly=$2",[v.standard,v.admin]);
+    for(const {id} of plans)await db.query("UPDATE commercial_plans SET hourly=$1 WHERE id=$2",[v["plan_"+id]||null,id]);
+  }else if(op==="assign"){
     for(const task of tasks){
       if(v[task]!==""&&(!validModel(v[task])||!(await db.query("SELECT 1 FROM ai_models WHERE model=$1 AND active",[v[task]])).rows.length))return invalid;
       await db.query("UPDATE ai_tasks SET model=$2 WHERE task=$1",[task,v[task]||null]);

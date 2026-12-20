@@ -3,6 +3,7 @@ import Link from "next/link";
 import {protectDraft} from "@/app/draft-guard";
 
 import type {UsageRow,IntakeAvailability} from "@/standard/ai-models";
+import Quota from "../quota";
 import Usage from "./usage";
 import {answerSources} from "@/cloud/feedback/library-model.mjs";
 import Conversation from "./conversation";
@@ -150,6 +151,7 @@ export default function InterviewForm({initialUsage,spec,id,title,revision,initi
         {spec.warnings.map(w=><p key={w} role="alert">{w}</p>)}
       </div>
       <Link className="inline" href={"/compare?lease="+id} target="_blank" prefetch={false}>Compare a Word draft with saved clause versions ↗</Link>
+      <Quota refresh={usage}/>
       <Usage rows={usage}/>
       <div className="intake-switch">
         <button className="outline" aria-pressed={chat} disabled={working} onClick={()=>setChat(true)}>Conversation</button>
