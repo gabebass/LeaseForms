@@ -8,12 +8,12 @@ export type Source = {name:string; pages:string[]};
 export type Proposal = {id:string;field:string;value:Value;quote:string;page:number;record?:string;key?:string;scope?:string;recordId?:string;collection?:string;parentId?:string;
   status:"pending"|"accepted"|"rejected"|"deferred";final?:Value};
 export type Turn = {id:string;date:string;message:string;source?:Source;proposals:Proposal[];
-  plan?:{key:string;question:string}[];replyTo?:Topic;response:string;target?:string;question?:string;skipped:number};
-export type Ledger = {turns:Turn[];decisions:Record<string,string>;
+  shown?:(Topic & {date:string})[];plan?:{key:string;question:string;purpose?:string}[];replyTo?:Topic;response:string;target?:string;question?:string;skipped:number};
+export type Ledger = {draft?:{message:string;source?:Source;date:string};turns:Turn[];decisions:Record<string,string>;
   events:{date:string;actor:string;proposal:string;action:string;value?:Value;prior?:Value;versions:string[]}[]};
 export type Review = {id:string;action:"accepted"|"rejected"|"deferred";value?:Value};
 export type Input = {message:string;source?:Source;consent:boolean;next?:boolean};
-export type Topic = {field:string;key?:string;scope?:string;question:string};
+export type Topic = {purpose?:string;field:string;key?:string;scope?:string;question:string};
 export type Candidate = {id:string;title:string;text:string;issues:string[];basis:string};
 
 export function fieldsFor(spec:Interview) {
@@ -125,7 +125,7 @@ export function topic(spec:Interview,answers:Answers,ledger:Ledger):Topic|undefi
   for(const item of plan){
     const t=pool.find(x=>x.key===item.key);
     if(t&&!latest.proposals.some(p=>pendingKey(p)===item.key))
-      return {field:t.field,key:t.key,scope:t.scope,question:item.question};
+      return {field:t.field,key:t.key,scope:t.scope,question:item.question,purpose:"purpose" in item?item.purpose:undefined};
   }
 }
 
@@ -191,7 +191,7 @@ export function proposals(spec:Interview,answers:Answers,input:Input,raw:unknown
   turn.plan=[];
   if(Array.isArray(data.plan))for(const item of data.plan.slice(0,4)){
     const key=clean(item?.target,300),question=clean(item?.question,450);
-    if(question&&key!==skip&&lookup.has(key)&&!turn.plan.some(t=>t.key===key))turn.plan.push({key,question});
+    if(question&&key!==skip&&lookup.has(key)&&!turn.plan.some(t=>t.key===key))turn.plan.push({key,question,purpose:clean(item?.purpose,280)||undefined});
   }
   if(input.next)return turn;
   const norm=(s:string)=>s.replace(/\s+/g," ").trim();

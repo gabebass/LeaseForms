@@ -76,8 +76,9 @@ export default function InterviewForm({spec,id,title,revision,initial,initialInt
     const change=changes.current;
     try {
       const result=await saveLease(id,token.current,view.answers);
-      if ("error" in result) {setError(result.error);return;}
+      if ("error" in result) {setError(result.error??"Unable to save.");return;}
       token.current=result.revision;
+      if(result.intake)setIntake(result.intake);
       setError("");
       if (changes.current===change) setDirty(false);
     } catch {

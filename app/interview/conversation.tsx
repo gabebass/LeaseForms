@@ -4,6 +4,7 @@ import {useState,useRef,useEffect} from "react";
 import type {Answers,Interview} from "@/standard/interview.mjs";
 import {active,candidates,current,display,fieldsFor,topic,duties,type Source,type Ledger,type Proposal,type Turn,type Review} from "@/standard/intake";
 import {intakeAction} from "./chat-actions";
+import History from "./history";
 import {readLOI} from "./upload";
 
 type Props={id:string;revision:string;spec:Interview;ledger:Ledger;answers:Answers;enabled:boolean;
@@ -44,8 +45,9 @@ function ProposalCard({p,turn,props,review,open}:{p:Proposal;turn:Turn;props:Pro
 
 export default function Conversation(props:Props){
   const {id,revision,answers,ledger,spec,enabled,locked,working,setWorking,applied}=props;
-  const [message,write]=useState("");
-  const [source,attach]=useState<Source>();
+  const [message,write]=useState(ledger.draft?.message??"");
+  const [source,attach]=useState<Source|undefined>(ledger.draft?.source);
+  const unsaved=message!==(ledger.draft?.message??"")||JSON.stringify(source)!==JSON.stringify(ledger.draft?.source);
   const [consent,permit]=useState(false);
   const [reading,read]=useState(false);
   const [error,fail]=useState("");
@@ -63,19 +65,19 @@ export default function Conversation(props:Props){
   const linked=ask?new Set(candidates(spec,answers,ask.field,ask.key).map(c=>c.id)).size:0;
   function open(f:string,key?:string){select(f);bind(key);dialog.current?.showModal();dialog.current?.scrollTo(0,0);}
   useEffect(()=>{
-    if(!message&&!source&&!working)return;
+    if(!unsaved&&!working)return;
     const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=true;};
     window.addEventListener("beforeunload",warn);
     return ()=>window.removeEventListener("beforeunload",warn);
-  },[message,source,working]);
-  async function submit(review?:Review,next?:true){
+  },[unsaved,working]);
+  async function submit(review?:Review,next?:true,saveDraft=false){
     if(working||locked||reading)return;
     setWorking(true);fail("");
     try{
-      const result=await intakeAction(id,revision,review?{review}:{send:{message,source,consent,next}});
+      const result=await intakeAction(id,revision,saveDraft?{saveDraft:{message,source}}:review?{review}:{send:{message,source,consent,next}});
       if("error" in result){fail(result.error??"Unable to save.");return;}
       applied(result);
-      if(!review){write("");attach(undefined);showAll(false);}
+      if(!review&&!saveDraft){write("");attach(undefined);showAll(false);}
     }catch{fail("Unable to save. Check your connection before retrying.");}
     finally{setWorking(false);}
   }
@@ -84,9 +86,7 @@ export default function Conversation(props:Props){
       <div className="reader-tools">Lease assistant</div>
       <h2>{latest?"Continue the conversation":"Tell me about the deal"}</h2>
       {!latest&&<p>Describe what you know or attach a letter of intent. You can confirm each term and explore the standard wording before deciding.</p>}
-      {ledger.turns.length>1&&<details><summary>Earlier messages ({ledger.turns.length-1})</summary>
-        {ledger.turns.slice(0,-1).map((t,i)=><div key={t.id}><p className="bubble">{t.source?.name} {t.message}</p>
-          <p>{t.response}</p><small>{ledger.turns[i+1].replyTo?.question}</small></div>)}</details>}
+      <History ledger={ledger}/>
       {latest&&<>
         <p className="bubble">{latest.source?.name} {latest.message}</p>
         <small>AI summary · verify against the source</small>
@@ -94,7 +94,7 @@ export default function Conversation(props:Props){
         {latest.skipped>0&&<p className="attention">{latest.skipped} unsupported or unverified items omitted. Check the source before continuing.</p>}
         {pending.length>0&&<a className="inline" href="#term-review">Review open terms ({pending.length})</a>}
         <div className="next-question" aria-live="polite">
-          {ask?<><small>{[ask.scope,ask.field].filter(Boolean).join(" / ")}</small><p>{ask.question}</p>
+          {ask?<><small>{[ask.scope,ask.field].filter(Boolean).join(" / ")}</small><p>{ask.question}</p>{ask.purpose&&<small>Why this matters · {ask.purpose}</small>}
             {linked?<button className="outline" onClick={()=>open(ask.field,ask.key)}>Review clauses ({linked})</button>:
             <small>No applicable wording is available for this question in the saved layout. Check the guided form or reopen the lease to retry.</small>}</>:
           <p>{pending.length?"Check the proposed terms or tell me more about the deal.":"What would you like to address next? Check the guided form for any remaining questions."}</p>}
@@ -116,8 +116,14 @@ export default function Conversation(props:Props){
           {source.pages.map((s,i)=><p className="excerpt" key={i}>{s||"No text on this page"}</p>)}</details>
           {source.pages.some(s=>!s)&&<p className="attention">Some pages have no readable text. Add missing details manually.</p>}
           <button className="inline" onClick={()=>attach(undefined)}>Remove attachment</button></>}
+        {(unsaved||ledger.draft)&&<div className="draft-note">
+          <button className="outline" disabled={!unsaved||(!message.trim()&&!!message&&!source)}
+            onClick={()=>submit(undefined,undefined,true)}>{!message&&!source?"Clear saved draft":"Save for later"}</button>
+          <small role="status">{unsaved?"Unsent changes. Save the message and extracted text to this lease without sending them to OpenAI.":
+            "Saved for later on "+new Date(ledger.draft!.date).toUTCString()+". This draft has not been sent to OpenAI."}</small>
+        </div>}
         {enabled?<label className="consent"><input type="checkbox" checked={consent} onChange={e=>permit(e.target.checked)}/>
-          <span>I authorize sending my message, extracted text, recent discussion and lease answers to OpenAI for analysis. LeaseForms saves text and decisions with this draft. Only share authorized material. <a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noreferrer">Data handling</a></span></label>:
+          <span>I authorize sending my message, lease answers, saved conversation and relevant text from current and earlier uploads to OpenAI for analysis. LeaseForms saves text and decisions with this draft. Only share authorized material. <a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noreferrer">Data handling</a></span></label>:
           <p className="attention">AI intake awaits server configuration. Use the guided form to save answers. No files will be sent.</p>}
         {enabled&&<button className="outline" disabled={!consent||!!message||!!source}
           onClick={()=>submit(undefined,true)}>{ask?"Ask another question":"Suggest a question"}</button>}{" "}
