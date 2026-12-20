@@ -5,7 +5,7 @@ import { clauseResponse } from "./clauses.mjs";
 export async function interviewSnapshot(db) {
   await db.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
   try {
-    const {rows:[publication]} = await db.query(`SELECT layout_id, interview_inclusion
+    const {rows:[publication]} = await db.query(`SELECT layout_id, interview_inclusion, answer_sources
       FROM standard_library_publications ORDER BY sequence_number DESC LIMIT 1`);
     const layout = publication?.layout_id ?? "lease@1";
     const inclusion = publication?.interview_inclusion ?? {};
@@ -18,9 +18,11 @@ export async function interviewSnapshot(db) {
             FROM standard_question_versions q
             WHERE q.field_id=gf.field_id AND q.field_revision=gf.field_revision
             ORDER BY q.revision DESC LIMIT 1))
+          ELSE '{}'::jsonb END || CASE WHEN $3::jsonb ? field_id THEN
+          jsonb_build_object('answerSource',$3::jsonb->>field_id)
           ELSE '{}'::jsonb END ORDER BY field_position) FILTER(WHERE field_id IS NOT NULL),'[]') AS fields
       FROM standard_grouped_fields gf WHERE layout_id=$1
-      GROUP BY sort_path,group_id,label,parent_id,repeat_field,condition_field,expected ORDER BY sort_path`,[layout,JSON.stringify(inclusion)]);
+      GROUP BY sort_path,group_id,label,parent_id,repeat_field,condition_field,expected ORDER BY sort_path`,[layout,JSON.stringify(inclusion),JSON.stringify(publication?.answer_sources ?? {})]);
     if (!groups.length) throw Error("Missing published interview layout");
     const catalog = await clauseResponse(db,"/catalog");
     const clauses = [];

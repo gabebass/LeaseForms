@@ -6,7 +6,7 @@ import { libraryError, tree } from "./library-model.mjs";
 const reject = status => ({status, data:{error:status}});
 
 async function read(db) {
-  const {rows:history} = await db.query(`SELECT layout_id AS layout, approved_at AS published, interview_inclusion AS inclusion
+  const {rows:history} = await db.query(`SELECT layout_id AS layout, approved_at AS published, interview_inclusion AS inclusion, answer_sources AS sources
     FROM standard_library_publications ORDER BY sequence_number DESC`);
   const layout = history[0]?.layout ?? "lease@1";
   const {rows:versions} = await db.query(`SELECT f.field_id AS id, f.revision, f.field_type AS type, f.options,
@@ -25,11 +25,16 @@ async function read(db) {
   const latest = new Map();
   for (const f of versions) if (!latest.has(f.id)) latest.set(f.id,f);
   const inclusion = history[0]?.inclusion ?? {};
+  const sources = history[0]?.sources ?? {};
   const published = {fields:[...latest.values()].map(({id,type,options})=>
-    Object.hasOwn(inclusion,id) ? {id,type,options,inclusion:inclusion[id]} : {id,type,options}),
+    ({id,type,options,...(Object.hasOwn(inclusion,id) && {inclusion:inclusion[id]}),
+      ...(Object.hasOwn(sources,id) && {answerSource:sources[id]})})),
     groups:rows.map(({revision,...group})=>group)};
   const draft = (await db.query(`SELECT model,token,saved_at AS saved,base FROM standard_library_drafts`)).rows[0] ?? null;
-  const fingerprint = digest(JSON.stringify(Object.keys(inclusion).length ? [layout,versions,rows,inclusion] : [layout,versions,rows]));
+  const parts = [layout,versions,rows];
+  if (Object.keys(inclusion).length || Object.keys(sources).length) parts.push(inclusion);
+  if (Object.keys(sources).length) parts.push(sources);
+  const fingerprint = digest(JSON.stringify(parts));
   return { latest, rows, library:{layout,history,published,versions,fingerprint,draft} };
 }
 
@@ -75,8 +80,9 @@ async function publish(db, state, model, owner) {
         g.expected===null ? null : JSON.stringify(g.expected)]);
   }
   const inclusion = Object.fromEntries(model.fields.filter(f=>f.inclusion).map(f=>[f.id,f.inclusion]));
-  await db.query(`INSERT INTO standard_library_publications(sequence_number,layout_id,approver,token,interview_inclusion)
-    VALUES($1,$2,$3,$4,$5)`,[sequence,layout,owner,library.draft.token,JSON.stringify(inclusion)]);
+  const sources = Object.fromEntries(model.fields.filter(f=>f.answerSource).map(f=>[f.id,f.answerSource]));
+  await db.query(`INSERT INTO standard_library_publications(sequence_number,layout_id,approver,token,interview_inclusion,answer_sources)
+    VALUES($1,$2,$3,$4,$5,$6)`,[sequence,layout,owner,library.draft.token,JSON.stringify(inclusion),JSON.stringify(sources)]);
 }
 
 export async function fieldAdmin(db,body,owner) {

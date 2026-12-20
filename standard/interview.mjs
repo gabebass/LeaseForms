@@ -124,7 +124,7 @@ export function interviewView(spec, input, { evidenced = false } = {}) {
           instances.push({path:at,recordId:row._recordId,questions,subgroups});
       }
       if (collection?.inclusion === "never") return;
-      if (key || instances.length) list.push({id:g.id,label:g.label,repeat:key,path,instances,uses:[...uses]});
+      if (key || instances.length) list.push({...(collection?.answerSource && {answerSource:collection.answerSource}),id:g.id,label:g.label,repeat:key,path,instances,uses:[...uses]});
     }
     for (const g of children.get(null) ?? []) walk(g,input,previous,answers,{},[],0,sections);
     return {sections,answers};

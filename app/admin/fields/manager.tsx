@@ -1,7 +1,7 @@
 "use client";
 
 import {useEffect, useState} from "react";
-import {libraryError,tree,types,type Model,type Group,type Field} from "@/cloud/feedback/library-model.mjs";
+import {answerSources,libraryError,tree,types,type Model,type Group,type Field} from "@/cloud/feedback/library-model.mjs";
 import {editClause, type SharedQuestion} from "../actions";
 import {readFieldContext,type FieldContext} from "./context";
 import {Panels,tabs,type Tab} from "./panels";
@@ -258,6 +258,21 @@ export default function Manager({initial, field, group, initialTab, revision}:{
                 }}>{Object.entries(types).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>
                 <label>Field group<select value={home(f.id).id} onChange={e=>transfer(f.id,e.target.value)}>{groupOptions}</select></label>
               </div>
+              <label>Answer source
+                <select value={f.answerSource ?? "manual"} onChange={e=>{
+                  const next={...f};
+                  if (e.target.value==="manual") delete next.answerSource;
+                  else next.answerSource=e.target.value as Field["answerSource"];
+                  update({...model,fields:fields.map(item=>item===f?next:item)});
+                }}>
+                  {Object.entries(answerSources).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+                </select>
+              </label>
+              <small>{f.answerSource==="calculated" ? "Prefer a verified calculation."
+                : f.answerSource==="profile" ? "Prefer a saved person or organization profile."
+                : f.answerSource==="ai" ? "Prefer a value extracted from a document and confirmed by the drafter."
+                : "Use a value entered by the drafter."} This preference does not fill answers or change visibility.</small>
+              {f.inclusion==="never"&&!f.answerSource&&<p className="scope-note">Manual entry is hidden. Leave this field blank or supply the answer outside the interview.</p>}
               <label>Interview inclusion
                 <select value={f.inclusion ?? "automatic"} onChange={e=>{
                   const next={...f};

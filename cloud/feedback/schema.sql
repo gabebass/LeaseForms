@@ -77,6 +77,11 @@ ALTER TABLE standard_library_publications ADD COLUMN IF NOT EXISTS interview_inc
   NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(interview_inclusion) = 'object'
     AND NOT jsonb_path_exists(interview_inclusion, '$.* ? (@ != "always" && @ != "never")'));
 
+-- Preferred sources are layout policy, not evidence of how an answer was obtained.
+ALTER TABLE standard_library_publications ADD COLUMN IF NOT EXISTS answer_sources jsonb
+  NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(answer_sources) = 'object'
+    AND NOT jsonb_path_exists(answer_sources, 'strict $.* ? (@.type() != "string" || (@ != "profile" && @ != "calculated" && @ != "ai"))'));
+
 CREATE TABLE IF NOT EXISTS lease_interviews (
   id uuid PRIMARY KEY,
   owner_id text NOT NULL,

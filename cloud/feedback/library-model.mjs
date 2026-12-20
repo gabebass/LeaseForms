@@ -3,6 +3,7 @@ const exact = (x, keys) => x && typeof x === "object" && !Array.isArray(x) &&
 const clean = s => typeof s === "string" && s.trim() === s && s.length > 0 && s.length <= 160 &&
   !/[\x00-\x1f{}«»]|hotdocs/i.test(s);
 const unique = values => new Set(values.map(v => v.toLowerCase())).size === values.length;
+export const answerSources = { manual:"Manual", calculated:"Calculated", profile:"Profile", ai:"AI-extracted" };
 export const types = { text:"Text", date:"Date", trueFalse:"Yes / No", multipleChoice:"Multiple choice", dialog:"Repeat collection" };
 
 export function libraryError(model, original) {
@@ -10,9 +11,13 @@ export function libraryError(model, original) {
       !model.groups.length || JSON.stringify(model).length > 160000) return "Check the library size and structure.";
   const fields = new Map(), groups = new Map(), assigned = new Set();
   for (const f of model.fields) {
-    const override = exact(f,"id,inclusion,options,type");
+    if (!f || typeof f!=="object" || Array.isArray(f)) return "Check the field definition.";
+    const override = Object.hasOwn(f,"inclusion");
+    const source = Object.hasOwn(f,"answerSource");
+    if (source && (typeof f.answerSource!=="string" || f.answerSource==="manual" || !Object.hasOwn(answerSources,f.answerSource)))
+      return "Choose a valid answer source.";
     if (override && !["always","never"].includes(f.inclusion)) return "Choose a valid interview inclusion setting.";
-    if ((!override && !exact(f,"id,options,type")) || !clean(f.id) || !/^[A-Za-z0-9]/.test(f.id) ||
+    if (!exact(f,(source?"answerSource,":"")+"id,"+(override?"inclusion,":"")+"options,type") || !clean(f.id) || !/^[A-Za-z0-9]/.test(f.id) ||
       Object.hasOwn(Object.prototype,f.id) || !Object.hasOwn(types,f.type) || !Array.isArray(f.options))
       return "Use a unique field ID starting with a letter or number.";
     if (f.type === "multipleChoice" ? !f.options.length || !f.options.every(clean) || !unique(f.options) : f.options.length)

@@ -1,5 +1,6 @@
 "use client";
 
+import {answerSources} from "@/cloud/feedback/library-model.mjs";
 import {saveLease} from "./actions";
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {interviewView, renderInterviewClause, type Answers, type Interview, type Section,
@@ -92,6 +93,7 @@ export default function InterviewForm({spec,id,title,revision,initial}:{spec:Int
     const choices=q.type==="trueFalse"?["Yes","No"]:q.options;
     return <div className="deal-question" key={q.id}>
       <label>{q.label}
+        {q.answerSource&&<small>Preferred source · {answerSources[q.answerSource]}</small>}
         {q.help&&<small>{q.help}</small>}
         {choices.length?<select aria-label={q.label} value={inputValue(q)} onChange={e=>{
           const v=e.target.value;update(q.path,q.id,q.type==="trueFalse"&&v?v==="Yes":v);
@@ -113,6 +115,7 @@ export default function InterviewForm({spec,id,title,revision,initial}:{spec:Int
     const title=s.label;
     return <div key={s.id} className={root?"":"deal-sub"}>
       {!root&&<h3>{title}</h3>}
+      {s.answerSource&&<small>Preferred source · {answerSources[s.answerSource]}</small>}
       {s.instances.map((r,i)=><div key={r.recordId??i} className={s.repeat?"deal-record":""}>
         {s.repeat&&<div className="deal-row"><strong>{title} · {i+1}</strong>
           <button className="inline" onClick={()=>{

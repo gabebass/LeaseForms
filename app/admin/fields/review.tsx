@@ -1,4 +1,4 @@
-import {types, type Group, type Model, type FieldLibrary} from "@/cloud/feedback/library-model.mjs";
+import {answerSources,types, type Group, type Model, type FieldLibrary} from "@/cloud/feedback/library-model.mjs";
 
 const condition = (g:Group) => g.condition ? g.condition + " is " + String(g.expected) : "Always";
 export function position(groups:Group[], g:Group) {
@@ -20,10 +20,10 @@ export function Review({library, model}:{library:FieldLibrary; model:Model}) {
       const prev=before.fields.find(v=>v.id===f.id);
       const version=library.versions.find(v=>v.id===f.id);
       const sameDefinition=prev && prev.type===f.type && JSON.stringify(prev.options)===JSON.stringify(f.options);
-      if (sameDefinition && prev.inclusion===f.inclusion) return null;
+      if (sameDefinition && prev.inclusion===f.inclusion && prev.answerSource===f.answerSource) return null;
       const show=(v:typeof f)=>[types[v.type], ...v.options, "Interview inclusion / "+
-        (v.inclusion==="always"?"Always":v.inclusion==="never"?"Never":"Automatic")].join(" · ");
-      return <section key={f.id}><h3>{sameDefinition?"Change inclusion":prev?"Revise field":"New field"} · {f.id}</h3>
+        (v.inclusion==="always"?"Always":v.inclusion==="never"?"Never":"Automatic"), "Answer source / "+answerSources[v.answerSource ?? "manual"]].join(" · ");
+      return <section key={f.id}><h3>{sameDefinition?"Change interview settings":prev?"Revise field":"New field"} · {f.id}</h3>
         <div>{prev && <del>{show(prev)}</del>}<ins>{show(f)}</ins></div>
         {sameDefinition && <p>Only the interview layout changes. The field revision stays the same.</p>}
         {f.inclusion==="never"&&<p>Check dependent questions and supply any required value separately.</p>}

@@ -177,6 +177,10 @@ For assisted intake, run `python -m leaseforms.intake.guide --lease` to list unr
 
 ## Managing fields and groups
 
+Under **Field Library > Definition > Answer source**, choose Manual, Calculated, Profile or AI-extracted. Save and approve the layout to apply it to new interviews. Non-manual preferences appear beside visible questions or repeating groups and pass through to assisted intake. A preference does not fetch, calculate, extract or verify an answer. Interview inclusion alone controls whether a prompt is eligible. A Manual field set to Never stays blank in the browser.
+
+The SQL map `standard_library_publications.answer_sources` holds non-default choices by field ID (`calculated`, `profile`, `ai`). An absent entry means Manual. The approved lease@2 layout retains Manual throughout. Both party collections, their names and types, Property Address and State of Property use Always. Matter Number, Attorney Initials and Attorney Facsimile Number use Never. All other 116 fields use Automatic.
+
 Under **Field Library > Definition > Interview inclusion**, choose how to collect a field, save the draft, review the changes and approve the layout.
 
 - **Automatic** asks when a clause references the field and its question is visible.
