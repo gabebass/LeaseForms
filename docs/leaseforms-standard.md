@@ -350,3 +350,7 @@ One reservation consumes one request across all private documents even if the pr
 In AI Model Management, select **Caching**. Filter by month, task or model. Hit rate counts measured requests with any cached tokens. Reuse divides total cache reads by input tokens. The report compares each priced receipt with ordinary input pricing using its saved rates. Net savings equal read tokens times the difference between ordinary and cached rates, less written tokens times the difference between write and ordinary rates. Negative results indicate extra cost. Unpriced requests are excluded from money totals.
 
 The [OpenAI caching guide](https://developers.openai.com/api/docs/guides/prompt-caching/) describes the explicit breakpoint on supported GPT-5.6 and later models. Use the default 30-minute write rate. The application still sends the reference on every turn. Later requests select up to 6,500 serialized characters of prior source excerpts within 24,000 characters of history. Review original documents for omitted context. These limits do not change stored evidence.
+
+### Tenant information
+
+Layout lease@3 adds a per-lessee Yes/No question with Always inclusion and places the existing healthcare election once under Tenants. The published layout uses a nonrepeating parent with repeatable lessee details and a separate healthcare subgroup. Existing drafts retain their saved layout. The one-time publication uses the Field Library and shared question revision workflows in a single transaction. Do not rerun on later layouts.
