@@ -344,3 +344,9 @@ The server reserves the Review assignment and price from SQL. No fallback model 
 Open **AI Model Management > Request limits**. Default and administrator allowances start at 30 per UTC clock hour. Each web plan can override the default. Blank inherits and zero blocks reservations. Valid values range from 0 through 1,000,000. The SQL administrator setting takes priority over web plans. Changes use the dashboard revision check and history log. Pricing, payment terms and MCP reads are independent.
 
 One reservation consumes one request across all private documents even if the provider later fails. The interview and comparison panel refresh the account balance after requests, on focus and at the hourly boundary. Guided entry and local comparison require no allowance. Existing counters are preserved on deployment and when limits change.
+
+### Prompt cache performance
+
+In AI Model Management, select **Caching**. Filter by month, task or model. Hit rate counts measured requests with any cached tokens. Reuse divides total cache reads by input tokens. The report compares each priced receipt with ordinary input pricing using its saved rates. Net savings equal read tokens times the difference between ordinary and cached rates, less written tokens times the difference between write and ordinary rates. Negative results indicate extra cost. Unpriced requests are excluded from money totals.
+
+The [OpenAI caching guide](https://developers.openai.com/api/docs/guides/prompt-caching/) describes the explicit breakpoint on supported GPT-5.6 and later models. Use the default 30-minute write rate. The application still sends the reference on every turn. Later requests select up to 6,500 serialized characters of prior source excerpts within 24,000 characters of history. Review original documents for omitted context. These limits do not change stored evidence.

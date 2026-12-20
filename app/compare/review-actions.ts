@@ -1,5 +1,6 @@
 "use server";
 
+import {explicitCache} from "@/standard/prompt-cache";
 import {auth} from "@/auth";
 import {backend,BackendError} from "@/standard/backend";
 import {instructions,parseReview,schema,validBatch} from "@/standard/ai-review";
@@ -35,6 +36,8 @@ export async function reviewPassages(id:string,batch:Parameters<typeof validBatc
         method:"POST",headers:{Authorization:"Bearer "+process.env.OPENAI_API_KEY,"Content-Type":"application/json"},
         cache:"no-store",redirect:"error",signal:AbortSignal.timeout(50000),
         body:JSON.stringify({model,...(model.startsWith("gpt-6")?{reasoning:{effort:"low"}}:{}),store:false,
+          // One-off excerpts have no reusable prefix worth writing.
+          ...(explicitCache(model)?{prompt_cache_options:{mode:"explicit"}}:{}),
           instructions,input:JSON.stringify(batch),max_output_tokens:5000,
           text:{format:{type:"json_schema",name:"lease_review",strict:true,schema}}})
       });

@@ -11,10 +11,11 @@ function sample(){
   return {turns,draft:{message:"unsent note"},events:[],decisions:{}};
 }
 
-test("complete context includes the first document, older turns and reviewed values only",()=>{
+test("selective context includes the relevant page, older turns and reviewed values only",()=>{
   const ledger=sample();
   const h=historyFor(ledger,"gate",50000);
-  assert.equal(h.partial,false);
+  assert.equal(h.partial,true);
+  assert.ok(!h.entries.some(e=>e.text==="Front"));
   assert.equal(h.turnCount,9);
   assert.equal(h.entries.filter(e=>e.kind==="user").length,9);
   assert.equal(h.entries.find(e=>e.page===2).file,"terms.pdf");
@@ -42,4 +43,16 @@ test("record actual prompts once, with user-facing purpose and scoped identity",
   const list=questions(ledger.turns.at(-1));
   assert.equal(list.length,2);
   assert.equal(list[0].purpose,q.purpose);
+});
+
+test("older attachments stay bounded and unrelated turns omit document passages",()=>{
+  const ledger=sample();
+  ledger.turns[0].source.pages=Array.from({length:30},(_,i)=>"Unit "+i+" "+"x".repeat(1400));
+  const result=historyFor(ledger,"Check page 14 of the LOI",90000);
+  const pages=result.entries.filter(e=>e.kind==="source");
+  assert.ok(pages.some(e=>e.page===14));
+  assert.ok(pages.length<=4);
+  assert.ok(result.partial);
+  assert.ok(!historyFor(ledger,"Is rent final?",90000).entries.some(e=>e.kind==="source"));
+  assert.equal(ledger.turns[0].source.pages.length,30);
 });

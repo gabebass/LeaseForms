@@ -15,11 +15,26 @@ export async function recordRead(db,key,event){
 const invalid={status:422,data:{error:"Invalid configuration"}};
 const tasks=["intake","extraction","review","drafting"];
 const money=s=>typeof s==="string"&&/^\d{1,6}(\.\d{1,6})?$/.test(s)?Math.round(Number(s)*1e9):null;
+// Historical rates are nanodollars per token. Never apply today's price to a past request.
+const cacheReport=`WITH receipts AS (
+  SELECT to_char(started_at AT TIME ZONE 'UTC','YYYY-MM-DD') AS day, task, COALESCE(model,requested) AS model,
+    (metrics->>'input')::bigint AS input, (metrics->>'cached')::bigint AS reads,
+    (metrics->>'written')::bigint AS writes, (metrics->'rates'->>0)::bigint AS base,
+    (metrics->'rates'->>1)::bigint AS hit, (metrics->'rates'->>2)::bigint AS write_rate
+  FROM lease_ai_usage WHERE finished_at IS NOT NULL
+)
+SELECT day,task,model,count(*) AS calls,count(input) AS measured,count(*) FILTER(WHERE reads>0) AS hits,
+  sum(input) AS input,sum(reads) AS reads,sum(writes) AS writes,
+  count(*) FILTER(WHERE base IS NOT NULL AND hit IS NOT NULL AND write_rate IS NOT NULL AND reads IS NOT NULL AND writes IS NOT NULL) AS priced,
+  sum(reads*(base-hit)) FILTER(WHERE write_rate IS NOT NULL AND writes IS NOT NULL) AS discount,
+  sum(writes*(write_rate-base)) FILTER(WHERE hit IS NOT NULL AND reads IS NOT NULL) AS premium
+FROM receipts GROUP BY day,task,model ORDER BY day DESC,task,model`;
+
 async function dashboard(db,key){
   const rows=async sql=>(await db.query(sql)).rows;
   const config=(await rows("SELECT * FROM ai_settings"))[0];
   return {status:200,data:{ai:{...config,key,
-    models:await rows(catalog),tasks:await rows("SELECT * FROM ai_tasks ORDER BY task"),
+    cache:await rows(cacheReport),models:await rows(catalog),tasks:await rows("SELECT * FROM ai_tasks ORDER BY task"),
     history:await rows("SELECT * FROM ai_prices ORDER BY effective DESC"),
     log:await rows("SELECT at,operation,details FROM ai_admin_log ORDER BY id DESC LIMIT 30"),
     plans:await rows("SELECT * FROM commercial_plans ORDER BY id DESC"),

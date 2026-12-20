@@ -70,6 +70,9 @@ test("SQL assignments, rate history, commercial plans and MCP events",async t=>{
   assert.equal((await admin("list")).models.find(m=>m.model===terra).rates[0],2200);
   await refresh(db,async()=>{throw Error("offline");});
   assert.ok((await admin("list")).problem);
+  assert.equal(Number(state.cache[0].measured),2);
+  assert.equal(Number(state.cache[0].discount),0);
+  assert.equal(Number(state.cache[0].premium),0);
   const report=state.statements.find(x=>x.plan===web.id);
   assert.equal(Number(report.charge),13020000000);
   assert.equal(Number(report.cost),2100000);
@@ -105,6 +108,17 @@ test("SQL assignments, rate history, commercial plans and MCP events",async t=>{
   assert.equal((await run("reserveAI",{id,revision:draft.revision})).status,429);
   await admin("limits",{...limits,admin:"5"});
   assert.equal((await quota()).remaining,5);
+  const sample=await reserve();
+  await run("finishAI",{id,call:sample.call,model:terra,status:"completed",usage:{
+    input_tokens:2000,output_tokens:20,input_tokens_details:{cached_tokens:600,cache_write_tokens:1000}}});
+  const cache=(await admin("list")).cache;
+  const total=key=>cache.reduce((n,row)=>n+Number(row[key]),0);
+  assert.equal(total("hits"),1);
+  assert.equal(total("reads"),600);
+  assert.equal(total("writes"),1000);
+  assert.equal(total("discount"),600*(2200-50));
+  assert.equal(total("premium"),1000*(1250-2200));
+  await db.exec("UPDATE lease_interviews SET ai_hour=now()-interval '2 hours'");
   await db.exec("DELETE FROM standard_editor_sessions; DELETE FROM standard_clause_owner");
   assert.equal((await quota()).remaining,1);
   assert.ok((await reserve()).call);

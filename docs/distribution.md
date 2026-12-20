@@ -110,6 +110,8 @@ Verification covers the production build, SQL-backed owner UI at desktop and mob
 
 AI Model Management includes default, administrator and web plan hourly limits. [SQL integration tests](../cloud/feedback/ai-admin.test.mjs) verify precedence, exhaustion, zero limits, plan transitions and reset behavior. The [shared balance display](../app/quota.tsx) covers interviews and document review.
 
+The [caching dashboard](../app/admin/ai/cache-report.tsx) aggregates historical usage by UTC date, model and task. Net provider estimates include read discounts and write premiums. Tests cover breakpoint placement, older models, source selection and historical rate changes. Browser checks exercised a saved upload, follow-ups and the owner dashboard with synthetic usage.
+
 Remaining work includes provider invoice reconciliation, payment collection, subscription lifecycle integration with a payment processor and mandatory authentication and entitlement enforcement for a hosted commercial MCP gateway. Review and drafting remain future AI tasks. Keep private usage and commercial terms out of public clause responses.
 
 ## Document navigation

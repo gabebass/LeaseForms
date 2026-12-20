@@ -1,6 +1,7 @@
 "use client";
 
 import {useState,type FormEvent} from "react";
+import CacheReport from "./cache-report";
 import {manageAI} from "../actions";
 import type {AIState,Model} from "./types";
 
@@ -9,7 +10,7 @@ const dollars=(n:number|string)=>"$"+(Number(n)/1e9).toFixed(6);
 const labels:Record<string,string>={intake:"Lease interview",extraction:"Document analysis",review:"Review · exception reports",drafting:"Drafting · reserved"};
 const rateLabels=["Input","Cached input","30m write","Output"];
 const rates=(ns:number[])=>ns.map(n=>"$"+n/1000).join(" / ");
-const tabs=["Assignments","Provider rates","Plans","Monthly report","History","Request limits"];
+const tabs=["Assignments","Provider rates","Plans","Monthly report","History","Request limits","Caching"];
 
 function ModelFields({item}:{item?:Model}){
   return <>
@@ -53,6 +54,7 @@ export default function Manager({initial}:{initial:AIState}){
     {state.key&&<aside>Copy this MCP metering key now. It is shown once.<code>{state.key}</code>
       <button onClick={()=>set({...state,key:undefined})}>Hide key</button></aside>}
     <fieldset disabled={busy} key={state.revision}>
+    {tab===6&&<CacheReport data={state.cache??[]}/>}
     {tab===5&&<section>
       <h2>Hourly AI request limits</h2>
       <p>Each account shares one allowance across documents, interviews, uploads analyzed by AI and review batches. It resets at the top of each hour. A reserved request counts even if the provider fails.</p>
