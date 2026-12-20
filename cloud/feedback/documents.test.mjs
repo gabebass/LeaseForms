@@ -5,7 +5,8 @@ import {createHash,randomUUID} from "node:crypto";
 import {PGlite} from "@electric-sql/pglite";
 import {migrate} from "./migrate.mjs";
 import {leases} from "./leases.mjs";
-import {documentPart} from "./documents.mjs";
+import {createServer} from "node:http";
+import {cloudStorage,documentPart} from "./documents.mjs";
 
 test("originals require the right lease and owner, complete in order and preserve exact bytes",async t=>{
   const db=new PGlite();
@@ -62,4 +63,19 @@ test("originals require the right lease and owner, complete in order and preserv
     pieces.push(Buffer.from(data.bytes,"base64"));
   }
   assert.deepEqual(Buffer.concat(pieces),body);
+});
+
+test("GCS 308 Resume Incomplete is acknowledged without following redirects",async t=>{
+  const server=createServer((req,res)=>{
+    req.resume();
+    res.writeHead(308,{Range:"bytes=0-524287"});
+    res.end();
+  });
+  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+  const native=global.fetch;
+  t.after(()=>{global.fetch=native;server.close();});
+  global.fetch=(_,init)=>native("http://127.0.0.1:"+server.address().port,init);
+  const url="https://storage.googleapis.com/test";
+  assert.equal(await cloudStorage.write(url,"file",0,600000,Buffer.alloc(524288)),null);
+  await assert.rejects(cloudStorage.write(url,"file",0,600000,Buffer.alloc(256)),"Incorrect range");
 });

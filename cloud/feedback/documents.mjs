@@ -28,7 +28,9 @@ export const cloudStorage={
   async write(url,id,offset,size,data){
     if(new URL(url).origin!==host)throw Error("Unknown storage endpoint");
     const end=offset+data.length-1;
-    const r=await fetch(url,{...options(),method:"PUT",headers:{"Content-Type":"application/octet-stream",
+    // GCS acknowledges each nonfinal chunk with 308 Resume Incomplete.
+    // Read that status without either rejecting it or following redirects.
+    const r=await fetch(url,{...options(),redirect:"manual",method:"PUT",headers:{"Content-Type":"application/octet-stream",
       "Content-Range":"bytes "+offset+"-"+end+"/"+size},body:data});
     if(end+1<size){
       if(r.status!==308||r.headers.get("range")!=="bytes=0-"+end)throw Error("Incomplete transfer");
