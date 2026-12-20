@@ -9,7 +9,7 @@ import {remember} from "@/standard/history";
 async function access(){
   const owner=(await auth())?.standardViewer?.id;
   if(!owner||!/^(account|google):/.test(owner))throw Error("Sign in required");
-  return <T,>(operation:string,data:object={})=>backend<T>("/leases","POST",undefined,{...data,owner,operation});
+  return Object.assign(<T,>(operation:string,data:object={})=>backend<T>("/leases","POST",undefined,{...data,owner,operation}),{owner});
 }
 
 export async function listProfiles(){
@@ -29,7 +29,7 @@ export async function useProfileOnLease(lease:string,revision:string,id:string,v
     const draft=await request<{answers:Answers;revision:string;intake:Ledger;snapshot:unknown}>("open",{id:lease});
     if(version!==saved.revision||draft.revision!==revision)return {error:"Profile or lease changed. Reopen before applying."};
     const spec=prepareInterview(draft.snapshot);
-    const {answers,intake}=applyProfile(spec,draft.answers,draft.intake,saved,choice);
+    const {answers,intake}=applyProfile(spec,draft.answers,draft.intake,saved,choice,request.owner);
     remember(intake,topic(spec,answers,intake));
     if(Buffer.byteLength(JSON.stringify({answers,intake}))>900000)return {error:"Draft size limit reached."};
     const result=await request<{revision:string}>("save",{id:lease,revision,answers,intake});

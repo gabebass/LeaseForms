@@ -1,8 +1,9 @@
 "use client";
-import {useState} from "react";
+import {useEffect,useMemo,useRef,useState} from "react";
+import {createPortal} from "react-dom";
 import type {Interview,Answers} from "@/standard/interview.mjs";
 import type {Ledger} from "@/standard/intake";
-import {address,capture,display,equipment,preferences,roleLabel,applyProfile,type Book,type Profile,type Saved,type Selection} from "@/standard/profiles";
+import {suggestions,address,capture,display,equipment,preferences,roleLabel,applyProfile,type Book,type Profile,type Saved,type Selection} from "@/standard/profiles";
 import {listProfiles,removeProfile,storeProfile,useProfileOnLease} from "./profile-actions";
 
 type Lease={id:string;revision:string;answers:Answers;intake:Ledger;locked:boolean;working:(busy:boolean)=>void;
@@ -95,19 +96,20 @@ function Editor({initial,spec,lease,save,cancel}:{initial:Profile;spec:Interview
   </form>;
 }
 
-function Review({saved,spec,lease,apply}:{saved:Saved;spec:Interview;lease:Lease;apply:(choice:Selection)=>void}){
+function Review({saved,spec,lease,apply,suggestion}:{suggestion?:{index:number;proposal?:string};saved:Saved;spec:Interview;lease:Lease;apply:(choice:Selection)=>void}){
   const p=saved.profile;
-  const [index,pick]=useState(-1);
+  const [index,pick]=useState(suggestion?.index??-1);
   const [keys,select]=useState<string[]>([]);
   const [party,include]=useState(true);
   const book=p.books[index];
-  const choice={party,book:index,fields:keys};
+  const choice={party,book:index,fields:keys,proposal:suggestion?.proposal};
   const current=(key:string)=>equipment.includes(key)?lease.intake.decisions[key]:lease.answers[key];
   let preview,error;
   try{preview=applyProfile(spec,lease.answers,lease.intake,saved,choice);}
   catch(e){error=e instanceof Error?e.message:"Check the saved profile.";}
   return <section className="pb-book">
     <h3>Review for this document</h3>
+    {suggestion?.proposal&&<p>Confirming also accepts the matching {roleLabel[p.role].toLowerCase()} name from the interview. Verify the identity before continuing.</p>}
     <label><input type="checkbox" checked={party} onChange={e=>include(e.target.checked)}/> Add {p.name} or fill missing details for a matching legal name</label>
     <label>Playbook<select value={index} onChange={e=>{pick(Number(e.target.value));select([]);}}>
       <option value={-1}>Profile only</option>{p.books.map((b,i)=><option key={i} value={i}>{b.name} · {b.property}</option>)}
@@ -117,7 +119,8 @@ function Review({saved,spec,lease,apply}:{saved:Saved;spec:Interview;lease:Lease
       <p>Select preferences to apply. Checked values replace existing answers. Unchecked values stay unchanged.</p>
       {Object.entries(book.values).map(([key,v])=>{
         const old=current(key);
-        return <label key={key}><input type="checkbox" checked={keys.includes(key)} onChange={e=>select(e.target.checked?[...keys,key]:keys.filter(k=>k!==key))}/> {key} · {old===undefined?"Unanswered":String(typeof old==="boolean"?display(old):old)} → <strong>{display(v)}</strong></label>;
+        const pending=lease.intake.turns.flatMap(t=>t.proposals).filter(x=>x.field===key&&x.status==="pending");
+        return <label key={key}><input type="checkbox" checked={keys.includes(key)} onChange={e=>select(e.target.checked?[...keys,key]:keys.filter(k=>k!==key))}/> {key} · {old===undefined?"Unanswered":String(typeof old==="boolean"?display(old):old)} → <strong>{display(v)}</strong>{pending.map(x=><small key={x.id}> Pending interview value · {display(x.value)}. Review separately.</small>)}</label>;
       })}
     </>}
     {preview?.kept.length?<p>Unchanged or skipped · {preview.kept.join(", ")}</p>:null}
@@ -129,6 +132,19 @@ function Review({saved,spec,lease,apply}:{saved:Saved;spec:Interview;lease:Lease
 
 export default function Profiles({spec,lease,initial}:{spec:Interview;lease?:Lease;initial?:Saved[]}){
   const [rows,set]=useState(initial);
+  const library=useRef<HTMLDetailsElement>(null);
+  const [host,mount]=useState<HTMLElement|null>(null);
+  const [suggestion,recommend]=useState<{id:string;index:number;proposal?:string}>();
+  const [dismissed,dismiss]=useState<string[]>([]);
+  const latest=lease?.intake.turns.at(-1)?.id;
+  useEffect(()=>{
+    if(!latest)return;
+    mount(document.getElementById("party-suggestions"));
+    let active=true;
+    if(!rows)listProfiles().then(items=>{if(active)set(current=>current??items);}).catch(()=>{});
+    return ()=>{active=false;};
+  },[latest,rows]);
+  const hints=useMemo(()=>lease&&rows&&latest?suggestions(rows,lease.answers,lease.intake):[],[rows,latest,lease?.answers,lease?.intake]);
   const [busy,wait]=useState(false);
   const [message,tell]=useState("");
   const [selected,choose]=useState("");
@@ -142,12 +158,38 @@ export default function Profiles({spec,lease,initial}:{spec:Interview;lease?:Lea
     catch{tell("Could not confirm the change. Check the profile and refresh the list before retrying.");}
     finally{wait(false);}
   }
-  const refresh=()=>run(async()=>{set(await listProfiles());choose("");});
+  const refresh=()=>run(async()=>{set(await listProfiles());recommend(undefined);choose("");});
   const records=(["Lessor","Lessee"] as const).flatMap(role=>((lease?.answers[role+"s"]??[]) as Answers[])
     .map(row=>capture(role,row)).filter(p=>p.name));
   const matches=rows?.filter(({profile:p})=>[p.name,roleLabel[p.role],...p.books.map(b=>b.name+" "+b.property)]
     .join(" ").toLowerCase().includes(query.toLowerCase()))??[];
-  return <details className="party-library paper" open={initial!==undefined} onToggle={e=>{if(e.currentTarget.open&&!rows&&!busy)void refresh();}}>
+  function openSuggestion(row:Saved,index:number,proposal?:string){
+    if(!library.current||edit)return;
+    search("");tell("");choose(row.id);recommend({id:row.id,index,proposal});
+    library.current.open=true;
+    requestAnimationFrame(()=>library.current?.scrollIntoView({block:"start"}));
+  }
+  return <>
+    {host&&!edit&&createPortal(hints.map(({saved:row,location,proposal,options})=>{
+      const p=row.profile;
+      const key=row.revision+":"+latest;
+      if(dismissed.includes(key))return null;
+      const duplicates=hints.filter(h=>h.saved.profile.role===p.role&&h.saved.profile.name===p.name).length>1;
+      return <section className="party-hint" key={row.id}>
+        <strong>Saved {roleLabel[p.role].toLowerCase()} · {p.name}</strong>
+        <small>{location} · {row.profile.address.filter(Boolean).join(", ")}</small>
+        {duplicates&&<p>Multiple profiles share this name. Check the address and signers.</p>}
+        {options.length>1&&<p>Several playbooks match. Choose one to review.</p>}
+        {options.map(({index,reason,score})=><div key={index}>
+          <p>{score>=4?"Property":"Property type"} match · “{reason?.text}” ({reason?.location})</p>
+          <button className="outline" disabled={busy||lease?.locked} onClick={()=>openSuggestion(row,index,proposal)}>Review {p.books[index].name}</button>
+        </div>)}
+        {!options.length&&<>{!!p.books.length&&<p>No clear property match. Choose a playbook manually.</p>}
+          <button className="outline" disabled={busy||lease?.locked} onClick={()=>openSuggestion(row,-1,proposal)}>Review profile</button></>}
+        <button className="inline" onClick={()=>dismiss(old=>[...old,key])}>Dismiss</button>
+      </section>;
+    }),host)}
+    <details ref={library} className="party-library paper" open={initial!==undefined} onToggle={e=>{if(e.currentTarget.open&&!rows&&!busy)void refresh();}}>
     <summary>Party profiles &amp; playbooks</summary>
     <p>Private to your account. Save a landlord or tenant once and reuse their details across documents. Changes here leave prior leases intact.</p>
     <fieldset disabled={busy}>
@@ -161,11 +203,11 @@ export default function Profiles({spec,lease,initial}:{spec:Interview;lease?:Lea
       </div>}
       {edit?<Editor initial={edit.profile} spec={spec} lease={lease} cancel={()=>start(undefined)} save={p=>run(async()=>{
         const item=await storeProfile(edit.row?.id??crypto.randomUUID(),edit.row?.revision??null,p);
-        set([item,...(rows??[]).filter(x=>x.id!==item.id)]);start(undefined);choose(item.id);search("");tell("Profile saved.");
+        set([item,...(rows??[]).filter(x=>x.id!==item.id)]);start(undefined);recommend(undefined);choose(item.id);search("");tell("Profile saved.");
       })}/>:rows&&<>
         {!!rows.length&&<div className="deal-grid">
-          <label>Search profiles<input type="search" value={query} placeholder="Name, playbook or property" onChange={e=>{search(e.target.value);choose("");}}/></label>
-          <label>Saved parties<select value={selected} onChange={e=>{choose(e.target.value);tell("");}}>
+          <label>Search profiles<input type="search" value={query} placeholder="Name, playbook or property" onChange={e=>{search(e.target.value);recommend(undefined);choose("");}}/></label>
+          <label>Saved parties<select value={selected} onChange={e=>{recommend(undefined);choose(e.target.value);tell("");}}>
             <option value="">{matches.length} profiles · Select a party</option>{matches.map(({id,profile:p})=><option key={id} value={id}>{roleLabel[p.role]} · {p.name} ({p.books.length})</option>)}
           </select></label>
         </div>}
@@ -181,12 +223,12 @@ export default function Profiles({spec,lease,initial}:{spec:Interview;lease?:Lea
               await removeProfile(saved.id,saved.revision);set(rows.filter(r=>r.id!==saved.id));choose("");tell("Profile removed.");
             });}}>Delete profile</button>
           </div>
-          {lease&&<Review saved={saved} spec={spec} lease={lease} apply={choice=>run(async()=>{
+          {lease&&<Review key={JSON.stringify(suggestion)} suggestion={suggestion?.id===saved.id?suggestion:undefined} saved={saved} spec={spec} lease={lease} apply={choice=>run(async()=>{
             lease.working(true);
             try{
               const result=await useProfileOnLease(lease.id,lease.revision,saved.id,saved.revision,choice);
               if("error" in result){tell(result.error??"Unable to apply.");return;}
-              lease.applied(result);choose("");tell("Applied and saved to this document.");
+              lease.applied(result);recommend(undefined);choose("");tell("Applied and saved to this document.");
             }finally{lease.working(false);}
           })}/>}
         </div>}
@@ -199,5 +241,5 @@ export default function Profiles({spec,lease,initial}:{spec:Interview;lease?:Lea
         <p className="pb-notes">{s.notes}</p><small>{s.date.slice(0,16).replace("T"," ")} UTC · {s.fields.join(", ")||"Reference only"}</small>
       </div>)}
     </details>}
-  </details>;
+  </details></>;
 }

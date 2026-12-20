@@ -8,7 +8,7 @@ export type Original = {id:string;name:string;size:number;sha256:string;saved:st
 export type Source = {name:string; pages:string[];originalId?:string};
 export type Proposal = {id:string;field:string;value:Value;quote:string;page:number;record?:string;key?:string;scope?:string;recordId?:string;collection?:string;parentId?:string;
   status:"pending"|"accepted"|"rejected"|"deferred";final?:Value};
-export type Turn = {id:string;date:string;message:string;source?:Source;proposals:Proposal[];
+export type Turn = {property?:import("./profiles").PropertyClue[];id:string;date:string;message:string;source?:Source;proposals:Proposal[];
   shown?:(Topic & {date:string})[];plan?:{key:string;question:string;purpose?:string}[];replyTo?:Topic;response:string;target?:string;question?:string;skipped:number};
 export type Ledger = {sources?:import('./profiles').Source[];draft?:{message:string;source?:Source;date:string};turns:Turn[];decisions:Record<string,string>;
   events:{date:string;actor:string;proposal:string;action:string;value?:Value;prior?:Value;versions:string[]}[]};

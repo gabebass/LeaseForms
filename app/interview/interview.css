@@ -70,3 +70,8 @@
 .party-library [role=alert]{color:#893513}
 .party-library [role=status]{color:var(--accent);font-weight:600}
 .party-library button{margin:0}
+
+.party-hint{padding:16px;margin:14px 0;border-left:3px solid var(--accent);background:var(--accent-surface);overflow-wrap:anywhere}
+.party-hint small,.party-library label small{display:block;margin:6px 0;color:var(--soft)}
+.party-hint button{margin:6px 10px 0 0}
+.party-library{scroll-margin-top:20px}
