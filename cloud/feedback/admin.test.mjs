@@ -1,4 +1,6 @@
 import { migrateQuestions } from "./question-library.mjs";
+import { interviewSnapshot } from "./interview.mjs";
+import { prepareInterview, interviewView } from "../../standard/interview.mjs";
 import { migrateGroups } from "./field-groups.mjs";
 import { migrateFields } from "./fields.mjs";
 import { test } from "node:test";
@@ -125,6 +127,11 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   const model = structuredClone(originalFields.published);
   const change = {action:"saveFields",token:null,model,base:originalFields.fingerprint};
   assert.equal((await call(change)).status,422);
+  const prior = prepareInterview(await interviewSnapshot(db));
+  const initials = model.fields.find(f=>f.id==="Attorney Initials");
+  initials.inclusion="invalid";
+  assert.equal((await call(change)).status,422);
+  initials.inclusion="never";
   const transaction = model.groups.find(g=>g.id==="transaction");
   transaction.parent="transaction";
   assert.equal((await call(change)).status,422);
@@ -133,7 +140,7 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   entity.expected="Impossible";
   assert.equal((await call(change)).status,422);
   entity.expected="Entity";
-  model.fields.push({id:"File reference",type:"text",options:[]});
+  model.fields.push({id:"File reference",type:"text",options:[],inclusion:"always"});
   model.groups.push({id:"references",label:"References",parent:"transaction",repeatable:false,
     repeat:null,condition:"Preparer is Attorney",expected:true,fields:["File reference"]});
   const matter = model.fields.find(f=>f.id==="Matter Number");
@@ -145,6 +152,10 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   assert.equal((await call(change)).status,409);
   const token = saved.data.fields.draft.token;
   const approval = {...change,action:"approveFields",token};
+  assert.equal((await interviewSnapshot(db)).layout,prior.layout);
+  initials.inclusion="always";
+  assert.equal((await call(approval)).status,409);
+  initials.inclusion="never";
   assert.equal((await call({...approval,base:"stale"})).status,409);
   transaction.label="Different";
   assert.equal((await call(approval)).status,409);
@@ -154,6 +165,27 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   const updated = result.data.fields;
   assert.equal(updated.layout,"lease@2");
   assert.equal(updated.draft,null);
+  assert.equal(updated.published.fields.find(f=>f.id===initials.id).inclusion,"never");
+  assert.equal(updated.versions.find(f=>f.id===initials.id).revision,1);
+  const spec = prepareInterview(await interviewSnapshot(db));
+  const inputs = {"Attorney Initials":"AB","Preparer is Attorney":true,"File reference":"123"};
+  assert.equal(interviewView(prior,{"Attorney Initials":"AB"}).answers["Attorney Initials"],"AB");
+  assert.equal(interviewView(spec,inputs).answers["Attorney Initials"],undefined);
+  assert.equal(interviewView(spec,inputs,{evidenced:true}).answers["Attorney Initials"],"AB");
+  assert.equal(interviewView(spec,inputs).answers["File reference"],"123");
+  assert.equal(interviewView(spec,{...inputs,"Preparer is Attorney":false}).answers["File reference"],undefined);
+  const sharedFile = await get("File reference");
+  const fileDraft = {action:"saveQuestion",id:sharedFile.id,fieldRevision:1,revision:1,token:null,
+    label:"Client reference",help:"Use the file number."};
+  await call(fileDraft);
+  const fileToken = (await get(sharedFile.id)).draft.token;
+  assert.equal((await call({...fileDraft,action:"approveQuestion",token:fileToken,uses:[]})).status,200);
+  const refreshed = prepareInterview(await interviewSnapshot(db));
+  const fileQuestion = interviewView(refreshed,inputs).sections.find(g=>g.id==="transaction")
+    .instances[0].subgroups.find(g=>g.id==="references").instances[0].questions[0];
+  assert.equal(fileQuestion.label,"Client reference");
+  assert.equal(fileQuestion.help,fileDraft.help);
+  assert.deepEqual(fileQuestion.uses,[]);
   assert.equal(updated.versions.find(f=>f.id===matter.id).label,"Case number");
   assert.equal(updated.versions.find(f=>f.id===matter.id).revision,2);
   assert.equal(updated.versions.find(f=>f.id===matter.id).uses.length,0);
@@ -164,8 +196,21 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   assert.equal((await migrateGroups(db)).fields,127);
   const undo = structuredClone(updated.published);
   undo.groups[0].label="Private";
-  const next = await call({...change,base:updated.fingerprint,model:undo});
-  assert.equal((await call({action:"discardFields",base:updated.fingerprint,token:next.data.fields.draft.token})).data.fields.draft,null);
+  assert.equal((await call({...change,base:updated.fingerprint,model:undo})).status,409);
+  const {fingerprint:freshBase, published:freshModel} = await readFields();
+  const next = await call({...change,base:freshBase,model:undo});
+  assert.equal((await call({action:"discardFields",base:freshBase,token:next.data.fields.draft.token})).data.fields.draft,null);
+  const automatic = structuredClone(freshModel);
+  for (const f of automatic.fields) delete f.inclusion;
+  const revert = await call({...change,base:freshBase,model:automatic});
+  const reset = await call({action:"approveFields",base:freshBase,model:automatic,token:revert.data.fields.draft.token});
+  assert.equal(reset.status,200);
+  assert.equal(reset.data.fields.layout,"lease@3");
+  assert.equal(reset.data.fields.versions.length,updated.versions.length);
+  const reverted = prepareInterview(await interviewSnapshot(db));
+  assert.equal(interviewView(reverted,inputs).answers["File reference"],undefined);
+  assert.equal(interviewView(reverted,inputs).answers["Attorney Initials"],"AB");
+  assert.equal(interviewView(spec,inputs).answers["File reference"],"123");
   await db.exec("DELETE FROM standard_clause_owner");
   assert.equal((await call({action:"list"})).status,403);
 });

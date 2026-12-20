@@ -59,7 +59,14 @@ export function checkAnswers(spec,answers) {
 
 // Each scope owns its answers. Descendant rows can activate a shared parent
 // question (for example an attorney address used inside a party notice).
-export function interviewView(spec, input) {
+export function interviewView(spec, input, { evidenced = false } = {}) {
+  // An unbound question can be collected independently. Explicit clause
+  // visibility still gates bound fields, even when inclusion is Always.
+  const referenced = new Set(spec.clauses.flatMap(c => Object.keys(c.fields)));
+  function eligible(field, visible) {
+    if (field.inclusion === "never" && !evidenced) return false;
+    return visible || (!referenced.has(field.id) && (field.inclusion === "always" || field.inclusion === "never"));
+  }
   checkAnswers(spec,input);
   const children = new Map();
   for (const group of spec.groups) {
@@ -75,9 +82,10 @@ export function interviewView(spec, input) {
       const rows = key ? raw[key] ?? [] : [raw];
       const instances = [];
       const uses = new Set();
+      const collection = key && g.fields.find(field => field.id === key);
       if (key) {
         for (const c of spec.clauses) if (own(c.fields,key) && visibleQuestions(c.fields,c.rules,scope).has(key)) uses.add(c.id);
-        if (!uses.size) return;
+        if (!eligible(collection, uses.size) || (collection.inclusion === "never" && !rows.length)) return;
         if (rows.length) out[key]=[];
       }
       for (const [index,row] of rows.entries()) {
@@ -100,12 +108,14 @@ export function interviewView(spec, input) {
               Array.isArray(v) && v.some(child=>visible({...current,...child}))));
             if (relevant) matches.push({id:c.id,title:c.title,...c.prompts[field.id]});
           }
-          if (!matches.length) continue;
+          if (!eligible(field, matches.length)) continue;
           const value = row[field.id];
           if (value!==undefined && (typeof value!=="string" || value.trim())) target[field.id]=value;
+          if (field.inclusion === "never") continue;
+          const prompt = matches[0] ?? field.prompt ?? {label:field.id, help:""};
           const shared = matches.every(m=>m.label===matches[0].label && m.help===matches[0].help);
-          questions.push({...field,path:at,value,uses:matches,label:shared?matches[0].label:field.id,
-            help:shared?matches[0].help:"",different:!shared});
+          questions.push({...field,path:at,value,uses:matches,label:shared?prompt.label:field.id,
+            help:shared?prompt.help:"",different:!shared});
         }
         const subgroups = [];
         for (const child of children.get(g.id) ?? [])
@@ -113,6 +123,7 @@ export function interviewView(spec, input) {
         if (key || questions.length || subgroups.length)
           instances.push({path:at,recordId:row._recordId,questions,subgroups});
       }
+      if (collection?.inclusion === "never") return;
       if (key || instances.length) list.push({id:g.id,label:g.label,repeat:key,path,instances,uses:[...uses]});
     }
     for (const g of children.get(null) ?? []) walk(g,input,previous,answers,{},[],0,sections);

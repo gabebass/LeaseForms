@@ -148,6 +148,8 @@ createServer(async (request, response) => {
   if (url.pathname === "/health" && request.method === "GET") return json(response, 200, { ready: true });
   try {
     if (request.method === "GET" && url.pathname === "/interview") {
+      initialized ??= initialize().catch((error) => { initialized = undefined; throw error; });
+      await initialized;
       const client = await pool.connect();
       try { return json(response, 200, await interviewSnapshot(client)); }
       finally { client.release(); }

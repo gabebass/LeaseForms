@@ -177,6 +177,14 @@ For assisted intake, run `python -m leaseforms.intake.guide --lease` to list unr
 
 ## Managing fields and groups
 
+Under **Field Library > Definition > Interview inclusion**, choose how to collect a field, save the draft, review the changes and approve the layout.
+
+- **Automatic** asks when a clause references the field and its question is visible.
+- **Always** also asks for fields without a clause reference, using the approved shared question or the field label. Group conditions and explicit question visibility still apply.
+- **Never** skips the prompt. The assisted interview can use a separately evidenced value. This setting supplies no calculation or default. Check that required values have another source before publishing.
+
+The SQL column `standard_library_publications.interview_inclusion` stores only `always` and `never` overrides by field ID. Missing entries mean Automatic. Publishing an inclusion change alone preserves field revisions and clause bindings. New interviews use the published settings. Saved drafts keep their original snapshot.
+
 Sign in as the clause owner and open [Field Library](https://leaseforms.vercel.app/admin/fields) from **Clause Library**. Select a field revision to open its editor. Changes stay in place when switching tabs.
 
 | Tab | What you can change or inspect | Approval scope |

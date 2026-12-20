@@ -72,6 +72,11 @@ CREATE TABLE IF NOT EXISTS standard_library_publications (
   approved_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- A layout owns its interview policy. Omitted entries retain automatic behavior.
+ALTER TABLE standard_library_publications ADD COLUMN IF NOT EXISTS interview_inclusion jsonb
+  NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(interview_inclusion) = 'object'
+    AND NOT jsonb_path_exists(interview_inclusion, '$.* ? (@ != "always" && @ != "never")'));
+
 CREATE TABLE IF NOT EXISTS lease_interviews (
   id uuid PRIMARY KEY,
   owner_id text NOT NULL,

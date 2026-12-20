@@ -6,7 +6,7 @@ import { libraryError, tree } from "./library-model.mjs";
 const reject = status => ({status, data:{error:status}});
 
 async function read(db) {
-  const {rows:history} = await db.query(`SELECT layout_id AS layout, approved_at AS published
+  const {rows:history} = await db.query(`SELECT layout_id AS layout, approved_at AS published, interview_inclusion AS inclusion
     FROM standard_library_publications ORDER BY sequence_number DESC`);
   const layout = history[0]?.layout ?? "lease@1";
   const {rows:versions} = await db.query(`SELECT f.field_id AS id, f.revision, f.field_type AS type, f.options,
@@ -24,10 +24,12 @@ async function read(db) {
   if (!rows.length || !versions.length) throw Error("Missing field library");
   const latest = new Map();
   for (const f of versions) if (!latest.has(f.id)) latest.set(f.id,f);
-  const published = {fields:[...latest.values()].map(({id,type,options})=>({id,type,options})),
+  const inclusion = history[0]?.inclusion ?? {};
+  const published = {fields:[...latest.values()].map(({id,type,options})=>
+    Object.hasOwn(inclusion,id) ? {id,type,options,inclusion:inclusion[id]} : {id,type,options}),
     groups:rows.map(({revision,...group})=>group)};
   const draft = (await db.query(`SELECT model,token,saved_at AS saved,base FROM standard_library_drafts`)).rows[0] ?? null;
-  const fingerprint = digest(JSON.stringify([layout,versions,rows]));
+  const fingerprint = digest(JSON.stringify(Object.keys(inclusion).length ? [layout,versions,rows,inclusion] : [layout,versions,rows]));
   return { latest, rows, library:{layout,history,published,versions,fingerprint,draft} };
 }
 
@@ -72,8 +74,9 @@ async function publish(db, state, model, owner) {
       VALUES ($1,$2,$3,$4,$5,$6,$7)`,[layout,g.id,revision,g.parent,++position,g.condition,
         g.expected===null ? null : JSON.stringify(g.expected)]);
   }
-  await db.query(`INSERT INTO standard_library_publications(sequence_number,layout_id,approver,token)
-    VALUES($1,$2,$3,$4)`,[sequence,layout,owner,library.draft.token]);
+  const inclusion = Object.fromEntries(model.fields.filter(f=>f.inclusion).map(f=>[f.id,f.inclusion]));
+  await db.query(`INSERT INTO standard_library_publications(sequence_number,layout_id,approver,token,interview_inclusion)
+    VALUES($1,$2,$3,$4,$5)`,[sequence,layout,owner,library.draft.token,JSON.stringify(inclusion)]);
 }
 
 export async function fieldAdmin(db,body,owner) {

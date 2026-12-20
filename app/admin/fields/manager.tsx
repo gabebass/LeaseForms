@@ -258,10 +258,29 @@ export default function Manager({initial, field, group, initialTab, revision}:{
                 }}>{Object.entries(types).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>
                 <label>Field group<select value={home(f.id).id} onChange={e=>transfer(f.id,e.target.value)}>{groupOptions}</select></label>
               </div>
+              <label>Interview inclusion
+                <select value={f.inclusion ?? "automatic"} onChange={e=>{
+                  const next={...f};
+                  if (e.target.value==="automatic") delete next.inclusion;
+                  else next.inclusion=e.target.value as Field["inclusion"];
+                  update({...model,fields:fields.map(item=>item===f?next:item)});
+                }}>
+                  <option value="automatic">Automatic</option>
+                  <option value="always">Always</option>
+                  <option value="never">Never</option>
+                </select>
+              </label>
+              <small>{f.inclusion==="never"
+                ? "Skip this question. Supply any required value separately. Dependent questions may stay hidden."
+                : f.inclusion==="always"
+                  ? "Ask even without a linked clause. Group and clause visibility rules still apply."
+                  : "Ask when at least one approved clause uses this field and its visibility rules match."}
+                {f.type==="dialog" && " This controls the entire repeating group, including nested records."}</small>
+              {previous && previous.inclusion!==f.inclusion && <p className="scope-note">Inclusion changes apply to new interviews after layout approval. Saved interviews keep their settings.</p>}
               {f.type==="multipleChoice"&&<label>Answer choices · one per line<textarea rows={Math.min(10,Math.max(4,f.options.length))}
                 value={f.options.join("\n")} onChange={e=>patchField({options:e.target.value.split("\n")})}/></label>}
               <button className="field-link" onClick={()=>choose("groups",home(f.id).id)}>Open {home(f.id).label} →</button>
-              {previous&&!equal(previous,f)&&<p className="scope-note">Publishing creates a new field revision for the layout. Existing clauses keep v{current.revision}.</p>}
+              {previous&&(previous.type!==f.type||!equal(previous.options,f.options))&&<p className="scope-note">Publishing creates a new field revision for the layout. Existing clauses keep v{current.revision}.</p>}
               {!current&&<p className="muted">Publish to create this field and its shared question.</p>}
               {!previous&&<button className="field-link" onClick={()=>{
                 update({fields:fields.filter(x=>x!==f),groups:groups.map(x=>({...x,fields:x.fields.filter(k=>k!==f.id),

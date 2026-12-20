@@ -36,7 +36,7 @@ export default function InterviewForm({spec,id,title,revision,initial}:{spec:Int
   const sections=view.sections;
   const group=sections.find(g=>g.id===selected)??sections[0];
   const number=sections.indexOf(group);
-  const uses=new Set([...group.uses,...allQuestions(group).flatMap(q=>q.uses.map(u=>u.id))]);
+  const uses=new Set(group ? [...group.uses,...allQuestions(group).flatMap(q=>q.uses.map(u=>u.id))] : []);
   const clauses=spec.clauses.filter(c=>uses.has(c.id));
   const current=clauses.find(c=>c.id===clauseId)??clauses[0];
   const rendered=current&&renderInterviewClause(current,view.answers);
@@ -100,12 +100,12 @@ export default function InterviewForm({spec,id,title,revision,initial}:{spec:Int
             placeholder={q.type==="date"?"Enter date as it should appear":"Unanswered"}
             onChange={e=>update(q.path,q.id,e.target.value)}/>}
       </label>
-      <details><summary>Used in {q.uses.length} {q.uses.length===1?"clause":"clauses"}</summary>
+      {q.uses.length ? <details><summary>Used in {q.uses.length} {q.uses.length===1?"clause":"clauses"}</summary>
         {q.uses.map(u=><div key={u.id}>
           <button type="button" className="inline" onClick={()=>{preview(u.id);
             document.getElementById("wording")?.scrollIntoView({block:"nearest"});}}>{u.title}</button>
           {q.different&&<small>{u.label} {u.help}</small>}</div>)}
-      </details>
+      </details> : <small>Interview only</small>}
     </div>;
   }
   function section(s:Section,root=false){
@@ -140,6 +140,7 @@ export default function InterviewForm({spec,id,title,revision,initial}:{spec:Int
         {error&&<p role="alert">{error}</p>}
         {spec.warnings.map(w=><p key={w} role="alert">{w}</p>)}
       </div>
+      {!group ? <p className="paper deal-form">No questions are currently visible for this lease.</p> :
       <div className="deal-columns">
         <aside>
           <strong>{done} of {total} visible questions answered</strong>
@@ -167,10 +168,10 @@ export default function InterviewForm({spec,id,title,revision,initial}:{spec:Int
             <small>{current.id}</small>
             <p className="legal">{rendered.text || "No wording selected with these answers."}</p>
             {rendered.issues.filter(x=>!x.startsWith("Check ")).map(x=><p className="muted" key={x}>{x}</p>)}</>:
-            <p>Add a record to preview the related clauses.</p>}
+            <p>{group.repeat && !group.instances.length ? "Add a record to preview the related clauses." : "No linked clause to preview for these questions."}</p>}
         </section>
-      </div>
-      <p className="muted deal-end">Preview for review only. Unanswered questions can omit wording. This interview covers the published fields linked to clauses. Assembly may need additional terms, including the security deposit and maintenance responsibilities.</p>
+      </div>}
+      <p className="muted deal-end">Preview for review only. Unanswered questions can omit wording. The interview follows the saved layout and its inclusion settings. Assembly may need additional terms, including the security deposit and maintenance responsibilities.</p>
     </main>
   </>;
 }

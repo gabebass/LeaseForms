@@ -19,10 +19,14 @@ export function Review({library, model}:{library:FieldLibrary; model:Model}) {
     {model.fields.map(f=>{
       const prev=before.fields.find(v=>v.id===f.id);
       const version=library.versions.find(v=>v.id===f.id);
-      if (prev && prev.type===f.type && JSON.stringify(prev.options)===JSON.stringify(f.options)) return null;
-      const show=(v:typeof f)=>[types[v.type], ...v.options].join(" · ");
-      return <section key={f.id}><h3>{prev?"Revise field":"New field"} · {f.id}</h3>
+      const sameDefinition=prev && prev.type===f.type && JSON.stringify(prev.options)===JSON.stringify(f.options);
+      if (sameDefinition && prev.inclusion===f.inclusion) return null;
+      const show=(v:typeof f)=>[types[v.type], ...v.options, "Interview inclusion / "+
+        (v.inclusion==="always"?"Always":v.inclusion==="never"?"Never":"Automatic")].join(" · ");
+      return <section key={f.id}><h3>{sameDefinition?"Change inclusion":prev?"Revise field":"New field"} · {f.id}</h3>
         <div>{prev && <del>{show(prev)}</del>}<ins>{show(f)}</ins></div>
+        {sameDefinition && <p>Only the interview layout changes. The field revision stays the same.</p>}
+        {f.inclusion==="never"&&<p>Check dependent questions and supply any required value separately.</p>}
         {version && <p>Question · {version.label} {version.help}</p>}
         {!!version?.uses.length && <p>Clause versions staying on v{version.revision} · {version.uses.join(", ")}</p>}
       </section>;
