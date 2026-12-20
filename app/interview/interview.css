@@ -75,3 +75,10 @@
 .party-hint small,.party-library label small{display:block;margin:6px 0;color:var(--soft)}
 .party-hint button{margin:6px 10px 0 0}
 .party-library{scroll-margin-top:20px}
+
+.expense-editor,.expense-preview{margin:16px 0}
+.expense-preview{padding:16px;border-left:3px solid var(--accent);background:var(--accent-surface)}
+.expense-preview p{margin:8px 0}
+.expense-preview details,.expense-library details{margin-top:16px}
+.expense-preview .legal{white-space:pre-wrap}
+.expense-editor .deal-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}

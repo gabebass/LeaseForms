@@ -4,6 +4,7 @@ import {protectDraft} from "@/app/draft-guard";
 
 import type {UsageRow,IntakeAvailability} from "@/standard/ai-models";
 import Quota from "../quota";
+import Expenses from "./expenses";
 import Profiles from "./profiles";
 import Usage from "./usage";
 import {answerSources} from "@/cloud/feedback/library-model.mjs";
@@ -154,6 +155,10 @@ export default function InterviewForm({initialUsage,spec,id,title,revision,initi
       <Link className="inline" href={"/compare?lease="+id} target="_blank" prefetch={false}>Compare a Word draft with saved clause versions ↗</Link>
       <Profiles spec={spec} lease={{id,revision:token.current,answers:view.answers,intake,locked:dirty||saving||working,working:setWorking,
         applied:result=>{changes.current++;token.current=result.revision;setIntake(result.intake);setAnswers(result.answers);setError("");}}}/>
+      <Expenses id={id} spec={spec} revision={token.current} answers={view.answers} intake={intake}
+        locked={dirty||saving||working} working={setWorking} applied={result=>{
+          changes.current++;token.current=result.revision;setIntake(result.intake);setAnswers(result.answers);setError("");
+        }}/>
       <Quota refresh={usage}/>
       <Usage rows={usage}/>
       <div className="intake-switch">

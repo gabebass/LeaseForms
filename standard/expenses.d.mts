@@ -1,0 +1,17 @@
+import type {Answers,Interview} from "./interview.mjs";
+export type Kind="nnn"|"gross"|"modified"|"base"|"stop"|"single"|"double";
+export type Category="tax"|"insurance"|"cam";
+export type Allocation="landlord"|"tenant"|"keep"|"base"|"stop"|"none";
+export type Expense=Record<Category,Allocation>&{kind:Kind;share:"keep"|"yes"|"no";taxYear:string;insuranceYear:string;camYear:string;amount:string;unit:string};
+export type Hint={kind:Kind;quote:string;page:number};
+export type ExpenseRecord={date:string;plan:Expense;origin:string;manual:string[];values:Record<string,string|boolean>;turn?:string};
+export const names:Record<Kind,string>;
+export const categories:Record<Category,string>;
+export const allocations:Record<Allocation,string>;
+export const fields:Record<string,string>;
+export function preset(kind:Kind):Expense;
+export function validateExpense(p:Expense):void;
+export function expenseChanges(p:Expense):Pick<ExpenseRecord,"manual"|"values">;
+export function resolveExpense(spec:Interview,answers:Answers,p:Expense):ReturnType<typeof expenseChanges>&{answers:Answers;warnings:string[]};
+export function expenseEvidence(raw:unknown,pages:string[]):Hint[];
+export function fromHint(hint:Hint):Expense;

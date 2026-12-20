@@ -1,5 +1,7 @@
 "use client";
 import {useEffect,useMemo,useRef,useState} from "react";
+import {ExpenseEditor,ExpensePreview} from "./expenses";
+import {names,expenseChanges} from "@/standard/expenses.mjs";
 import {createPortal} from "react-dom";
 import type {Interview,Answers} from "@/standard/interview.mjs";
 import type {Ledger} from "@/standard/intake";
@@ -23,6 +25,7 @@ function BookEditor({book,change,spec,lease}:{book:Book;change:(v:Book)=>void;sp
       <label>Playbook name<input required maxLength={120} value={book.name} placeholder="Retail center defaults" onChange={e=>change({...book,name:e.target.value})}/></label>
       <label>Property or property type<input maxLength={500} value={book.property} placeholder="Market Square · Retail" onChange={e=>change({...book,property:e.target.value})}/></label>
     </div>
+    <ExpenseEditor plan={book.expense} change={expense=>change({...book,expense})}/>
     <label>Negotiating guidance<textarea rows={3} maxLength={5000} value={book.notes} placeholder="Fallback positions and points needing approval" onChange={e=>change({...book,notes:e.target.value})}/></label>
     <small>Guidance stays in the lease as a private review note. Only selected preferences populate answers.</small>
     {Object.entries(book.values).map(([key,v])=>{
@@ -58,6 +61,8 @@ function Editor({initial,spec,lease,save,cancel}:{initial:Profile;spec:Interview
     if(!p.name.trim()||p.signers.some(s=>!s.name.trim()))return fail("Enter the party and signer names.");
     if(p.books.some(b=>!b.name.trim()||Object.values(b.values).some(v=>typeof v==="string"&&!v.trim()))||
       new Set(p.books.map(b=>b.name.trim().toLowerCase())).size!==p.books.length)return fail("Give each playbook a different name and complete its preferences.");
+    try{for(const b of p.books)if(b.expense)expenseChanges(b.expense);}
+    catch(e){return fail(e instanceof Error?e.message:"Check expense preferences.");}
     fail("");save({...p,name:p.name.trim()});
   }}>
     <h3>{roleLabel[p.role]} profile</h3>
@@ -102,7 +107,8 @@ function Review({saved,spec,lease,apply,suggestion}:{suggestion?:{index:number;p
   const [keys,select]=useState<string[]>([]);
   const [party,include]=useState(true);
   const book=p.books[index];
-  const choice={party,book:index,fields:keys,proposal:suggestion?.proposal};
+  const [expense,check]=useState(false);
+  const choice={party,book:index,fields:keys,expense,proposal:suggestion?.proposal};
   const current=(key:string)=>equipment.includes(key)?lease.intake.decisions[key]:lease.answers[key];
   let preview,error;
   try{preview=applyProfile(spec,lease.answers,lease.intake,saved,choice);}
@@ -111,11 +117,15 @@ function Review({saved,spec,lease,apply,suggestion}:{suggestion?:{index:number;p
     <h3>Review for this document</h3>
     {suggestion?.proposal&&<p>Confirming also accepts the matching {roleLabel[p.role].toLowerCase()} name from the interview. Verify the identity before continuing.</p>}
     <label><input type="checkbox" checked={party} onChange={e=>include(e.target.checked)}/> Add {p.name} or fill missing details for a matching legal name</label>
-    <label>Playbook<select value={index} onChange={e=>{pick(Number(e.target.value));select([]);}}>
+    <label>Playbook<select value={index} onChange={e=>{pick(Number(e.target.value));select([]);check(false);}}>
       <option value={-1}>Profile only</option>{p.books.map((b,i)=><option key={i} value={i}>{b.name} · {b.property}</option>)}
     </select></label>
     {book&&<>
       <p className="pb-notes">{book.notes}</p>
+      {book.expense&&<>
+        <label><input type="checkbox" checked={expense} onChange={e=>check(e.target.checked)}/> Apply expense shortcut · {names[book.expense.kind]}</label>
+        {expense&&<ExpensePreview plan={book.expense} spec={spec} answers={lease.answers} intake={lease.intake}/>}
+      </>}
       <p>Select preferences to apply. Checked values replace existing answers. Unchecked values stay unchanged.</p>
       {Object.entries(book.values).map(([key,v])=>{
         const old=current(key);

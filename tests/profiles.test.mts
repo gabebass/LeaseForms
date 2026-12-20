@@ -35,3 +35,19 @@ test("reject duplicate books, unattached playbooks, foreign fields and ambiguous
   const party={"Lessee Name":"Fictional"};
   assert.throws(()=>applyProfile(spec,{Lessees:[party,party]},ledger,saved,{party:true,book:0,fields:[]}));
 });
+
+test("expense shortcuts in playbooks require separate confirmation and reject conflicting selections",async()=>{
+  const {preset,fields}=await import("../standard/expenses.mjs");
+  const model=structuredClone(spec);
+  model.groups[1].fields.push(field(fields.tax));
+  const item=structuredClone(saved);
+  const book=item.profile.books[0];
+  book.expense={...preset("modified"),tax:"tenant"};
+  book.values[fields.tax]="All Paid by Landlord";
+  const choice={party:true,book:0,fields:[]};
+  assert.equal(applyProfile(model,{},ledger,item,choice).answers[fields.tax],undefined);
+  const applied=applyProfile(model,{},ledger,item,{...choice,expense:true});
+  assert.equal(applied.answers[fields.tax],"All Paid by Tenant");
+  assert.equal(applied.intake.expenseHistory[0].plan.kind,"modified");
+  assert.throws(()=>applyProfile(model,{},ledger,item,{...choice,expense:true,fields:[fields.tax]}),/Conflicting/);
+});

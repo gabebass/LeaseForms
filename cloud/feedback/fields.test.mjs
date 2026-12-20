@@ -1,3 +1,4 @@
+import {preset,resolveExpense,fields as costFields} from "../../standard/expenses.mjs";
 import { interviewSnapshot } from "./interview.mjs";
 import { migrateQuestions } from "./question-library.mjs";
 import { prepareInterview,interviewView,renderInterviewClause } from "../../standard/interview.mjs";
@@ -40,6 +41,26 @@ test("shared fields preserve reader snapshots, ordering, type safety and revisio
   const spec=prepareInterview(await interviewSnapshot(db));
   assert.deepEqual(spec.warnings,[]);
   assert.equal(spec.groups.length,37);
+  const expenseText=answers=>spec.clauses.filter(c=>c.title.startsWith("Additional rent"))
+    .map(c=>renderInterviewClause(c,answers).text).join(" ");
+  for(const [kind,taxes,insurance,cam] of [["gross",false,false,false],["nnn",true,true,true],
+    ["single",true,false,false],["double",true,true,false]]){
+    const result=resolveExpense(spec,{},preset(kind));
+    const wording=expenseText(result.answers);
+    assert.equal(wording.includes("Real Estate Taxes."),taxes,kind);
+    assert.equal(wording.includes("Property Insurance."),insurance,kind);
+    assert.equal(wording.includes("Common Area Maintenance."),cam,kind);
+  }
+  const base=resolveExpense(spec,{}, {...preset("base"),taxYear:"2026",insuranceYear:"2027",camYear:"2028"});
+  assert.match(expenseText(base.answers),/2026/);
+  assert.match(expenseText(base.answers),/2027/);
+  assert.match(base.manual[0],/2028/);
+  assert.throws(()=>resolveExpense(spec,base.answers,preset("gross")),/discard/);
+  const fixed=resolveExpense(spec,{}, {...preset("stop"),amount:"7.50"});
+  assert.deepEqual(fixed.answers,{});
+  const modified=resolveExpense(spec,{}, {...preset("modified"),insurance:"tenant"});
+  assert.equal(modified.answers[costFields.tax],undefined);
+  assert.match(expenseText(modified.answers),/Property Insurance/);
   const raw={Lessors:[{"Lessor Type":"Entity","Lessor Name":"Atlas","Lessor Marital Status":"Married",
     "Include Spouse on Lease":true,"Lessor Spouse Name":"Inactive","Signers for Lessor Entity":[
       {"Signer for Lessor Entity":"Taylor"},{"Signer for Lessor Entity":"Casey"}]},

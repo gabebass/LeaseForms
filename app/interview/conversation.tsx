@@ -110,6 +110,7 @@ export default function Conversation(props:Props){
         <small>AI summary · verify against the source</small>
         <p>{latest.response||"Check the proposed terms against your source."}</p>
         <div id="party-suggestions"/>
+        <div id="expense-hints"/>
         {latest.skipped>0&&<p className="attention">{latest.skipped} unsupported or unverified items omitted. Check the source before continuing.</p>}
         {pending.length>0&&<a className="inline" href="#term-review">Review open terms ({pending.length})</a>}
         <div className="next-question" aria-live="polite">

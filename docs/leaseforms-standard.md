@@ -366,3 +366,19 @@ Cloud SQL party_profiles stores one revision-guarded JSON record per user-owned 
 ### Interview profile suggestions
 
 Analyze a letter of intent or enter a party name during intake. A matching legal name and role can surface a private profile in the conversation. Enter a project name, street address or property type in the playbook property field. The latest analyzed attachment can supply quoted property clues. Earlier interviews may only have the original address and project proposals. Verify the source and party details, select a playbook if multiple match, check desired preferences and confirm. Applying a suggested party also confirms the corresponding pending name. Dismiss hides a suggestion for the current turn in this tab. Manual selection stays available.
+
+### Expense shortcuts
+
+Open **Expense shortcuts** in a document or add one to a private playbook. A cited LOI suggestion opens the same editor. The seven choices establish working assumptions. Review the actual allocations and share provision before confirming. A playbook shortcut requires its own checkbox. Conflicting individual preferences and changes that would discard dependent answers are blocked. Review outstanding proposals separately.
+
+| Starting point | Tax | Property insurance | CAM |
+| --- | --- | --- | --- |
+| Gross | Landlord | Landlord | Landlord |
+| Single Net | Tenant | Landlord | Landlord |
+| Double Net | Tenant | Tenant | Landlord |
+| Triple Net | Tenant | Tenant | Tenant |
+| Modified Gross | Choose | Choose | Choose |
+| Base Year | Increases | Increases | Increases requiring custom drafting |
+| Fixed Expense Stop | Above combined threshold | Above combined threshold | Above combined threshold |
+
+NNN includes the share provision by default. Gross excludes it. For other shortcuts check the existing selection and adjust it if needed. Select No common areas when appropriate. Confirm share percentages, initial amounts, and base years separately. For a fixed stop enter the combined annual threshold in dollars or dollars per square foot. Fixed stops and CAM base years are stored as drafting requirements. Check any existing standard answers for those categories, which stay in place until separately reconciled. Current transaction answers govern over prior snapshots. Expense history records the source, choices and exceptions. No custom wording is published or assembled by this shortcut.

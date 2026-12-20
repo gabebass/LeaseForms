@@ -1,11 +1,12 @@
+import {expenseChanges,resolveExpense,type Expense} from "./expenses.mjs";
 import {interviewView,type Answers,type Interview} from "./interview.mjs";
 import type {Ledger} from "./intake";
 
 export type Role="Lessor"|"Lessee";
-export type Book={name:string;property:string;notes:string;values:Record<string,string|boolean>};
+export type Book={expense?:Expense;name:string;property:string;notes:string;values:Record<string,string|boolean>};
 export type Profile={role:Role;name:string;kind:string;entity:string;provider?:boolean;address:string[];signers:{name:string;title:string}[];books:Book[]};
 export type Saved={id:string;revision:string;profile:Profile};
-export type Selection={proposal?:string;party:boolean;book:number;fields:string[]};
+export type Selection={expense?:boolean;proposal?:string;party:boolean;book:number;fields:string[]};
 export type Source={id:string;revision:string;date:string;role:Role;name:string;recordId?:string;book?:string;property?:string;notes?:string;fields:string[]};
 export const address=["Address1","Address2","City","State","Zipcode"];
 export const roleLabel={Lessor:"Landlord",Lessee:"Tenant"};
@@ -41,6 +42,7 @@ export function validate(p:Profile){
       !b.values||Array.isArray(b.values)||typeof b.values!=="object"||Object.keys(b.values).length>200||
       Object.entries(b.values).some(([k,v])=>!k||k.length>160||Object.hasOwn(Object.prototype,k)||typeof v!=="boolean"&&(!text(v,2000)||!v.trim())))
       throw Error("Invalid playbook");
+    if(b.expense!==undefined)expenseChanges(b.expense);
     names.add(b.name.trim().toLowerCase());
   }
 }
@@ -107,6 +109,16 @@ export function applyProfile(spec:Interview,answers:Answers,ledger:Ledger,saved:
   }
   if(intake.decisions[equipment[3]]&&intake.decisions[equipment[2]]!=="Landlord")
     throw Error("Reimbursement requires landlord replacement. Review equipment decisions.");
+  if(choice.expense){
+    if(!book?.expense)throw Error("Select a playbook with expense preferences.");
+    const {values,manual}=resolveExpense(spec,next,book.expense);
+    for(const key of Object.keys(values)){
+      if(choice.fields.includes(key)&&values[key]!==next[key])throw Error("Conflicting preferences for "+key+". Choose only one.");
+      if(!source.fields.includes(key))source.fields.push(key);
+    }
+    Object.assign(next,values);
+    (intake.expenseHistory??=[]).push({plan:structuredClone(book.expense),values,manual,origin:p.name+" / "+book.name,date:source.date});
+  }
   const clean=interviewView(spec,next).answers;
   // An election must never silently erase a dependent answer or drop a hidden preference.
   if(choice.fields.some(key=>!equipment.includes(key)&&!Object.hasOwn(clean,key)))throw Error("Check the visibility of the selected fields.");
