@@ -1,4 +1,6 @@
 "use server";
+import {revalidatePath} from "next/cache";
+import type {TemplateCommand,Version} from "@/standard/templates";
 
 import type {AICommand,AIState} from "./ai/types";
 import type { FieldLibrary, Model } from "@/cloud/feedback/library-model.mjs";
@@ -37,7 +39,13 @@ export async function manageAI(command:AICommand){
   return ownerAction<{ai:AIState}>({...command,action:"ai"});
 }
 
-async function ownerAction<T>(command:Command|AICommand):Promise<{error:string}|{data:T}>{
+export async function manageTemplates(command:TemplateCommand){
+  const result=await ownerAction<{versions:Version[]}>({...command,action:"templates"});
+  if(command.op==="save"&&"data" in result)revalidatePath("/new");
+  return result;
+}
+
+async function ownerAction<T>(command:Command|AICommand|TemplateCommand):Promise<{error:string}|{data:T}>{
   const secret = process.env.AUTH_SECRET;
   if (!secret) return { error: "Sign in with the owner account." };
   const requestHeaders = await headers();
@@ -54,6 +62,8 @@ async function ownerAction<T>(command:Command|AICommand):Promise<{error:string}|
     if (status === 403) return { error: "Editor access expired or was revoked. Sign in again." };
     if(command.action==="ai"&&status===409)return {error:"Settings changed. Reload this page before saving."};
     if(command.action==="ai"&&status===422)return {error:"Check rates, plan and account. Model IDs must be unique. Reassign any tasks before disabling a model."};
+    if(command.action==="templates"&&status===409)return {error:"This ID exists or the template changed. Refresh before editing an existing version."};
+    if(command.action==="templates"&&status===422)return {error:"Check the ID, unique name, order and workflow. Available templates need a workflow."};
     if (status === 409) return { error: "This draft changed elsewhere. Copy your edits, then refresh before continuing." };
     if (status === 422 && command.action.endsWith("Fields")) return {error:"Check field types, membership and group conditions before saving."};
     if (status === 422) return { error: "Check the question text, guidance and rules. Preserve the original merge fields." };

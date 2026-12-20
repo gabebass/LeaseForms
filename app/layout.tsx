@@ -8,7 +8,7 @@ import "./identity.css";
 export const dynamic="force-dynamic";
 export const metadata:Metadata={
   title:"LeaseForms | Commercial leasing documents",
-  description:"Prepare commercial leasing documents, organize deal terms and explore standard clauses."
+  description:"Prepare commercial leasing documents from a shared standard and compare draft clauses by exception."
 };
 
 export default async function Layout({children}:{children:React.ReactNode}){

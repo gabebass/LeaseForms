@@ -1,0 +1,17 @@
+.lf-templates{padding-block:38px 72px;overflow-wrap:anywhere}
+.lf-templates>p{color:var(--soft);max-width:86ch}
+.template-workspace{display:grid;grid-template-columns:minmax(245px,1fr) minmax(0,2fr);align-items:start;gap:28px;margin-top:28px}
+.template-workspace aside{display:grid;gap:9px}
+.template-workspace aside button:not(.primary){padding:16px;text-align:left;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.template-workspace aside button[aria-pressed=true]{background:var(--accent-surface);border-color:var(--accent)}
+.template-workspace small{display:block;color:var(--soft);margin-top:5px}
+.template-workspace section{padding:clamp(17px,3vw,36px)}
+.template-workspace h2{font:32px var(--serif);margin-bottom:14px}
+.template-workspace fieldset{border:0;padding:0;margin:0;min-width:0}
+.template-workspace label{display:block;font-weight:600;margin-top:15px}
+.template-workspace :is(input,textarea,select){display:block;width:100%;padding:10px;border-radius:6px;border:1px solid #a7b9ac;background:white;font:inherit;font-weight:400;margin-top:4px}
+.template-workspace input[readonly]{background:var(--canvas)}
+.template-workspace h3,.template-workspace [role=status]{margin:22px 0 12px}
+.template-workspace details{padding:12px 0;border-top:1px solid var(--line)}
+.template-workspace summary{cursor:pointer;margin-bottom:10px}
+@media(max-width:760px){.template-workspace{grid-template-columns:minmax(0,1fr)}.template-workspace aside{max-height:270px;overflow:auto}}

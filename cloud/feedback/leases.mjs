@@ -17,17 +17,30 @@ export async function leases(db, request, snapshot = interviewSnapshot) {
   }
   if (operation === "list") {
     const {rows} = await db.query(
-      "SELECT id,title,updated_at AS updated FROM lease_interviews WHERE owner_id=$1 ORDER BY updated_at DESC,id",
+      `SELECT l.id,l.title,l.updated_at AS updated,t.name AS "templateName"
+       FROM lease_interviews l JOIN document_template_versions t
+       ON (t.code,t.revision)=(l.template_code,l.template_revision)
+       WHERE l.owner_id=$1 ORDER BY l.updated_at DESC,l.id`,
       [owner]);
     return {status:200,data:rows};
   }
   if (operation === "create") {
     if (typeof title !== "string" || !title.trim() || title.length>120) return failure(400);
+    // Older clients have no selection and can only request the original lease workflow.
+    const legacy=request.template===undefined&&request.templateRevision===undefined;
+    const code=legacy?"lease":request.template;
+    const version=legacy?null:request.templateRevision;
+    if(typeof code!=="string"||!/^[a-z][a-z0-9-]{0,63}$/.test(code)||
+      (!legacy&&(!Number.isInteger(version)||version<1||version>2147483647)))return failure(400);
     const published = await snapshot(db);
+    // Recheck eligibility in the insert so stale forms cannot open hidden or replaced templates.
     const {rows} = await db.query(
-      "INSERT INTO lease_interviews(id,owner_id,title,revision,snapshot) VALUES($1,$2,$3,$4,$5) RETURNING id",
-      [randomUUID(),owner,title.trim(),randomUUID(),JSON.stringify(published)]);
-    return {status:201,data:rows[0]};
+      `INSERT INTO lease_interviews(id,owner_id,title,revision,snapshot,template_code,template_revision)
+       SELECT $1,$2,$3,$4,$5,code,revision FROM document_templates
+       WHERE code=$6 AND ($7::int IS NULL OR revision=$7) AND status='available'
+         AND workflow='commercial-lease' RETURNING id`,
+      [randomUUID(),owner,title.trim(),randomUUID(),JSON.stringify(published),code,version]);
+    return rows.length?{status:201,data:rows[0]}:failure(409);
   }
   if (typeof id !== "string" || !uuid.test(id)) return failure(400);
   if (operation==="upload"||operation==="download")return documentPart(db,request);

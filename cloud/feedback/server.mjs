@@ -1,3 +1,4 @@
+import {publicTemplates} from "./templates.mjs";
 import { createServer } from "node:http";
 import { randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -168,6 +169,7 @@ createServer(async (request, response) => {
     }
     initialized ??= initialize().catch((error) => { initialized = undefined; throw error; });
     await initialized;
+    if (url.pathname==="/templates"&&request.method==="GET")return json(response,200,await publicTemplates(pool));
     if (url.pathname === "/leases" && request.method === "POST") {
       const body = await readJson(request, 1000000);
       if (!body) return json(response,400,{error:"Invalid lease request"});

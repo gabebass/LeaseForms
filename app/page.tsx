@@ -12,13 +12,29 @@ export default function Home(){
   return <main>
     <section className="lf-hero"><div className="shell">
       <div className="lf-copy">
-        <p className="lf-kicker">Commercial real estate</p>
-        <h1>From deal terms to<br/><em>lease documents.</em></h1>
-        <p className="lf-lead">Bring a letter of intent or describe the deal in your own words. Work through open questions and review standard clauses as you draft.</p>
+        <p className="lf-kicker">Commercial leasing</p>
+        <h1>A shared standard.<br/><em>A clearer review.</em></h1>
+        <p className="lf-lead">Start with standard clauses, add your deal terms and compare draft wording. Everyone can see what changed and where to focus the negotiation.</p>
         <div className="lf-buttons"><Link className="primary" href="/new"><span aria-hidden="true">＋</span> New document</Link>
-          <Link className="outline" href="/interview" prefetch={false}>My documents <span aria-hidden="true">→</span></Link></div>
+          <Link className="outline" href="/compare" prefetch={false}>Compare a clause <span aria-hidden="true">→</span></Link></div>
       </div>
       <Streetscape/>
+    </div></section>
+    <section className="lf-benefits"><div className="shell">
+      <div><p className="lf-kicker">Review by exception</p>
+        <h2>Know where the draft departs from the standard.</h2>
+        <p>Landlords and tenants can see what they’re agreeing to. Brokers can check the deal terms, and lawyers can focus on changes to the agreed wording.</p>
+        <Link href="/compare">Compare a draft clause →</Link>
+      </div>
+      <div className="lf-example">
+        <h3>How to read a draft</h3>
+        <p>Illustrative example</p>
+        <dl>
+          <dt>Deal term</dt><dd>The monthly rent is $5,000.</dd>
+          <dt>Standard option</dt><dd>The parties choose the standard option for tenant maintenance.</dd>
+          <dt>Exception</dt><dd>The draft adds a negotiated cap on repair costs. Review that change together.</dd>
+        </dl>
+      </div>
     </div></section>
     <section className="shell lf-explore">
       <div className="lf-heading"><h2>Explore the clause library</h2>

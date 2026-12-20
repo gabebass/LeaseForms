@@ -113,3 +113,9 @@ Remaining work includes provider invoice reconciliation, payment collection, sub
 ## Document navigation
 
 The homepage, template chooser, private document list, clause index, integration guide and owner navigation share a single identity. Browser checks cover mobile menu navigation, homepage search, client-side transitions, the sign-in return path, the owner tools and reopening a draft. Next, define document-specific fields, clause applicability, creation and assembly rules for each additional template. Keep those templates marked as planned until each has a tested workflow.
+
+## Template Library and comparison
+
+The owner manages the SQL catalog through `/admin/templates`. Only available entries bound to a supported workflow can create a draft. Commercial lease is the only implemented interview. Each additional document type needs tested fields, clause applicability and assembly before launch. SQL tests cover duplicate names, stale submissions, hidden templates and preserved historical titles. Browser tests cover adding, listing and withdrawing a planned type.
+
+The homepage and `/compare` support review by exception. A user can select an approved clause version and options, paste one clause and inspect a local wording comparison. Tests cover exact matches and redlines. Full returned-document analysis, verified elections and consolidated exception reports remain open.

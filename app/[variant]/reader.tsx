@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { Variant, Version } from "@/standard/catalog";
 import { compare } from "@/standard/diff";
@@ -64,6 +65,7 @@ export default function Reader({ collection, viewer, available }: {
               {previous && <BrowseLink aria-current={view === "compare" ? "page" : undefined} href={path(variant, version, "compare", previous)}>Compare versions</BrowseLink>}
             </nav>
             <div className="clause-body">
+              {version.status==="approved"&&<Link className="inline" prefetch={false} href={"/compare?version="+encodeURIComponent(version.id)}>Compare a draft clause →</Link>}
               {version.variation && view !== "compare" && <SourcePreview key={version.id} version={version} edit={view === "preview"} />}
               {!version.variation && view === "wording" && <><div className="view-label">Clause text <span>{label(version)}</span></div><p className="legal">{version.text}</p></>}
               {!version.variation && view === "preview" && <>

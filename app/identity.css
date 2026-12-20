@@ -98,3 +98,32 @@
  .lf-foot span{flex-basis:100%}
  .lf-search input{font-size:16px}
 }
+.lf-benefits{padding:52px 0;background:var(--paper);border-bottom:1px solid var(--line)}
+.lf-benefits .shell,.lf-redline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,5vw,80px)}
+.lf-benefits .shell{align-items:center}
+.lf-benefits h2{font:400 clamp(32px,3.2vw,46px)/1.12 var(--serif);letter-spacing:-.035em;margin:15px 0}
+.lf-benefits h2+p{color:var(--soft);max-width:55ch;font-size:17px}
+.lf-benefits a{display:inline-block;font-weight:650;margin-top:18px;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.lf-example,.lf-review{padding:clamp(16px,2.4vw,32px)}
+.lf-example{border:1px solid var(--line);background:var(--canvas);border-radius:10px}
+.lf-example h3{font:26px var(--serif)}
+.lf-example h3+p{font-size:13px;color:var(--soft)}
+.lf-example dl{display:grid;grid-template-columns:1fr 2fr;margin-bottom:0}
+.lf-example :is(dt,dd){padding:12px 8px;margin:0;border-top:1px solid var(--line)}
+.lf-example dt{font-weight:650}
+.lf-example :is(dt,dd):last-of-type{background:#f8ebd8;color:#70420c}
+.lf-compare{max-width:1100px}
+.lf-review :is(h2,h3,.legal,.view-label){margin:20px 0 10px}
+.lf-review>label{display:block;font-weight:600;margin:16px 0 10px}
+.lf-review>label :is(select,textarea){display:block;margin-top:6px;width:100%;font:inherit;font-weight:400;padding:12px;background:white;border:1px solid #a7b9ac;border-radius:6px}
+.lf-review>label textarea{resize:vertical;font:17px/1.6 var(--serif)}
+.lf-review .lf-buttons{margin:16px 0}
+.lf-review .primary{margin:0}
+.lf-review button:disabled{cursor:default}
+.lf-redline{gap:22px}
+.lf-redline section{overflow-wrap:anywhere}
+.lf-redline ins,.lf-redline del{outline:1px solid currentColor}
+.lf-template,.lf-planned,.my-leases{overflow-wrap:anywhere}
+@media(max-width:1160px){.lf-row{gap:22px}.lf-row nav{gap:16px}.lf-row form span{display:none}}
+@media(max-width:880px){.lf-benefits .shell,.lf-redline{grid-template-columns:minmax(0,1fr)}.lf-row nav{gap:0}.lf-row{gap:0}.lf-row form span{display:block}}
+@media(max-width:520px){.lf-example dl{display:block}.lf-example dd{border-top:0;padding-top:0}}

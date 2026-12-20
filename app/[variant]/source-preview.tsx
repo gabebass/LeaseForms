@@ -2,7 +2,7 @@ import { useState } from "react";
 import { fieldId, previewVariation } from "@/standard/hotdocs.mjs";
 import type { Version } from "@/standard/catalog";
 
-export default function SourcePreview({ version, edit }: { version: Version; edit: boolean }) {
+export default function SourcePreview({ version, edit, after }: { version: Version; edit: boolean; after?:(text:string)=>React.ReactNode }) {
   const { fields, program, defaults, visibility } = version.variation!;
   const entries = Object.entries(fields);
   const [values, setValues] = useState(defaults);
@@ -31,5 +31,6 @@ export default function SourcePreview({ version, edit }: { version: Version; edi
     </>}
     <p className="legal">{result.text || "Omitted with these answers."}</p>
     {issues.map(issue => <p key={issue} className="muted">{issue}</p>)}
+    {after?.(result.text)}
   </>;
 }

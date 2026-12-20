@@ -208,3 +208,38 @@ SELECT customer,lines.channel,to_char(period,'YYYY-MM') AS month,plan,p.name,
  sum(leases) leases,sum(calls) calls,sum(tokens) tokens,sum(cost) cost,sum(missing) missing,
  sum(recurring*p.monthly+leases*p.per_lease+calls*p.per_call+tokens*p.per_token) charge
  FROM lines LEFT JOIN commercial_plans p ON p.id=plan GROUP BY customer,lines.channel,period,plan,p.name;
+
+-- Append-only catalog. Each document references the exact template used at creation.
+CREATE TABLE IF NOT EXISTS document_template_versions (
+  code text NOT NULL CHECK(code ~ '^[a-z][a-z0-9-]{0,63}$'),
+  revision integer NOT NULL CHECK(revision>0),
+  name text NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 120),
+  description text NOT NULL CHECK(length(trim(description)) BETWEEN 1 AND 600),
+  position integer NOT NULL CHECK(position BETWEEN 0 AND 99999),
+  status text NOT NULL CHECK(status IN ('available','planned','hidden')),
+  workflow text CHECK(workflow IN ('commercial-lease')),
+  changed_by uuid REFERENCES standard_accounts(id),
+  changed_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  PRIMARY KEY(code,revision),
+  CHECK(status<>'available' OR workflow IS NOT NULL)
+);
+INSERT INTO document_template_versions(code,revision,name,description,position,status,workflow) VALUES
+ ('lease',1,'Commercial lease','Start with a conversation, upload a letter of intent or use the guided form.',10,'available','commercial-lease'),
+ ('amendment',1,'Lease amendment','Change specific terms of an existing lease.',20,'planned',NULL),
+ ('assignment',1,'Assignment and assumption','Transfer a tenant’s lease interest and obligations.',30,'planned',NULL),
+ ('snda',1,'Subordination, nondisturbance and attornment agreement','Address the relationship between tenant, landlord and lender.',40,'planned',NULL)
+ ON CONFLICT(code,revision) DO NOTHING;
+CREATE OR REPLACE VIEW document_templates AS
+ SELECT DISTINCT ON(code) code,revision,name,description,position,status,workflow,changed_at
+ FROM document_template_versions ORDER BY code,revision DESC;
+
+ALTER TABLE lease_interviews
+ ADD COLUMN IF NOT EXISTS template_code text NOT NULL DEFAULT 'lease',
+ ADD COLUMN IF NOT EXISTS template_revision integer NOT NULL DEFAULT 1;
+DO $$
+BEGIN
+  IF NOT EXISTS(SELECT 1 FROM pg_constraint WHERE conname='lease_template_version_fk' AND conrelid='lease_interviews'::regclass) THEN
+    ALTER TABLE lease_interviews ADD CONSTRAINT lease_template_version_fk
+      FOREIGN KEY(template_code,template_revision) REFERENCES document_template_versions(code,revision);
+  END IF;
+END $$;

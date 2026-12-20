@@ -318,3 +318,9 @@ Use **Provider rates** in `/admin/ai` to add OpenAI model IDs or enter manual pr
 **Plans** creates permanent commercial versions with independent USD prices. A web enrollment uses a lease owner ID. MCP uses an opaque partner reference. The first plan in effect in a UTC calendar month sets that month's full subscription fee without proration. Other fees use event-time terms. A new lease means a created interview. Completed AI calls count input plus output once. An MCP unit is a metered catalog retrieval. Use a new plan and reassign for prospective changes. Ending an enrollment does not void earlier usage. No payment is collected. The monthly report excludes unassigned charges and withholds margin for unpriced usage.
 
 The deployment adds ai_models, ai_prices, ai_tasks, ai_settings, ai_admin_log, commercial_plans, commercial_terms, commercial_mcp_reads and the commercial_statement view. Verify postgres privileges for all nine and compare the pre-release usage records after rollout. Stage the backend before publishing the website. Keep the existing API key private.
+
+## Document templates
+
+Deploy the API before the website. Schema startup seeds the four original listings once, using permanent codes and revision 1. Verify postgres privileges on document_template_versions and the document_templates view. Check lease_interviews.template_code and template_revision against the composite foreign key, and compare existing revision IDs and snapshot data before and after migration.
+
+Use Admin / Template Library to create or edit a listing. Save takes effect immediately. Load an earlier version for editing and save it to publish a new version. Use Hidden for retirement. New document reads the current catalog from GET /templates and rechecks eligibility and version on creation. Existing templates whose workflows are not implemented should stay planned or hidden.

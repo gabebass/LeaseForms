@@ -8,6 +8,12 @@ This is the master planning document. Use the [development roadmap](distribution
 
 LeaseForms covers commercial leases and related documents. The primary action is **New document**. A shared header links Home, My documents, Clause library and Integrations. The owner also sees administration. The homepage introduces the workflow and searches the live clause index at `/clauses`. Keep document types separate from their interview engines. A commercial lease is the first available template. Amendments, assignments and assumptions, and subordination, nondisturbance and attornment agreements are planned. Only implemented types can open a workflow. Preserve clause permalinks and private draft links as the catalog expands.
 
+### Template catalog and exception review
+
+Cloud SQL is the source of truth for document types. The owner manages names, descriptions, ordering, visibility and workflow bindings in the Template Library. IDs are permanent. Saving a listing creates a version. Hiding a template withdraws it from new work without invalidating existing drafts. A document retains its template version and separate assembly snapshot. A template listing cannot define a new interview engine or approve legal wording.
+
+The homepage explains the shared standard to landlords, tenants, brokers and lawyers. Compare provides an in-browser text comparison of one draft clause against one approved version with selected options. Keep the reference version visible, disclose sample selections and separate observed changes from judgments about exceptions. This comparison does not establish document-wide conformity, resolve all deal terms or replace a negotiation history.
+
 ## Product promise
 
 LeaseForms is an AI-assisted transaction and document preparation platform. A drafter can describe the deal, upload documents or do both. The assistant builds a structured record of what is known, shows the evidence and asks about the gaps. Users can inspect the relevant approved clauses as they answer. Structured forms remain available for guided entry and precise edits at any time.

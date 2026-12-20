@@ -4,7 +4,7 @@ import type { Variant } from "./catalog";
 
 export const loadCatalog = cache(() => readStandard<Variant[]>("/catalog"));
 
-export async function readStandard<T>(path: "/catalog" | "/interview"): Promise<T> {
+export async function readStandard<T>(path: "/catalog" | "/interview" | "/templates"): Promise<T> {
   if (backendReady()) return backend<T>(path, "GET");
   if (process.env.NODE_ENV !== "development" && process.env.LEASEFORMS_LOCAL_SQL !== "1")
     throw new Error("Configure the SQL clause service before serving the catalog");
