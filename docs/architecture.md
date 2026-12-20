@@ -151,6 +151,6 @@ Database operations must preserve full table privileges for `postgres` on existi
 
 ## Task-specific AI models and transaction costs
 
-The server chooses a model by task in `standard/ai-models.ts`. Interview messages and next questions use Sol. Document turns use Terra for extraction and question selection in a single call. Review and drafting have independent Astra settings reserved for future AI workflows. Clause browsing, proposal decisions and guided entry make no model requests.
+The server chooses a model by task in `standard/ai-models.ts`. Model selection comes exclusively from server environment variables. Interview messages and next questions share one setting. Document turns use a separate setting for extraction and question selection in a single call. Review and drafting have independent settings reserved for future AI workflows. Missing or blank settings disable only the affected task. Clause browsing, proposal decisions and guided entry make no model requests.
 
 The private SQL lease is the cost boundary. Reserve a usage row with the hourly quota check before each provider request. Finalize it once using provider-reported usage and model, even if parsing or draft saving fails. The receipt has its own ID and survives revision changes. Store token counts and estimated USD nanodollars with the rate snapshot. Exclude prompts, documents and reasoning text from receipts. Cache reads and writes are input subsets. Reasoning tokens are an output subset. Only the lease owner sees the ledger through the interview.

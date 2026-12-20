@@ -1,6 +1,6 @@
 "use client";
 
-import type {UsageRow} from "@/standard/ai-models";
+import type {UsageRow,IntakeAvailability} from "@/standard/ai-models";
 import Usage from "./usage";
 import {answerSources} from "@/cloud/feedback/library-model.mjs";
 import Conversation from "./conversation";
@@ -26,7 +26,7 @@ function inputValue(q:Question){
   return q.type==="trueFalse" ? q.value===undefined?"":q.value?"Yes":"No" : String(q.value??"");
 }
 
-export default function InterviewForm({initialUsage,spec,id,title,revision,initial,initialIntake,enabled,originals}:{initialUsage:UsageRow[];originals:Original[];initialIntake:Ledger;enabled:boolean;spec:Interview;id:string;title:string;revision:string;initial:Answers}) {
+export default function InterviewForm({initialUsage,spec,id,title,revision,initial,initialIntake,enabled,originals}:{initialUsage:UsageRow[];originals:Original[];initialIntake:Ledger;enabled:IntakeAvailability;spec:Interview;id:string;title:string;revision:string;initial:Answers}) {
   const [usage,setUsage]=useState(initialUsage);
   const [chat,setChat]=useState(true);
   const [intake,setIntake]=useState(initialIntake);

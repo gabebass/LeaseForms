@@ -1,14 +1,21 @@
 export type Task="intake"|"extraction"|"review"|"drafting";
 
-export function modelFor(task:Task) {
-  const policy={
-    intake:process.env.OPENAI_INTERVIEW_MODEL?.trim()||"gpt-6.2-sol",
-    extraction:process.env.OPENAI_EXTRACTION_MODEL?.trim()||"gpt-6.1-terra",
-    review:process.env.OPENAI_REVIEW_MODEL?.trim()||"gpt-6.3-astra",
-    drafting:process.env.OPENAI_DRAFTING_MODEL?.trim()||"gpt-6.3-astra"
+export function modelFor(task:Task):string|undefined {
+  const settings={
+    intake:process.env.OPENAI_INTERVIEW_MODEL,
+    extraction:process.env.OPENAI_EXTRACTION_MODEL,
+    review:process.env.OPENAI_REVIEW_MODEL,
+    drafting:process.env.OPENAI_DRAFTING_MODEL
   };
-  return policy[task];
+  return settings[task]?.trim() || undefined;
 }
+
+export function intakeAvailability(){
+  const key=!!process.env.OPENAI_API_KEY?.trim();
+  return {interview:key&&!!modelFor("intake"),extraction:key&&!!modelFor("extraction")};
+}
+
+export type IntakeAvailability=ReturnType<typeof intakeAvailability>;
 
 export type UsageRow={
   id:string;task:Task;requested:string;model:string|null;started:string;status:string;

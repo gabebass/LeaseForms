@@ -1,4 +1,4 @@
-import type {UsageRow} from "@/standard/ai-models";
+import {intakeAvailability,type UsageRow} from "@/standard/ai-models";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth, signOut } from "@/auth";
@@ -22,11 +22,12 @@ export default async function InterviewPage({searchParams}:{searchParams:Promise
   if (!viewer || !/^(google|account):/.test(viewer.id))
     redirect("/sign-in?next="+encodeURIComponent(id?"/interview?lease="+id:"/interview"));
   const owner = viewer.id;
+  const enabled=intakeAvailability();
   if (id) {
     try {
       const draft = await backend<Draft>("/leases","POST",undefined,{operation:"open",owner,id});
       return <InterviewForm key={id} id={id} title={draft.title} initial={draft.answers} initialUsage={draft.usage??[]}
-        originals={draft.originals??[]} initialIntake={draft.intake} enabled={!!process.env.OPENAI_API_KEY} revision={draft.revision} spec={prepareInterview(draft.snapshot)}/>;
+        originals={draft.originals??[]} initialIntake={draft.intake} enabled={enabled} revision={draft.revision} spec={prepareInterview(draft.snapshot)}/>;
     } catch (error) {
       if (error instanceof BackendError && error.status===404) notFound();
       throw error;
@@ -51,7 +52,9 @@ export default async function InterviewPage({searchParams}:{searchParams:Promise
     <div className="deal-row"><Link href="/">← Clause index</Link>
       <form action={logout}>{viewer.name} · <button className="inline">Sign out</button></form></div>
     <div className="deal-head"><h1>My leases</h1>
-      <p>{process.env.OPENAI_API_KEY?"Name your lease, then describe the deal, upload a letter of intent or use the guided form.":"Name your lease to explore standard clauses and fill out the guided form."} Drafts are private to this account.</p></div>
+      <p>{enabled.interview&&enabled.extraction?"Name your lease, then describe the deal, upload a letter of intent or use the guided form.":
+        enabled.interview?"Name your lease, then describe the deal or use the guided form.":
+        enabled.extraction?"Name your lease, then upload a letter of intent or use the guided form.":"Name your lease to explore standard clauses and fill out the guided form."} Drafts are private to this account.</p></div>
     <form className="paper" action={create}>
       <label>Lease name<input name="title" required pattern=".*\S.*" maxLength={120}
         placeholder="e.g. Market Street · Suite 200" autoComplete="off"/></label>

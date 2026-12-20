@@ -1,5 +1,5 @@
 "use client";
-import type {UsageRow} from "@/standard/ai-models";
+import type {UsageRow,IntakeAvailability} from "@/standard/ai-models";
 import "./conversation.css";
 import {useState,useRef,useEffect} from "react";
 import type {Answers,Interview} from "@/standard/interview.mjs";
@@ -9,7 +9,7 @@ import Documents,{retain} from "./documents";
 import History from "./history";
 import {readLOI} from "./upload";
 
-type Props={onUsage:(rows:UsageRow[])=>void;originals:Original[];id:string;revision:string;spec:Interview;ledger:Ledger;answers:Answers;enabled:boolean;
+type Props={onUsage:(rows:UsageRow[])=>void;originals:Original[];id:string;revision:string;spec:Interview;ledger:Ledger;answers:Answers;enabled:IntakeAvailability;
   locked:boolean;working:boolean;setWorking:(v:boolean)=>void;
   applied:(r:{revision:string;answers:Answers;intake:Ledger})=>void};
 
@@ -46,9 +46,10 @@ function ProposalCard({p,turn,props,review,open}:{p:Proposal;turn:Turn;props:Pro
 }
 
 export default function Conversation(props:Props){
-  const {id,revision,answers,ledger,spec,enabled,locked,working,setWorking,applied}=props;
+  const {id,revision,answers,ledger,spec,enabled:availability,locked,working,setWorking,applied}=props;
   const [message,write]=useState(ledger.draft?.message??"");
   const [source,attach]=useState<Source|undefined>(ledger.draft?.source);
+  const enabled=source?availability.extraction:availability.interview;
   const unsaved=message!==(ledger.draft?.message??"")||JSON.stringify(source)!==JSON.stringify(ledger.draft?.source);
   const [consent,permit]=useState(false);
   const [reading,read]=useState(false);
@@ -141,8 +142,8 @@ export default function Conversation(props:Props){
         </div>}
         {enabled?<label className="consent"><input type="checkbox" checked={consent} onChange={e=>permit(e.target.checked)}/>
           <span>I authorize sending my message, lease answers, saved conversation and relevant text from current and earlier uploads to OpenAI for analysis. LeaseForms saves text and decisions with this draft. Only share authorized material. <a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noreferrer">Data handling</a></span></label>:
-          <p className="attention">AI intake awaits server configuration. Use the guided form to save answers. No files will be sent.</p>}
-        {enabled&&<button className="outline" disabled={!consent||!!message||!!source}
+          <p className="attention">{source?"Document analysis is unavailable.":"AI interview is unavailable."} {source&&availability.interview?"Remove the attachment to send a message.":!source&&availability.extraction?"Attach a document to analyze it.":"Use the guided form to save answers."}</p>}
+        {availability.interview&&<button className="outline" disabled={!consent||!!message||!!source}
           onClick={()=>submit(undefined,true)}>{ask?"Ask another question":"Suggest a question"}</button>}{" "}
         <button className="primary" disabled={!enabled||!consent||(!message.trim()&&!source)} onClick={()=>submit()}>{source?"Analyze LOI":"Send message"}</button>
       </fieldset>

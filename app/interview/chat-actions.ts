@@ -57,7 +57,7 @@ async function processIntake(id:string,revision:string,command:Command,receipts:
         intake.draft={message,date:new Date().toISOString(),...(source?{source:{name:source.name,pages:source.pages,originalId:source.originalId}}:{})};
       else return {error:"Check your draft text or attachment."};
     }else if("send" in command){
-      if(!process.env.OPENAI_API_KEY)return {error:"AI intake is not configured yet. You can use the guided form."};
+      if(!process.env.OPENAI_API_KEY?.trim())return {error:"AI intake is not configured yet. You can use the guided form."};
       const input=command.send;
       if(!checkInput(input))return {error:"Check the text, attachment size and permission to share."};
       if(!intake||intake.turns.length>=80)return {error:"Conversation limit reached. Continue in the guided form."};
@@ -84,6 +84,7 @@ async function processIntake(id:string,revision:string,command:Command,receipts:
       if(payload.length>115000)return {error:"Too much context. Try a smaller excerpt or the guided form."};
       const task=input.source?"extraction":"intake";
       const model=modelFor(task);
+      if(!model)return {error:input.source?"Document analysis is not configured.":"AI interview is not configured."};
       const {call}=await request<{call:string}>("reserveAI",{task,model});
       if(!call)return {error:"Unable to record AI usage. Try again later."};
       let json;

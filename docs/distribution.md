@@ -104,6 +104,6 @@ Run the [local SQL setup](leaseforms-standard.md) and [MCP check](mcp.md). With 
 
 ## AI usage by transaction
 
-The web interview exposes recorded tokens, estimated cost and per-request details in AI usage on the private lease. Verify routing with a fictional message and LOI and check the totals again after sign-in. Future AI review, drafting and other distribution channels should use the same task policy and transaction accounting when they initiate provider requests. Do not include private usage in public clause or MCP catalog responses. User billing and provider invoice reconciliation remain separate work.
+The web interview exposes recorded tokens, estimated cost and per-request details in AI usage on the private lease. Configure interview and extraction models in the deployment environment before release. Tests cover independent task availability and missing settings. Verify routing with a fictional message and LOI and check the totals again after sign-in. Future AI review, drafting and other distribution channels should use the same task policy and transaction accounting when they initiate provider requests. Do not include private usage in public clause or MCP catalog responses. User billing and provider invoice reconciliation remain separate work.
 
 Local verification covered SQL ownership and duplicate receipts, model selection and rate calculations. The production build passed a browser test with a simulated upload and two interview requests. After reopening, the lease retained all 3,300 tokens and the $0.006675 estimate.
