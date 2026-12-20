@@ -12,7 +12,9 @@ LeaseForms covers commercial leases and related documents. The primary action is
 
 Cloud SQL is the source of truth for document types. The owner manages names, descriptions, ordering, visibility and workflow bindings in the Template Library. IDs are permanent. Saving a listing creates a version. Hiding a template withdraws it from new work without invalidating existing drafts. A document retains its template version and separate assembly snapshot. A template listing cannot define a new interview engine or approve legal wording.
 
-The homepage explains the shared standard to landlords, tenants, brokers and lawyers. Compare provides an in-browser text comparison of one draft clause against one approved version with selected options. Keep the reference version visible, disclose sample selections and separate observed changes from judgments about exceptions. This comparison does not establish document-wide conformity, resolve all deal terms or replace a negotiation history.
+The homepage explains the shared standard to landlords, tenants, brokers and lawyers. Compare supports full Word draft screening and a separate single-clause view. Both run in the browser. Draft files, extracted text and reviewer marks remain in the tab unless a report is exported. The report identifies the approved reference versions, shows evidence by Word paragraph and separates deal values, inferred standard elections, possible changes, uncertain content and wording matches. These categories can overlap. A text match cannot establish legal suitability or complete conformity.
+
+A saved interview supplies a partial list of pinned clause versions. Display the selected reference list and disclose missing pins. For other clauses default to the approved library, with historical overrides. An optional earlier Word file supplies scope and relative order evidence only. Its wording never becomes an approved standard. Only explicitly expected or reliably matched reference clauses support a possible omission finding. Preserve ambiguous and unmatched text for human review. Keep negotiation history separate.
 
 ## Product promise
 

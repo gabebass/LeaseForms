@@ -16,7 +16,7 @@ export default function Home(){
         <h1>A shared standard.<br/><em>A clearer review.</em></h1>
         <p className="lf-lead">Start with standard clauses, add your deal terms and compare draft wording. Everyone can see what changed and where to focus the negotiation.</p>
         <div className="lf-buttons"><Link className="primary" href="/new"><span aria-hidden="true">＋</span> New document</Link>
-          <Link className="outline" href="/compare" prefetch={false}>Compare a clause <span aria-hidden="true">→</span></Link></div>
+          <Link className="outline" href="/compare" prefetch={false}>Compare a draft <span aria-hidden="true">→</span></Link></div>
       </div>
       <Streetscape/>
     </div></section>
@@ -24,7 +24,7 @@ export default function Home(){
       <div><p className="lf-kicker">Review by exception</p>
         <h2>Know where the draft departs from the standard.</h2>
         <p>Landlords and tenants can see what they’re agreeing to. Brokers can check the deal terms, and lawyers can focus on changes to the agreed wording.</p>
-        <Link href="/compare">Compare a draft clause →</Link>
+        <Link href="/compare">Compare a Word draft →</Link>
       </div>
       <div className="lf-example">
         <h3>How to read a draft</h3>
