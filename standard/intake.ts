@@ -4,7 +4,8 @@ export const duties = ["HVAC maintenance","HVAC repair","HVAC replacement","HVAC
 const parties = new Map([["Lessor Name","Lessors"],["Lessee Name","Lessees"]]);
 const choices = ["Landlord","Tenant"];
 type Value = string|boolean;
-export type Source = {name:string; pages:string[]};
+export type Original = {id:string;name:string;size:number;sha256:string;saved:string};
+export type Source = {name:string; pages:string[];originalId?:string};
 export type Proposal = {id:string;field:string;value:Value;quote:string;page:number;record?:string;key?:string;scope?:string;recordId?:string;collection?:string;parentId?:string;
   status:"pending"|"accepted"|"rejected"|"deferred";final?:Value};
 export type Turn = {id:string;date:string;message:string;source?:Source;proposals:Proposal[];

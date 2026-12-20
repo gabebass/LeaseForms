@@ -1,6 +1,6 @@
 import type {Source} from "@/standard/intake";
 
-// Read only text locally. Never upload binaries, follow relationships or insert document markup.
+// Extract text locally. Original bytes are transferred separately on save or submit.
 export async function readLOI(file:File):Promise<Source>{
   if(!file.size || file.size>5000000 || file.name.length>180)throw Error("Choose a nonempty file up to 5 MB with a shorter name.");
   const bytes=new Uint8Array(await file.arrayBuffer());

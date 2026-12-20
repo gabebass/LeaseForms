@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth, signOut } from "@/auth";
 import { backend, BackendError } from "@/standard/backend";
 import { prepareInterview, type Answers } from "@/standard/interview.mjs";
-import type {Ledger} from "@/standard/intake";
+import type {Ledger,Original} from "@/standard/intake";
 import InterviewForm from "./form";
 import "./interview.css";
 
@@ -12,7 +12,7 @@ export const metadata = {title:"My leases | LeaseForms"};
 
 type Lease = {id:string;title:string;updated:string};
 export const maxDuration=60;
-type Draft = {intake:Ledger;title:string;revision:string;answers:Answers;snapshot:unknown};
+type Draft = {originals:Original[];intake:Ledger;title:string;revision:string;answers:Answers;snapshot:unknown};
 
 export default async function InterviewPage({searchParams}:{searchParams:Promise<{lease?:string}>}) {
   const {lease} = await searchParams;
@@ -25,7 +25,7 @@ export default async function InterviewPage({searchParams}:{searchParams:Promise
     try {
       const draft = await backend<Draft>("/leases","POST",undefined,{operation:"open",owner,id});
       return <InterviewForm key={id} id={id} title={draft.title} initial={draft.answers}
-        initialIntake={draft.intake} enabled={!!process.env.OPENAI_API_KEY} revision={draft.revision} spec={prepareInterview(draft.snapshot)}/>;
+        originals={draft.originals??[]} initialIntake={draft.intake} enabled={!!process.env.OPENAI_API_KEY} revision={draft.revision} spec={prepareInterview(draft.snapshot)}/>;
     } catch (error) {
       if (error instanceof BackendError && error.status===404) notFound();
       throw error;

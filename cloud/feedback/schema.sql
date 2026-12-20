@@ -97,4 +97,20 @@ ALTER TABLE lease_interviews ADD COLUMN IF NOT EXISTS intake jsonb
 ALTER TABLE lease_interviews ADD COLUMN IF NOT EXISTS ai_created timestamptz NOT NULL DEFAULT now(),
   ADD COLUMN IF NOT EXISTS ai_hour timestamptz,
   ADD COLUMN IF NOT EXISTS ai_calls integer NOT NULL DEFAULT 0;
+-- Incomplete uploads are private. Only a completed generation is downloadable.
+CREATE TABLE IF NOT EXISTS lease_documents (
+  id uuid PRIMARY KEY,
+  lease_id uuid NOT NULL REFERENCES lease_interviews(id),
+  name text NOT NULL,
+  size integer NOT NULL CHECK (size BETWEEN 1 AND 5000000),
+  sha256 text NOT NULL CHECK (sha256 ~ '^[a-f0-9]{64}$'),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  received integer NOT NULL DEFAULT 0 CHECK (received BETWEEN 0 AND size),
+  session_uri text,
+  generation text,
+  CHECK ((session_uri IS NULL AND generation IS NOT NULL AND received=size)
+    OR (session_uri IS NOT NULL AND generation IS NULL AND received<size))
+);
+CREATE INDEX IF NOT EXISTS lease_documents_lease ON lease_documents(lease_id,created_at);
+
 CREATE INDEX IF NOT EXISTS lease_interviews_owner_date ON lease_interviews(owner_id, updated_at DESC);

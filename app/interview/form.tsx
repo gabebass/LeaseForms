@@ -2,7 +2,7 @@
 
 import {answerSources} from "@/cloud/feedback/library-model.mjs";
 import Conversation from "./conversation";
-import type {Ledger} from "@/standard/intake";
+import type {Ledger,Original} from "@/standard/intake";
 import {saveLease} from "./actions";
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {interviewView, renderInterviewClause, type Answers, type Interview, type Section,
@@ -24,7 +24,7 @@ function inputValue(q:Question){
   return q.type==="trueFalse" ? q.value===undefined?"":q.value?"Yes":"No" : String(q.value??"");
 }
 
-export default function InterviewForm({spec,id,title,revision,initial,initialIntake,enabled}:{initialIntake:Ledger;enabled:boolean;spec:Interview;id:string;title:string;revision:string;initial:Answers}) {
+export default function InterviewForm({spec,id,title,revision,initial,initialIntake,enabled,originals}:{originals:Original[];initialIntake:Ledger;enabled:boolean;spec:Interview;id:string;title:string;revision:string;initial:Answers}) {
   const [chat,setChat]=useState(true);
   const [intake,setIntake]=useState(initialIntake);
   const [working,setWorking]=useState(false);
@@ -154,7 +154,7 @@ export default function InterviewForm({spec,id,title,revision,initial,initialInt
         <button className="outline" aria-pressed={!chat} disabled={working} onClick={()=>setChat(false)}>Guided form</button>
       </div>
       <div hidden={!chat}>
-        <Conversation spec={spec} id={id} revision={token.current} answers={view.answers} ledger={intake}
+        <Conversation originals={originals} spec={spec} id={id} revision={token.current} answers={view.answers} ledger={intake}
           enabled={enabled} locked={dirty||saving} working={working} setWorking={setWorking}
           applied={result=>{token.current=result.revision;setIntake(result.intake);setAnswers(result.answers);setError("");}}/>
       </div>

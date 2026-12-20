@@ -2,12 +2,13 @@
 import "./conversation.css";
 import {useState,useRef,useEffect} from "react";
 import type {Answers,Interview} from "@/standard/interview.mjs";
-import {active,candidates,current,display,fieldsFor,topic,duties,type Source,type Ledger,type Proposal,type Turn,type Review} from "@/standard/intake";
+import {active,candidates,current,display,fieldsFor,topic,duties,type Original,type Source,type Ledger,type Proposal,type Turn,type Review} from "@/standard/intake";
 import {intakeAction} from "./chat-actions";
+import Documents,{retain} from "./documents";
 import History from "./history";
 import {readLOI} from "./upload";
 
-type Props={id:string;revision:string;spec:Interview;ledger:Ledger;answers:Answers;enabled:boolean;
+type Props={originals:Original[];id:string;revision:string;spec:Interview;ledger:Ledger;answers:Answers;enabled:boolean;
   locked:boolean;working:boolean;setWorking:(v:boolean)=>void;
   applied:(r:{revision:string;answers:Answers;intake:Ledger})=>void};
 
@@ -55,6 +56,9 @@ export default function Conversation(props:Props){
   const [binding,bind]=useState<string>();
   const [history,showAll]=useState(false);
   const dialog=useRef<HTMLDialogElement>(null);
+  const [originals,setOriginals]=useState(props.originals);
+  const [progress,report]=useState("");
+  const pendingFile=useRef<File|undefined>(undefined);
   const file=useRef<HTMLInputElement>(null);
   const [focus,setFocus]=useState("");
   const latest=ledger.turns.at(-1);
@@ -74,7 +78,18 @@ export default function Conversation(props:Props){
     if(working||locked||reading)return;
     setWorking(true);fail("");
     try{
-      const result=await intakeAction(id,revision,saveDraft?{saveDraft:{message,source}}:review?{review}:{send:{message,source,consent,next}});
+      let submitted=source;
+      if(!review&&source&&pendingFile.current){
+        try{
+          const original=await retain(id,revision,pendingFile.current,report);
+          setOriginals(items=>[original,...items.filter(i=>i.id!==original.id)]);
+          submitted={...source,originalId:original.id};
+          pendingFile.current=undefined;
+          attach(submitted);
+        }catch(e){fail(e instanceof Error?e.message:"Original file could not be saved.");return;}
+        finally{report("");}
+      }
+      const result=await intakeAction(id,revision,saveDraft?{saveDraft:{message,source:submitted}}:review?{review}:{send:{message,source:submitted,consent,next}});
       if("error" in result){fail(result.error??"Unable to save.");return;}
       applied(result);
       if(!review&&!saveDraft){write("");attach(undefined);showAll(false);}
@@ -105,17 +120,17 @@ export default function Conversation(props:Props){
           placeholder="The tenant will maintain the HVAC. We still need to decide who pays for replacement."/>
         <input hidden type="file" accept=".pdf,.docx,.txt" ref={file} onChange={async e=>{
           const f=e.target.files?.[0];e.target.value="";if(!f)return;
-          read(true);attach(undefined);fail("");permit(false);
-          try{attach(await readLOI(f));}
+          pendingFile.current=undefined;read(true);attach(undefined);fail("");permit(false);
+          try{attach(await readLOI(f));pendingFile.current=f;}
           catch(err){fail(err instanceof Error&&/^(Choose|Please|Cannot|No readable|Use an|Select)/.test(err.message)?err.message:"Unable to read this file. Try a searchable PDF, DOCX or pasted text.");}
           finally{read(false);}
         }}/>
         <div className="term-actions"><button className="outline" onClick={()=>file.current?.click()}>{reading?"Reading…":"+ Upload LOI"}</button>
           <small>PDF, DOCX or TXT · 5 MB</small></div>
-        {source&&<><details><summary>Check extracted text · {source.name}</summary>
+        {source&&<><small>{source.originalId?"Original saved in Lease documents. Removing this attachment keeps the saved file.":pendingFile.current?"Saving or analyzing keeps the original file with this lease, even if analysis fails. Only extracted text goes to OpenAI.":"Only extracted text is available for this older upload."}</small><details><summary>Check extracted text · {source.name}</summary>
           {source.pages.map((s,i)=><p className="excerpt" key={i}>{s||"No text on this page"}</p>)}</details>
           {source.pages.some(s=>!s)&&<p className="attention">Some pages have no readable text. Add missing details manually.</p>}
-          <button className="inline" onClick={()=>attach(undefined)}>Remove attachment</button></>}
+          <button className="inline" onClick={()=>{pendingFile.current=undefined;attach(undefined);}}>Remove attachment</button></>}
         {(unsaved||ledger.draft)&&<div className="draft-note">
           <button className="outline" disabled={!unsaved||(!message.trim()&&!!message&&!source)}
             onClick={()=>submit(undefined,undefined,true)}>{!message&&!source?"Clear saved draft":"Save for later"}</button>
@@ -129,10 +144,12 @@ export default function Conversation(props:Props){
           onClick={()=>submit(undefined,true)}>{ask?"Ask another question":"Suggest a question"}</button>}{" "}
         <button className="primary" disabled={!enabled||!consent||(!message.trim()&&!source)} onClick={()=>submit()}>{source?"Analyze LOI":"Send message"}</button>
       </fieldset>
-      <p role="status">{working?"Processing your request…":locked?"Save guided edits before continuing.":""}</p>
+      <p role="status">{working?progress||"Processing your request…":locked?"Save guided edits before continuing.":""}</p>
       {error&&<p role="alert" className="attention">{error}</p>}
     </section>
-    <section id="term-review" className="terms"><div className="deal-row"><h2>Deal terms</h2>
+    <section id="term-review" className="terms">
+      <Documents id={id} items={originals} sources={[...ledger.turns,...(ledger.draft?[ledger.draft]:[])].flatMap(t=>t.source?[t.source]:[])}/>
+      <div className="deal-row"><h2>Deal terms</h2>
       {!!terms.length&&<button className="inline" onClick={()=>showAll(!history)}>{history?"Open only":"All decisions"}</button>}</div>
       {!terms.length&&<div className="paper term-card"><strong>Review before saving terms</strong>
         <p>Each proposal will include the words it came from. Accept, correct, reject or defer it independently.</p></div>}
@@ -153,8 +170,6 @@ export default function Conversation(props:Props){
           <small>No wording for this topic is active with your current answers.</small>)}
         {!spec.equipment.length&&<small>This older lease has no pinned equipment alternatives. Start a new lease to review them.</small>}
       </details>
-      {ledger.turns.some(t=>t.source)&&<details><summary>Saved sources</summary>{ledger.turns.map(t=>t.source&&
-        <details key={t.id}><summary>{t.source.name}</summary>{t.source.pages.map((s,i)=><p className="excerpt" key={i}>{s}</p>)}</details>)}</details>}
     </section>
     <dialog className="clause-sheet" ref={dialog} aria-labelledby="review-heading" onClose={()=>select("")}>
       <div className="deal-row"><span className="reader-tools">Standard clauses</span><button className="outline" autoFocus onClick={()=>dialog.current?.close()}>Close</button></div>

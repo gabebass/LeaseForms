@@ -4,7 +4,7 @@ import {historyFor,remember} from "@/standard/history";
 import {auth} from "@/auth";
 import {backend,BackendError} from "@/standard/backend";
 import {prepareInterview,type Answers} from "@/standard/interview.mjs";
-import {checkInput,fieldsFor,available,decide,proposals,topic,type Ledger,type Input,type Review} from "@/standard/intake";
+import {checkInput,fieldsFor,available,decide,proposals,topic,type Ledger,type Original,type Input,type Review} from "@/standard/intake";
 
 const string={type:"string"};
 function responseSchema(keys:string[],moveOn:boolean){
@@ -33,16 +33,19 @@ export async function intakeAction(id:string,revision:string,command:{send:Input
   const conflict="This lease has changed. Reopen it before trying again.";
   const request=<T,>(operation:string,extra:object={})=>backend<T>("/leases","POST",undefined,{operation,owner,id,revision,...extra});
   try{
-    const draft=await request<{snapshot:unknown;revision:string;answers:Answers;intake:Ledger}>("open");
+    const draft=await request<{snapshot:unknown;revision:string;answers:Answers;originals:Original[];intake:Ledger}>("open");
     if(revision!==draft.revision)return {error:conflict};
     const spec=prepareInterview(draft.snapshot);
     const intake=draft.intake;
     let answers=draft.answers;
+    const file="saveDraft" in command?command.saveDraft.source:"send" in command?command.send.source:undefined;
+    if(file?.originalId&&!draft.originals.some(d=>d.id===file.originalId&&d.name===file.name))
+      return {error:"The original document is unavailable for this lease. Reattach it and try again."};
     if("saveDraft" in command){
       const {message,source}=command.saveDraft;
       if(message===""&&source===undefined)delete intake.draft;
       else if(checkInput({message,source,consent:true}))
-        intake.draft={message,date:new Date().toISOString(),...(source?{source:{name:source.name,pages:source.pages}}:{})};
+        intake.draft={message,date:new Date().toISOString(),...(source?{source:{name:source.name,pages:source.pages,originalId:source.originalId}}:{})};
       else return {error:"Check your draft text or attachment."};
     }else if("send" in command){
       if(!process.env.OPENAI_API_KEY)return {error:"AI intake is not configured yet. You can use the guided form."};
@@ -84,7 +87,7 @@ export async function intakeAction(id:string,revision:string,command:{send:Input
       if(json.status!=="completed"||!output)return {error:"Analysis was incomplete. Try a shorter passage."};
       const parsed=JSON.parse(output.text);
       const turn=proposals(spec,answers,{message:input.message,consent:true,next:input.next,
-        ...(input.source?{source:{name:input.source.name,pages:input.source.pages}}:{})},input.next?{plan:[parsed],facts:[],response:"Here is another issue to consider."}:parsed,intake);
+        ...(input.source?{source:{name:input.source.name,pages:input.source.pages,originalId:input.source.originalId}}:{})},input.next?{plan:[parsed],facts:[],response:"Here is another issue to consider."}:parsed,intake);
       if(input.next&&!turn.plan?.length)return {error:"No new eligible question was returned. Try again or choose a topic."};
       turn.replyTo=question;
       intake.turns.push(turn);

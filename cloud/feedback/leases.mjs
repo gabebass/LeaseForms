@@ -1,3 +1,4 @@
+import { documentPart } from "./documents.mjs";
 import { randomUUID } from "node:crypto";
 import { interviewSnapshot } from "./interview.mjs";
 
@@ -24,6 +25,7 @@ export async function leases(db, request, snapshot = interviewSnapshot) {
     return {status:201,data:rows[0]};
   }
   if (typeof id !== "string" || !uuid.test(id)) return failure(400);
+  if (operation==="upload"||operation==="download")return documentPart(db,request);
   if (operation === "reserveAI") {
     if(typeof revision!=="string" || !uuid.test(revision)) return failure(400);
     // Serialize reservations on one stable row per account across its leases.
@@ -38,7 +40,10 @@ export async function leases(db, request, snapshot = interviewSnapshot) {
   }
   if (operation === "open") {
     const {rows} = await db.query(
-      "SELECT title,revision,snapshot,answers,intake FROM lease_interviews WHERE owner_id=$1 AND id=$2",[owner,id]);
+      `SELECT title,revision,snapshot,answers,intake,
+         COALESCE((SELECT json_agg(json_build_object('id',d.id,'name',d.name,'size',d.size,'sha256',d.sha256,'saved',d.created_at)
+           ORDER BY d.created_at DESC) FROM lease_documents d WHERE d.lease_id=$2 AND generation IS NOT NULL),'[]') AS originals
+       FROM lease_interviews WHERE owner_id=$1 AND id=$2`,[owner,id]);
     return rows.length ? {status:200,data:rows[0]} : failure(404);
   }
   if (operation !== "save" || typeof revision !== "string" || !uuid.test(revision) ||

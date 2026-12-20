@@ -36,3 +36,8 @@
 .history-question{border-left:3px solid var(--accent);padding:4px 12px;background:var(--accent-surface)}
 .history-scroll section{padding:6px 12px;background:var(--paper);margin:6px 0}
 .draft-note{margin-block:14px}
+
+.saved-file{padding-top:12px;border-top:1px solid var(--line)}
+.saved-file .term-actions{margin-block:8px 14px}
+.saved-file .excerpt{padding:12px;background:var(--canvas);white-space:pre-wrap}
+.saved-file [role=alert]{color:#883f24}
