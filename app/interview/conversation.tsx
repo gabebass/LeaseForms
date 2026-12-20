@@ -11,17 +11,20 @@ type Props={id:string;revision:string;spec:Interview;ledger:Ledger;answers:Answe
   applied:(r:{revision:string;answers:Answers;intake:Ledger})=>void};
 
 function ProposalCard({p,turn,props,review,open}:{p:Proposal;turn:Turn;props:Props;
-  review:(r:Review)=>void;open:(f:string)=>void}){
+  review:(r:Review)=>void;open:(f:string,key?:string)=>void}){
   const {spec,answers,ledger}=props;
   const [value,setValue]=useState(display(p.value));
-  const options=fieldsFor(spec).get(p.field)??[];
+  const definition=spec.groups.flatMap(g=>g.fields).find(f=>f.id===p.field);
+  const options=fieldsFor(spec).get(p.field)??(definition?.type==="trueFalse"?["Yes","No"]:definition?.options??[]);
   const prior=current(answers,ledger,p);
   const pending=p.status==="pending"||p.status==="deferred";
-  const linked=candidates(spec,answers,p.field);
-  const allowed=duties.includes(p.field)||["Lessor Name","Lessee Name"].includes(p.field)||active(spec,answers).some(q=>q.id===p.field);
+  const binding=p.record&&p.status==="accepted"?p.field+" @ "+p.record:p.key;
+  const linked=candidates(spec,answers,p.field,binding);
+  const allowed=!!p.collection||duties.includes(p.field)||["Lessor Name","Lessee Name"].includes(p.field)||active(spec,answers).some(q=>q.id===p.field);
   const replacement=prior!==undefined&&display(prior)!==value;
   return <article className="paper term-card">
     <div className="deal-row"><strong>{p.field}</strong><small>{p.status}</small></div>
+    {p.scope&&<small>{p.scope}</small>}
     <blockquote>“{p.quote}”<small>{p.page?turn.source?.name+(turn.source?.name.toLowerCase().endsWith(".pdf")?" · page "+p.page:""):"Your message"}</small></blockquote>
     {pending?<>{replacement&&<p className="attention">Currently recorded as {display(prior)}. Accepting replaces it.</p>}
       {options.length?<select aria-label={p.field} value={value} onChange={e=>setValue(e.target.value)}>
@@ -31,11 +34,11 @@ function ProposalCard({p,turn,props,review,open}:{p:Proposal;turn:Turn;props:Pro
       {!allowed&&<small>Confirm the parent choice first or check this field in the guided form.</small>}
       <div className="term-actions"><button disabled={!allowed||!value.trim()} className="primary"
         onClick={()=>review({action:"accepted",id:p.id,value:typeof p.value==="boolean"?value==="Yes":value.trim()})}>
-        {replacement?"Replace":p.record?"Add party":"Accept"}</button>
+        {replacement?"Replace":p.record?"Add record":"Accept"}</button>
         <button className="outline" onClick={()=>review({action:"rejected",id:p.id})}>Reject</button>
         {p.status!=="deferred"&&<button className="inline" onClick={()=>review({action:"deferred",id:p.id})}>Defer</button>}
       </div></>:<p>{display(p.final??p.value)}{p.status==="accepted"&&prior!==p.final?" · no longer current":""}</p>}
-    {!!linked.length&&<button className="inline" onClick={()=>open(p.field)}>Review clauses ({new Set(linked.map(c=>c.id)).size})</button>}
+    {!!linked.length&&<button className="inline" onClick={()=>open(p.field,binding)}>Review clauses ({new Set(linked.map(c=>c.id)).size})</button>}
   </article>;
 }
 
@@ -47,28 +50,29 @@ export default function Conversation(props:Props){
   const [reading,read]=useState(false);
   const [error,fail]=useState("");
   const [field,select]=useState("");
+  const [binding,bind]=useState<string>();
   const [history,showAll]=useState(false);
   const dialog=useRef<HTMLDialogElement>(null);
   const file=useRef<HTMLInputElement>(null);
   const [focus,setFocus]=useState("");
   const latest=ledger.turns.at(-1);
   const ask=topic(spec,answers,ledger);
-  const clauses=field?candidates(spec,answers,field):[];
+  const clauses=field?candidates(spec,answers,field,binding):[];
   const terms=ledger.turns.flatMap(turn=>turn.proposals.map(p=>({p,turn}))).reverse();
   const pending=terms.filter(({p})=>p.status==="pending"||p.status==="deferred");
-  const linked=ask?new Set(candidates(spec,answers,ask.field).map(c=>c.id)).size:0;
-  function open(f:string){select(f);dialog.current?.showModal();dialog.current?.scrollTo(0,0);}
+  const linked=ask?new Set(candidates(spec,answers,ask.field,ask.key).map(c=>c.id)).size:0;
+  function open(f:string,key?:string){select(f);bind(key);dialog.current?.showModal();dialog.current?.scrollTo(0,0);}
   useEffect(()=>{
     if(!message&&!source&&!working)return;
     const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=true;};
     window.addEventListener("beforeunload",warn);
     return ()=>window.removeEventListener("beforeunload",warn);
   },[message,source,working]);
-  async function submit(review?:Review){
+  async function submit(review?:Review,next?:true){
     if(working||locked||reading)return;
     setWorking(true);fail("");
     try{
-      const result=await intakeAction(id,revision,review?{review}:{send:{message,source,consent}});
+      const result=await intakeAction(id,revision,review?{review}:{send:{message,source,consent,next}});
       if("error" in result){fail(result.error??"Unable to save.");return;}
       applied(result);
       if(!review){write("");attach(undefined);showAll(false);}
@@ -90,8 +94,8 @@ export default function Conversation(props:Props){
         {latest.skipped>0&&<p className="attention">{latest.skipped} unsupported or unverified items omitted. Check the source before continuing.</p>}
         {pending.length>0&&<a className="inline" href="#term-review">Review open terms ({pending.length})</a>}
         <div className="next-question" aria-live="polite">
-          {ask?<><small>{ask.field}</small><p>{ask.question}</p>
-            {linked?<button className="outline" onClick={()=>open(ask.field)}>Review clauses ({linked})</button>:
+          {ask?<><small>{[ask.scope,ask.field].filter(Boolean).join(" / ")}</small><p>{ask.question}</p>
+            {linked?<button className="outline" onClick={()=>open(ask.field,ask.key)}>Review clauses ({linked})</button>:
             <small>No applicable wording is available for this question in the saved layout. Check the guided form or reopen the lease to retry.</small>}</>:
           <p>{pending.length?"Check the proposed terms or tell me more about the deal.":"What would you like to address next? Check the guided form for any remaining questions."}</p>}
         </div>
@@ -115,6 +119,8 @@ export default function Conversation(props:Props){
         {enabled?<label className="consent"><input type="checkbox" checked={consent} onChange={e=>permit(e.target.checked)}/>
           <span>I authorize sending my message, extracted text, recent discussion and lease answers to OpenAI for analysis. LeaseForms saves text and decisions with this draft. Only share authorized material. <a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noreferrer">Data handling</a></span></label>:
           <p className="attention">AI intake awaits server configuration. Use the guided form to save answers. No files will be sent.</p>}
+        {enabled&&<button className="outline" disabled={!consent||!!message||!!source}
+          onClick={()=>submit(undefined,true)}>{ask?"Ask another question":"Suggest a question"}</button>}{" "}
         <button className="primary" disabled={!enabled||!consent||(!message.trim()&&!source)} onClick={()=>submit()}>{source?"Analyze LOI":"Send message"}</button>
       </fieldset>
       <p role="status">{working?"Processing your request…":locked?"Save guided edits before continuing.":""}</p>
@@ -147,7 +153,7 @@ export default function Conversation(props:Props){
     <dialog className="clause-sheet" ref={dialog} aria-labelledby="review-heading" onClose={()=>select("")}>
       <div className="deal-row"><span className="reader-tools">Standard clauses</span><button className="outline" autoFocus onClick={()=>dialog.current?.close()}>Close</button></div>
       <h2 id="review-heading">{field}</h2>
-      <p>{ask?.field===field?ask.question:"Review how this term affects the lease."}</p>
+      <p>{ask?.field===field&&ask?.key===binding?ask?.question:"Review how this term affects the lease."}</p>
       <p className="muted">Approved versions saved with this lease. Brackets mark unresolved values. Comparing candidates does not change your answers.</p>
       {clauses.map(c=><article key={c.id+c.basis}><small>{c.basis} · {c.id}</small><h3>{c.title}</h3>
         <p className="legal">{c.text.split(/(HVAC|replacement|reimburse\w*|\[[^\]]+\])/gi).map((s,i)=>i%2?<mark key={i}>{s}</mark>:s)}</p>
