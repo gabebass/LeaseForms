@@ -8,9 +8,11 @@ This is the master planning document. Use the [development roadmap](distribution
 
 **LeaseForms is a published commercial leasing standard with software that enables people to use, negotiate and verify that standard.**
 
-Landlords, tenants, brokers and lawyers can start from the same approved language. They can focus negotiations on the choices that matter to their deal. A reviewer should be able to identify the standard used, see which options the parties selected and find any departures from the agreed baseline.
+**The Clause Library is the authoritative foundation of the LeaseForms Standard. Standardization occurs at the provision level.** Parties may select and combine approved provisions to reflect their particular transaction while preserving the ability to identify, compare and verify each provision independently.
 
-Use this principle when designing the website, AI interview, document assembly and partner integrations. Each should make it easier to use the same approved provisions, understand a proposed change or verify a document against a specific version of the standard.
+A retail lease and an industrial lease can use different approved alternatives and both retain standard wording throughout. Landlords, tenants, brokers and lawyers can focus negotiation on the choices that matter to their deal. Review wording, completeness and compatibility separately. A document can contain only approved wording and still omit a required provision or combine conflicting obligations.
+
+Use this principle when designing the website, AI interview, document assembly and partner integrations. Each should make it easier to use the same approved provisions, understand a proposed change or verify each provision against its identified approved version.
 
 ## Document workspace and identity
 
@@ -30,7 +32,7 @@ In the AI-assisted workspace, a drafter can describe the deal, upload documents 
 
 A recipient should be able to open a lease and answer four questions quickly.
 
-1. Which published standard and version did the drafter use?
+1. Which approved provision, alternative and version correspond to each passage?
 2. What deal values and standard options did the parties select?
 3. What was added, changed or removed, and what could not be verified?
 4. What has LeaseForms changed since the recipient last reviewed the standard?
@@ -45,7 +47,8 @@ A recipient should be able to open a lease and answer four questions quickly.
 | --- | --- |
 | LeaseForms strategic framework | Required. A generally neutral standard, identifiable property configurations, broker participation, drafting from deal documents, and transparent deviations from day one. The owner endorsed the Standard, Draft and Compare proposal. |
 | Evaluate Legal Offering Feasibility | Required. The December 5 plan update, four linked models, provenance, independent schema, adapters, multiple channels and education as discovery. Provider and renderer choices remain open. |
-| Version history architecture | Required. The owner accepted the full December 7 proposal, including free recipient access to published history, versioned logic and eventual personal update reports. |
+| Version history architecture | Required. Preserve free recipient access to published history, versioned logic and eventual personal update reports. The provision-level decision below governs how a document is reconstructed. |
+| Provision-level standardization | Required. Four shared libraries support independent provision verification. A private assembly manifest records each document revision. Publishing a particular combination of clauses is optional. |
 | Software Primitive Definition | Direction confirmed by the adopted distribution plan. Offer independently callable capabilities through the direct product, other software and model providers. |
 | Branch · Review Lease Provisions | Scope-specific decisions for the outdoor storage lease are retained below. Earlier converter and branded interview plans are migration context. Individual client terms are excluded. |
 | Evaluate ConsensusDocs Model | Open. Industry participation, association partnerships and an advisory group are possibilities. No ownership structure, endorsement or external veto was adopted. |
@@ -59,15 +62,14 @@ The review used available conversation text. Some long responses were clipped, a
 
 ### Platform definitions and transaction values
 
-LeaseForms publishes five shared components. Each transaction records which published versions it uses and keeps its own private data and history.
+LeaseForms uses four shared libraries. Each transaction records the versions it uses and keeps its own private data and history.
 
 | Platform component | Shared definition | Use in a particular deal |
 | --- | --- | --- |
+| Clause Library | Authoritative approved wording, alternatives, version history and approval evidence | Selected versions, rendered occurrences and negotiated edits |
 | Transaction Element Library | Stable element IDs, revisions, meaning, data types, units, scope, permitted choices and collection guidance | Values, elections, calculation results and evidence for each applicable occurrence |
-| Clause Library | Approved wording, alternatives and revision history | Selected versions, rendered occurrences and negotiated edits |
 | Rule Library | Versioned applicability, compatibility, dependencies and calculations | Evaluated results, unresolved conflicts and documented exceptions |
-| Template Library | Document types, composition, ordering and formatting | Selected template revision and the documents created from it |
-| Standard Releases | Named, immutable combinations of compatible versions, defaults and rules | Pinned baseline, explicitly adopted updates and departures from that baseline |
+| Template Library | Document types, composition, requirements, optional defaults and separate reusable formatting profiles | Selected composition and profile revisions, applicable requirements and resulting documents |
 
 A **Transaction Element** is a reusable definition. Identify a value by transaction, element and occurrence, with its definition revision and change history. A single lessee name definition can supply separate answers for two lessees in one lease. A question is one way to collect a value. Multiple prompts, documents or profiles can refer to the same element.
 
@@ -79,29 +81,55 @@ A **Transaction Element** is a reusable definition. Identify a value by transact
 
 Keep the element kind independent of its data type and answer source. The [initial classification inventory](transaction-elements.md) documents the migration of existing SQL definitions. Version classification changes with the published layout, independently of question or wording revisions. An **election** is a deal term selected from predefined alternatives. Define the choices on the element and reference them from rules and clauses. A decision to accept, reject or revise a value is a transaction event. There is no separate Decision Library.
 
-For example, the platform defines who can be responsible for HVAC replacement. A release may supply a default. A private landlord playbook may prefer tenant responsibility across many deals. An LOI may propose landlord responsibility. Preserve each source and show any conflict. Only the confirmed election governs the deal. Changing a playbook or publishing a new definition leaves the existing election intact. Keep reusable profiles and playbooks scoped to their authorized users.
+For example, the platform defines who can be responsible for HVAC replacement. A template may recommend an eligible default. A private landlord playbook may prefer tenant responsibility across many deals. An LOI may propose landlord responsibility. Preserve each source and show any conflict. Only the confirmed election governs the deal. Changing a playbook or publishing a new definition leaves the existing election intact. Keep reusable profiles and playbooks scoped to their authorized users.
+
+### Template Library and governing principles
+
+The Template Library maintains reusable document structures that identify, organize and format applicable provisions from the Clause Library. Templates may establish document-specific requirements and recommended defaults while allowing the parties to select approved alternatives and negotiate transaction-specific departures.
+
+Four principles govern how the libraries work together.
+
+1. **Clause Library** owns approved legal wording, alternatives and revision history. Templates reference provisions by ID.
+2. **Transaction Element Library** defines the facts, deal terms, elections and derived values a transaction can record. Each transaction keeps its own values and evidence private.
+3. **Rule Library** owns applicability and compatibility logic. Templates reference these rules when a document requirement depends on transaction circumstances.
+4. **Template Library** owns document composition and presentation. It manages reusable structures and independently versioned formatting profiles.
+
+A user may retrieve, negotiate or verify an individual provision through the website or MCP without selecting a template or creating a complete document. Compare proposed edits against the identified approved version. Limit verification claims to the provision and available evidence. Document completeness requires a separate assessment.
+
+### Document composition and formatting profiles
+
+**Required.** Manage composition and formatting as independently versioned resources within the Template Library. A template can recommend a default profile. Allow a drafter to select a compatible profile, including an authorized law firm's house style, without copying the template or revising any provision.
+
+- **Composition** defines the document's logical structure, provision references, ordering, required content, schedules, exhibits, signature roles and cross-reference targets. Resolve the applicable rules and confirmed transaction values before formatting.
+- **Formatting profile** defines Word styles, fonts, margins, spacing, heading and numbering conventions, headers, footers, pagination and the visual layout of tables and signature blocks. Reuse a profile across compatible templates.
+
+Changing profiles must preserve wording, negotiated edits, elections, values, provision order, signers and legal effect. Generate display numbers and references from stable occurrence IDs. Verify that each reference still points to the same target. Reject a profile that drops, hides or alters required content. Report presentation changes separately from substantive deviations.
 
 ### R1. A shared, generally balanced standard
 
-Serve attorneys, brokers, landlords and tenants directly. Support broker and attorney collaboration without assuming every deal starts with a lawyer. The initial evidence base is the Oklahoma R107 commercial lease. Keep one reusable library and engine. Publish separately identifiable configurations for relevant uses such as office, retail and industrial. Record jurisdiction, applicability and exclusions explicitly. Property type, occupancy, negotiated allocation and ordinary transaction values are separate dimensions. A label such as triple net can suggest questions but cannot decide who pays for an HVAC replacement.
+Serve attorneys, brokers, landlords and tenants directly. Support broker and attorney collaboration without assuming every deal starts with a lawyer. The initial evidence base is the Oklahoma R107 commercial lease. Keep one reusable library and engine. The Template Library may offer named, versioned starting points for office, retail and industrial leases. Each provision can also be used independently. Record jurisdiction, applicability and exclusions explicitly. Property type, occupancy, negotiated allocation and ordinary transaction values are separate dimensions. A label such as triple net can suggest questions but cannot decide who pays for an HVAC replacement.
 
 Publish stable family, provision, alternative and version identities independent of title, page, numbering and placement. Keep displayed clause titles unique. Record parameters, compatible choices, dependencies, exclusions, effective and retirement dates, source and approval evidence. An approved alternative is an available choice. It need not be the default.
 
+A family groups related issues. A provision identifies one issue. Each approved alternative expresses a distinct legal position and has its own revision history. Changing who replaces HVAC equipment selects an alternative. Revising the approved wording of that alternative creates a new version. Editing that wording for one deal creates a private deviation. Filling an allowed parameter preserves the approved wording.
+
 Use the same `leaseforms.` clause version IDs in PostgreSQL, assembly, the website and MCP. Assign durable names such as `leaseforms.preamble@1` and `leaseforms.rent.fixed-monthly@1` independently of the source form and paragraph. Keep source locators in provenance. The [migration registry](../cloud/feedback/clause-ids.json) translates historical evidence and saved pins at import. Do not regenerate names from titles. Retired source names and URLs are not public aliases. Use the canonical key directly for approvals, feedback and new pins. Preserve original signed artifacts and verify migrated references against their existing wording hashes.
 
-### R2. Two independent publication histories
+### R2. Publish provisions and preserve independent histories
 
-A clause version freezes wording and its digest. A standard lease version freezes a collection of exact clause versions, applicable branches, variable definitions, dependencies, defaults, ordering and rules. Preserve the compatible schema, calculation, formatting and renderer versions needed for reconstruction. A rule-only change can require a new standard release. A single clause revision does not rewrite every configuration using it.
+Each approved clause version fixes the exact wording and its digest. Version rules, transaction element definitions, template compositions and formatting profiles independently. A rule change can affect applicability or calculations while the wording stays the same. Record that change in the rule history. A template may recommend a composition, but its defaults do not determine whether an alternative is standard.
 
-Anyone, including a nonsubscriber receiving a document, must be able to inspect current and historical published standards, clause histories, publication dates, lineage, textual redlines between any two versions and the configurations that used each version. Include change category, summary, rationale, substantive consequences and editorial approval. Keep withdrawn history identifiable and reproducible. Keep unpublished work private. Eventually provide a personal report of changes since a user's last reviewed version, filterable to substantive changes.
+Anyone, including a nonsubscriber receiving a document, must be able to inspect published provision histories, approval and publication dates, lineage, redlines between versions, related rule changes and references from public template revisions. Include change category, summary, rationale, substantive consequences and editorial approval. Keep withdrawn history identifiable and reproducible. Keep unpublished work and private transaction usage confidential. Eventually provide a personal report of changes since a user's last reviewed version, filterable to substantive changes.
 
 Follow the [owner approval policy](crelease/approval-policy.md). Only verified unchanged R107 wording inherits baseline approval. Retain separately recorded approvals. New or substantively modified standard language requires explicit owner approval. Drafting, reviewing feedback, approving transaction language and publishing a shared standard are distinct permissions. No AI suggestion, customization, imported file or client answer may publish into the library.
 
-### R3. Preserve the deal across releases
+### R3. Preserve the deal across library updates
 
-New transactions use the latest applicable approved wording for each selected alternative. Existing transactions retain their exact baseline and choices. **Design for reconciling these rules** — resolve current approvals at creation and record a frozen configuration. If a newer publication differs from the named release, identify the difference explicitly or issue a new configuration. Never claim that a changed collection is the earlier named standard.
+New transactions resolve the latest applicable approved versions at creation. Preserve those selections and the corresponding rules for the deal. A later publication leaves existing transactions intact.
 
-Offer a drafter a comparison before upgrading an in-progress lease. Allow retention or explicit adoption of specific changes and, eventually, an entire configuration. Check dependencies, changed defaults and conflicts with negotiated text. Preserve the original, require resolution of conflicts, and record actor, time, old and new IDs, affected decisions and resulting revision. Reject stale choices. Agreed and executed documents remain historical artifacts. Amendments link to their predecessors. A duplicated lease starts a distinct transaction with its own choices.
+For each assembled document revision, retain a private **assembly manifest**. Record the document and parent revision, artifact digest, ordered provision occurrences, alternative and version IDs, approved and rendered text digests, branches, parameter bindings, confirmed elections and negotiated edits. Pin the applicable element and rule revisions, template ID and composition revision, formatting profile ID and revision, evaluated requirements, calculations, schema and renderer versions. Preserve the inputs for each rendering so a profile update leaves earlier artifacts reproducible. Record required omissions separately. A recipient can inspect the references needed to verify the document without access to private sources, playbooks or negotiation notes.
+
+Offer a drafter a comparison before upgrading an in-progress lease. Allow retention or explicit adoption of specific provision, rule, element or template updates. Check dependencies, changed defaults and conflicts with negotiated text. Preserve the original, require resolution of conflicts, and record actor, time, old and new IDs, affected decisions and resulting revision. Reject stale choices. Agreed and executed documents remain historical artifacts. Amendments link to their predecessors. A duplicated lease starts a distinct transaction with its own choices.
 
 ### R4. Flexible intake and drafting
 
@@ -129,7 +157,7 @@ The Transaction Element Library defines what information matters. The LLM choose
 
 **Required** — Give each question with relevant provisions a direct **Review clauses** action showing the count. One action opens the applicable standard text alongside the question, without a catalog search or page reload. Keep the question, draft response, conversation position and party context intact when opening, comparing and closing clauses. Support keyboard and mobile use. A side panel on wide screens and a returnable sheet on small screens are design options.
 
-- Associate each question with its element IDs, occurrence and relevant clause bindings. Resolve these through shared application operations against approved SQL versions pinned to the deal. Use the same visibility and eligibility rules as assembly. For an undecided election, label eligible alternatives as candidates. Keep a newer release separate until explicitly adopted.
+- Associate each question with its element IDs, occurrence and relevant clause bindings. Resolve these through shared application operations against approved SQL versions pinned to the deal. Use the same visibility and eligibility rules as assembly. For an undecided election, label eligible alternatives as candidates. Keep a newer version separate until explicitly adopted.
 - Show each title, version, why it matters and the relevant passage with access to the complete clean wording. Highlight affected text and allow comparison of approved variations. Distinguish the standard, the deal preview, proposed edits and the AI explanation. Show missing values explicitly. Reviewing a clause or previewing an answer makes no selection or approval.
 - For a question without a linked provision, explain its purpose without inventing a citation. If a linked version cannot be retrieved or verified, show that limitation and offer retry. Never substitute generated wording, an editorial draft or a different version.
 
@@ -147,17 +175,19 @@ Treat AI extraction, recommendations and generated language as proposals. Prefer
 
 ### R5. Deliver a verifiable document package
 
-Produce an editable Word document preserving the formatting master's styles, numbering, repeating signatures, tables, section breaks, headers, footers and conditional exhibits. Maintain visible draft warnings and block final release on unresolved material terms, invalid combinations, missing approvals or unverified required content. Preserve each generated artifact and its evidence. The executed document remains authoritative if structured records disagree.
+Produce an editable Word document preserving the selected formatting profile's styles, numbering, repeating signatures, tables, section breaks, headers, footers and conditional exhibits. Maintain visible draft warnings and block final release on unresolved material terms, invalid combinations, missing approvals or unverified required content. Preserve each generated artifact and its evidence. The executed document remains authoritative if structured records disagree.
 
 | Recipient output | Contents |
 | --- | --- |
-| Lease and baseline reference | Document revision, exact standard release and access to published history |
+| Lease and provision references | Document revision, recipient-safe manifest extract, exact approved version for each occurrence and links to public history |
 | Transaction terms schedule | Amounts, dates, identities and other permitted values, separately from legal modifications |
 | Standard elections report | Available applicable options, defaults, actual selections and links to provisions, including choices that omit text |
 | Deviation report | Modified, added, deleted, bespoke, external and unreconciled content with locations, redlines and review status. Clearly distinguish explanations from verified differences. |
 | Verification result | Identify the artifact checked, scope, missing evidence and unresolved portions. A changed file invalidates the previous result for that file. |
 
-Maintain three comparison modes. **Standard evolution** compares published releases including logic. **Transaction deviations** compare the actual artifact to the pinned baseline after approved elections and parameter substitution. **Negotiation history** compares two transaction revisions. A clean negotiation diff cannot establish conformity to the standard.
+Maintain three comparison modes. **Library history** compares published provision versions and relevant rule changes. **Transaction verification** compares the actual artifact with the expected wording after applying confirmed elections and parameters to pinned versions. **Negotiation history** compares two transaction revisions. A clean negotiation diff cannot establish conformity to the standard.
+
+Report an eligible approved alternative that differs from a template default as a standard election. Identify modified wording, bespoke additions and unverified text separately. Flag incompatibilities against applicable rules. Report an omission only when an applicable rule or selected template requires the provision. Cite the requirement and the facts that triggered it. If evidence is insufficient, disclose the uncertainty. A missing optional renewal clause alone is no exception.
 
 Reconcile returned Word files, including edits made outside LeaseForms. Verify identifiers, order, occurrences, expected language and actual text. Detect additions, deletions, replacements, moves and uncertain matches. Preserve unmapped material for review. Deterministic checks establish what changed. AI can explain significance. If a section cannot be reconciled, report incomplete coverage and never assert a clean comparison.
 
@@ -170,7 +200,7 @@ The [crelease schema](../leaseforms/schemas/crelease.schema.json) is the initial
 | Model | Identity and evidence | Essential relationships |
 | --- | --- | --- |
 | Transaction | Stable transaction and revision IDs, typed and repeating entities, facts and obligations | Element values carry definition revisions, paths, occurrence scope and review event IDs. Distinguish known, unknown, omitted, inapplicable and unresolved. |
-| Clause and standard | Family, clause, alternative, immutable version, configuration release | Connect terms and choices to eligible language, requirements, incompatibilities, versioned rules and editorial records. |
+| Provision and alternative | Family, provision, alternative, immutable wording version and approval evidence | Connect terms and choices to eligible language, requirements, incompatibilities, versioned rules and editorial records. |
 | Review and provenance | Stable element, source and event IDs | Record original fact evidence, who selected or approved an option, when, why, competing sources, proposed versus accepted status and superseding events. Preserve human, AI and imported language origin. |
 | Document and instance | Artifact and parent revision, occurrence ID, durable anchor and manifest | Bind each occurrence to clause version, selected branch, parameter paths, element and review event IDs, source evidence, expected and rendered hashes, classification and actual location. Preserve artifact hash and reproduction inputs. |
 
@@ -191,7 +221,7 @@ Use the existing classifications `standard`, `standard-election`, `parameterized
 
 Make a single approved provision usable independently of a full transaction. Expose clean wording and selectable alternatives through website and MCP. Separate missing values and illustrative selections from confirmed terms. Keep legacy controls internal. Support direct SaaS, AI hosts and partner software including property, contract and practice management systems. Map OSCRE or proprietary formats through versioned adapters when justified. Report transformation losses and preserve source data.
 
-Public inspection of published standards and history remains available without purchase. Metered automation, hosted tools and private libraries can have separate entitlements. Enforce account and organization isolation, minimum permissions, explicit sharing, revocation, usage controls and auditability. Review retention, confidentiality and provider handling before accepting client documents externally. No unrestricted database access for host agents.
+Public inspection of published provisions and their history remains available without purchase. Metered automation, hosted tools and private libraries can have separate entitlements. Enforce account and organization isolation, minimum permissions, explicit sharing, revocation, usage controls and auditability. Review retention, confidentiality and provider handling before accepting client documents externally. No unrestricted database access for host agents.
 
 Database operations must preserve full table privileges for `postgres` on existing and future application tables. When roles or schemas change, review each table creator and schema pair using the [PostgreSQL table privilege checklist](leaseforms-standard.md#postgresql-table-privileges).
 
