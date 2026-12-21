@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {createPortal} from "react-dom";
-import {fromHint,names,categories,fields,allocations,resolveExpense,preset,expenseEvidence,type Kind,type Expense,type Category,type Allocation} from "@/standard/expenses.mjs";
+import {fromHint,names,termNames,categories,fields,allocations,resolveExpense,preset,expenseEvidence,type Kind,type Expense,type Category,type Allocation} from "@/standard/expenses.mjs";
 import {renderInterviewClause,type Interview,type Answers} from "@/standard/interview.mjs";
 import type {Ledger} from "@/standard/intake";
 import {saveExpenses} from "./profile-actions";
@@ -17,7 +17,7 @@ function allocation(plan:Expense,field:string,value:unknown){
 }
 
 export function ExpenseEditor({plan,change}:{plan?:Expense;change:(plan?:Expense)=>void}){
-  const stop=plan&&keys.some(k=>plan[k]==="stop");
+  const stop=plan&&(keys.some(k=>plan[k]==="stop")||plan.kind==="stop"&&!!plan.amount);
   return <div className="expense-editor">
     <label>Expense shortcut<select aria-label="Expense shortcut" value={plan?.kind??""} onChange={e=>change(e.target.value?{...preset(e.target.value as Kind),...(["stop","base"].includes(e.target.value)?{share:"yes" as const}:{})}:undefined)}>
       <option value="">No shortcut</option>{Object.entries(names).map(([k,v])=><option key={k} value={k}>{v}</option>)}
@@ -29,7 +29,7 @@ export function ExpenseEditor({plan,change}:{plan?:Expense;change:(plan?:Expense
           const v=e.target.value as Allocation;
           const next={...plan,[k]:v};
           if(v!=="base")next[`${k}Year`]="";
-          if(!keys.some(x=>next[x]==="stop"))next.amount="";
+          if(!keys.some(x=>next[x]==="stop")&&plan[k]==="stop")next.amount="";
           change(next);
         }}>{Object.entries(allocations).filter(([v])=>k==="cam"||v!=="none").map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>
         {plan[k]==="base"&&<label>{categories[k]} base year<input maxLength={4} placeholder="YYYY" value={plan[`${k}Year`]} onChange={e=>change({...plan,[k+"Year"]:e.target.value})}/></label>}
@@ -87,6 +87,12 @@ export default function Expenses({spec,answers,intake,id,revision,locked,working
   const panel=useRef<HTMLDetailsElement>(null);
   useEffect(()=>{setHost(document.getElementById("expense-hints"));},[latest?.id]);
   const hints=latest?.source?expenseEvidence(latest.expenses,latest.source.pages):[];
+  const hint=source?hints.find(h=>h.kind===plan?.kind):undefined;
+  const citations=new Map<string,string[]>();
+  for(const term of hint?.terms??[]){
+    const key="page "+term.page+" / "+term.quote;
+    citations.set(key,[...(citations.get(key)??[]),termNames[term.field]]);
+  }
   let ready=false;
   if(plan)try{resolveExpense(spec,answers,plan,intake.expenseHistory?.at(-1));ready=true;}catch{/* Preview explains blocked changes. */}
   function choose(p?:Expense){
@@ -119,6 +125,12 @@ export default function Expenses({spec,answers,intake,id,revision,locked,working
         {Object.entries(last.values).some(([k,v])=>answers[k]!==v)&&<p>Some answers have since changed. Review the expense configuration before assembly.</p>}
         <button className="outline" onClick={()=>choose(last.plan)}>Review last configuration</button></>}
       {source&&<p>LOI · {latest?.source?.name} · “{hints.find(h=>h.kind===plan?.kind)?.quote}”</p>}
+      {hint?.terms&&["base","stop","modified"].includes(hint.kind)&&<div className="expense-preview">
+        <strong>Review LOI terms before applying</strong>
+        {[...citations].map(([citation,labels])=><p key={citation}><strong>{labels.join(", ")}</strong> {citation}</p>)}
+        <p>Check the amount, units and share. Unconfirmed categories stay unchanged. Resolve missing or conflicting terms below.</p>
+        {hint.terms.some(t=>t.field==="camYear")&&hint.terms.some(t=>t.field==="camStop")&&<p role="alert">CAM appears under both formulas. Choose one allocation.</p>}
+      </div>}
       {last&&last.plan.kind!==plan?.kind&&<p>{keys.map(k=>categories[k]+" · "+allocations[last.plan[k]]).join(" / ")}</p>}
       <ExpenseEditor plan={plan} change={choose}/>
       {plan&&<><ExpensePreview spec={spec} plan={plan} answers={answers} intake={intake}/>

@@ -51,7 +51,8 @@ export async function saveExpenses(id:string,revision:string,plan:Expense,turnId
       const t=intake.turns.find(t=>t.id===turnId);
       const clue=t?.source&&expenseEvidence(t.expenses,t.source.pages).find(h=>h.kind===plan.kind);
       if(!clue||!t?.source)return {error:"Check the LOI source again."};
-      origin=t.source.name+" / page "+clue.page+" / "+clue.quote;
+      origin=t.source.name+" / page "+clue.page+" / "+clue.quote+
+        [...new Set((clue.terms??[]).filter(t=>t.quote!==clue.quote||t.page!==clue.page).map(t=>" / page "+t.page+" / "+t.quote))].join("");
     }
     const {answers,manual,values}=resolveExpense(spec,draft.answers,plan,intake.expenseHistory?.at(-1));
     (intake.expenseHistory??=[]).push({plan,values,manual,turn:turnId,origin,date:new Date().toISOString()});

@@ -107,7 +107,7 @@ const patterns={
   nnn:/\b(?:n\.?n\.?n|triple[ -]net|net[ -]net[ -]net)\b/i,
   modified:/\b(?:modified|mod\.?|industrial)[ -]gross\b/i,
   base:/\bbase[ -]year\b/i,
-  stop:/\b(?:fixed[ -])?(?:operating[ -])?expense[ -]stop\b/i,
+  stop:/\b(?:fixed[ -])?(?:(?:operating[ -])?expense|CAM|tax|insurance)[ -]stop\b/i,
   single:/^N$|\b(?:single[ -]net|net lease\s*\(N\))\b/i,
   double:/\b(?:double[ -]net|n\.?n|net[ -]net)\b/i,
   gross:/^gross$|\b(?:full[ -]service(?: gross)?|gross(?: lease| rent| basis| rental)|lease (?:structure|type)\s*[:\-]\s*gross)\b/i
@@ -129,7 +129,15 @@ export function expenseEvidence(raw,pages){
     if(/^gross$/i.test(quote)&&/^\s+(sales|receipts|revenue|income|area|square|floor|up)\b/i.test(suffix))continue;
     if(/\b(?:not|no|exclude|excluding|instead of|rather than)\s+(?:a\s+)?$/i.test(prefix)||/\b(?:not|exclude|excluding)\s+(?:a\s+)?(?:triple|single|double|modified|gross|nnn|nn|base year|expense stop)\b/i.test(quote))continue;
     if(item.kind==="gross"&&patterns.modified.test(context)||item.kind==="double"&&patterns.nnn.test(context))continue;
-    if(!out.some(r=>r.kind===item.kind))out.push({kind:item.kind,quote,page:item.page});
+    let hint=out.find(r=>r.kind===item.kind);
+    if(!hint){hint={kind:item.kind,quote,page:item.page};out.push(hint);}
+    if(Array.isArray(item.terms)){
+      hint.terms??=[];
+      for(const term of item.terms.slice(0,18)){
+        const t=verifiedTerm(term,pages);
+        if(t&&!hint.terms.some(x=>x.field===t.field&&x.quote===t.quote&&x.page===t.page))hint.terms.push(t);
+      }
+    }
   }
   return out;
 }
@@ -137,6 +145,7 @@ export function expenseEvidence(raw,pages){
 
 // Only prefill numeric terms when one explicit annual unit or year is present.
 export function fromHint(hint){
+  if(hint.terms&&["stop","base","modified"].includes(hint.kind))return prefill(hint);
   const p=preset(hint.kind);
   const years=hint.quote.match(/\b(?:19|20)\d{2}\b/g)??[];
   if(p.kind==="base"&&years.length===1&&!/\b(tax|insurance|cam|policy)\b/i.test(hint.quote)){
@@ -181,4 +190,71 @@ export function checkExpenses(record,answers){
     answers[fields.share]!==true||answers[fields[k]]!==(k==="cam"?"Tenant":"All Paid by Tenant")||
     k==="cam"&&answers[fields.has]!==true||answers["Lessee's Initial Monthly "+monthly[k]]!==undefined))
     throw Error("Use Expense shortcuts to change the confirmed expense allocation.");
+}
+
+export const termNames={
+  amount:"Annual expense stop",area:"Premises rentable area",taxStop:"Taxes under stop",
+  insuranceStop:"Property insurance under stop",camStop:"CAM under stop",camYear:"CAM base year"
+};
+const camName=/\b(?:CAM|common[ -]area maintenance)\b/i;
+const costNames={taxStop:/\b(?:real (?:estate|property) |property )?tax(?:es)?\b/i,
+  insuranceStop:/\b(?:property |building )?insurance\b/i,camStop:camName};
+const excluded=/\b(?:hypothetical|example|rejected|alternative|optional|excluding|excludes?|except|not|neither|waived|superseded|proposed only|withdrawn|no)\b/i;
+function verifiedTerm(item,pages){
+  if(!item||typeof item.field!=="string"||!Object.hasOwn(termNames,item.field)||
+     !Number.isInteger(item.page)||item.page<1||typeof item.quote!=="string"||item.quote.length>400)return;
+  const {field,page}=item, quote=item.quote.trim().replace(/\s+/g," ");
+  const source=pages[page-1]?.replace(/\s+/g," ");
+  if(!quote||!source?.includes(quote))return;
+  const start=source.indexOf(quote);
+  const prefix=source.slice(Math.max(0,start-50),start).split(/[.;!?]/).at(-1);
+  if(excluded.test(prefix+" "+quote))return;
+  const evidence={field,page,quote};
+  if(field==="area"){
+    if(/\b(?:building|project|center|usable|approximate(?:ly)?|estimated|subject to)\b/i.test(prefix+" "+quote))return;
+    const labeled=/\brentable (?:area|square footage|size)\b/i.test(quote);
+    const matches=[...quote.matchAll(/\b(\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s*(?:rsf|(?:rentable )?(?:sf|sq\.?\s*ft\.?|square (?:feet|foot)))\b/gi)];
+    if(matches.length!==1||!labeled&&!/\b(?:rsf|rentable)\b/i.test(matches[0][0])||/[.$,\d-]$/.test(quote.slice(0,matches[0].index)))return;
+    const value=matches[0][0].match(/^[\d,.]+/)[0].replaceAll(",","");
+    if(positive(value))return {...evidence,value};
+    return;
+  }
+  if(field==="camYear"){
+    const years=quote.match(/\b(?:19|20)\d{2}\b/g);
+    if(camName.test(quote)&&patterns.base.test(quote)&&years?.length===1)
+      return {...evidence,value:years[0]};
+    return;
+  }
+  if(!patterns.stop.test(quote)||/\b(?:building[- ]wide|project[- ]wide|liability|base rent|monthly|month|quarterly|quarter)\b/i.test(quote))return;
+  if(field!=="amount"){
+    if(costNames[field].test(quote)&&!patterns.base.test(quote))return {...evidence,value:"stop"};
+    return;
+  }
+  const dollars=[...quote.matchAll(/(?:\$|USD\s*)\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,4})?(?![\d,.]\d|\d)/gi)];
+  if(dollars.length!==1||/\b(?:million|thousand|billion)\b/i.test(quote)||!/\b(?:annual(?:ly)?|year(?:ly)?|annum|yr)\b/i.test(quote))return;
+  const value=dollars[0][0].replace(/[^\d.]/g,"");
+  const perFoot=/\b(?:psf|prsf)\b|(?:per|\/)\s*(?:rentable\s+)?(?:rsf|sf|sq\.?\s*ft|square foot)\b/i.test(quote);
+  if(!perFoot&&/\b(?:rsf|sf|sq|square|feet|foot)\b/i.test(quote))return;
+  if(positive(value))return {...evidence,value,unit:perFoot?"USD / sq ft / year":"USD / year"};
+}
+
+function prefill(hint){
+  const p=preset(hint.kind);
+  const terms=hint.terms;
+  const forField=field=>terms.filter(t=>t.field===field);
+  const unique=field=>{
+    const items=forField(field);
+    return new Set(items.map(t=>t.value+" "+t.unit)).size===1?items[0]:undefined;
+  };
+  p.cam=p.tax=p.insurance="keep";
+  const stop=unique("amount");
+  if(stop){p.amount=stop.value;p.unit=stop.unit;}
+  p.area=unique("area")?.value??"";
+  for(const k of Object.keys(categories))if(unique(k+"Stop"))p[k]="stop";
+  if(forField("camYear").length){
+    p.cam=p.cam==="stop"?"keep":"base";
+    if(p.cam==="base")p.camYear=unique("camYear")?.value??"";
+  }
+  if(Object.keys(categories).some(k=>covered(p,k)))p.share="yes";
+  return p;
 }
