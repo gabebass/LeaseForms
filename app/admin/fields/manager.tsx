@@ -2,7 +2,7 @@
 import {protectDraft} from "@/app/draft-guard";
 
 import {useEffect, useState} from "react";
-import {answerSources,libraryError,tree,types,type Model,type Group,type Field} from "@/cloud/feedback/library-model.mjs";
+import {elementKinds,answerSources,libraryError,tree,types,type Model,type Group,type Field} from "@/cloud/feedback/library-model.mjs";
 import {editClause, type SharedQuestion} from "../actions";
 import {readFieldContext,type FieldContext} from "./context";
 import {Panels,tabs,type Tab} from "./panels";
@@ -105,7 +105,7 @@ export default function Manager({initial, field, group, initialTab, revision}:{
     if(busy)return;
     if(next===mode && id===selected && !review && !adding && (next==="groups" || (version||current?.revision||0)===row.fieldRevision))return;
     if(adding && !created && (newId||newLabel) && !confirm("Leave without adding this item?"))return;
-    if(panelDirty && !confirm("Leave this field and lose unsaved question or clause edits?"))return;
+    if(panelDirty && !confirm("Leave this element and lose unsaved question or clause edits?"))return;
     setSharedDirty(false);setLocalDirty(false);
     const view=next==="fields" && next===mode && !adding && !review ? tab : "definition";
     setTab(view);setRev(version);
@@ -174,29 +174,29 @@ export default function Manager({initial, field, group, initialTab, revision}:{
     finally{setBusy(false);}
   }
   const groupOptions=ordered.map(x=><option key={x.id} value={x.id}>{path(groups,x)}</option>);
-  const kind=editingField?"field":"group";
-  const newItem=editingField?"New field":"New group";
+  const kind=editingField?"element":"group";
+  const newItem=editingField?"New element":"New group";
   const previous=published.fields.find(x=>x.id===f.id);
   return <>
     <main className="shell admin-shell field-admin shared-library">
       <aside>
-        <h1>Field Library</h1>
+        <h1>Transaction Element Library</h1>
         <div className="editor-filters">
-          <button aria-pressed={editingField} onClick={()=>choose("fields",f.id)}>Fields {fields.length}</button>
+          <button aria-pressed={editingField} onClick={()=>choose("fields",f.id)}>Elements {fields.length}</button>
           <button aria-pressed={!editingField} onClick={()=>choose("groups",editingField?home(f.id).id:g.id)}>Groups {groups.length}</button>
         </div>
         <button className="outline new-item" disabled={busy||panelDirty||adding} onClick={begin}>+ {newItem}</button>
-        {editingField?<QuestionBrowser rows={rows} groups={groups} selected={row}
+        {editingField?<QuestionBrowser elements={fields} rows={rows} groups={groups} selected={row}
           choose={q=>{if(q!==row||review||adding)choose("fields",q.id,q.fieldRevision);}} busy={busy}
           edited={fields.filter(x=>!equal(x,published.fields.find(y=>y.id===x.id))).map(x=>x.id)}
           openGroup={id=>choose("groups",id)}/> : <>
-          <input type="search" value={query} aria-label="Find a group" placeholder="Find a group or field" onChange={e=>search(e.target.value)}/>
-          <nav aria-label="Field groups">{filtered.map(x=>{
+          <input type="search" value={query} aria-label="Find a group" placeholder="Find a group or element" onChange={e=>search(e.target.value)}/>
+          <nav aria-label="Element groups">{filtered.map(x=>{
             const original=published.groups.find(v=>v.id===x.id);
             return <button key={x.id} disabled={busy} aria-current={x.id===g.id&&!adding&&!review?"page":undefined}
               style={{paddingLeft:12+Math.min(4,path(groups,x).split(" / ").length-1)*12}}
               onClick={()=>choose("groups",x.id)}>
-              <small>{x.fields.length} fields{x.repeatable?" - Repeats":""}</small>
+              <small>{x.fields.length} elements{x.repeatable?" - Repeats":""}</small>
               {x.label}{!original?<em>New</em>:!equal(x,original)&&<em>Edited</em>}
             </button>;
           })}{!filtered.length&&<p>No matches.</p>}</nav>
@@ -205,10 +205,10 @@ export default function Manager({initial, field, group, initialTab, revision}:{
       <section className="editor-main">
         <div className="reader-tools"><span>Layout {library.layout}</span><span>{dirty?"Layout edits":draft?"Layout draft":"Published layout"}</span></div>
         {refreshError&&<p role="alert">Publication succeeded. Reload before further edits to see the current versions.</p>}
-        <h2>{adding?newItem:review?"Fields and groups":editingField?f.id:g.label}</h2>
+        <h2>{adding?newItem:review?"Elements and groups":editingField?f.id:g.label}</h2>
         {editingField&&!adding&&!review&&<>
-          <p className="group-path">{path(groups,home(f.id))} {row.fieldRevision?" / Field v"+row.fieldRevision:" / New field"}</p>
-          <div className="edit-tabs" role="group" aria-label="Field editor">
+          <p className="group-path">{path(groups,home(f.id))} {row.fieldRevision?" / Element v"+row.fieldRevision:" / New element"}</p>
+          <div className="edit-tabs" role="group" aria-label="Element editor">
             {(Object.keys(tabs) as Tab[]).map(t=><button key={t} aria-pressed={tab===t} disabled={busy} aria-label={tabs[t]}
               onClick={()=>{setTab(t);url(f.id,t,row.fieldRevision);}}>{tabs[t]}
               {t==="question"&&(sharedDirty||row.draft)?<em>{sharedDirty?"Edited":"Draft"}</em>:null}
@@ -224,9 +224,9 @@ export default function Manager({initial, field, group, initialTab, revision}:{
             update={sync} editGroup={x=>choose("groups",x.id)}/>
         </div>}
         {editingField&&!adding&&!review&&tab!=="definition"&&!row.fieldRevision&&<p className="scope-note">
-          Publish this new field from Definition to create its question and version history.</p>}
+          Publish this new element from Definition to create its question and version history.</p>}
         {historical&&editingField&&!adding&&!review&&tab==="definition"&&<div className="paper editor-paper">
-          <h3>Historical definition / Field v{row.fieldRevision}</h3>
+          <h3>Historical definition / Element v{row.fieldRevision}</h3>
           <p>{types[row.type]}</p><p>{row.options.join(", ")}</p>
           <button className="outline" disabled={busy} onClick={()=>choose("fields",f.id)}>Open latest definition</button>
         </div>}
@@ -234,7 +234,7 @@ export default function Manager({initial, field, group, initialTab, revision}:{
         <div className="paper editor-paper">
           {review?<Review library={library} model={model}/>:adding?
             <fieldset disabled={busy} className="question-form">
-              <label>{editingField?"Field ID":"Group ID"}<input value={newId} maxLength={120}
+              <label>{editingField?"Element ID":"Group ID"}<input value={newId} maxLength={120}
                 placeholder={editingField?"Example: Building name":"Example: premises.building"} onChange={e=>setId(e.target.value)}/></label>
               <small>IDs are permanent after publication.{!editingField&&" Use lowercase letters, numbers, periods and hyphens."}</small>
               {!editingField&&<label>Group name<input maxLength={160} value={newLabel} onChange={e=>setLabel(e.target.value)}/></label>}
@@ -245,13 +245,22 @@ export default function Manager({initial, field, group, initialTab, revision}:{
             </fieldset>:editingField?
             <fieldset className="question-form" disabled={busy}>
               <div className="field-pair">
-                <label>Field type<select value={f.type} onChange={e=>{
+                <label>Classification<select value={f.elementKind??""} onChange={e=>patchField({elementKind:e.target.value as Field["elementKind"]})}>
+                  <option disabled value="">Choose classification</option>
+                  {Object.entries(elementKinds).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+                </select></label>
+                <small>{f.elementKind==="fact"?"Describes a party, property or circumstance.":f.elementKind==="dealTerm"?
+                  "Records an agreed value or an election among permitted choices.":f.elementKind==="derived"?
+                  "Follows from other values. Classification alone does not calculate the answer.":"Classify this element before saving."}</small>
+              </div>
+              <div className="field-pair">
+                <label>Data type<select value={f.type} onChange={e=>{
                   const type=e.target.value;
                   const next=groups.map(x=>!x.fields.includes(f.id)?x:{...x,...(type==="dialog"&&!x.repeat?
                     {repeat:f.id,repeatable:true}:x.repeat===f.id?{repeat:null,repeatable:false}:{})});
                   update({groups:next,fields:fields.map(x=>x!==f?x:{...f,type,options:type==="multipleChoice"?previous?.options??[]:[]})});
                 }}>{Object.entries(types).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>
-                <label>Field group<select value={home(f.id).id} onChange={e=>transfer(f.id,e.target.value)}>{groupOptions}</select></label>
+                <label>Element group<select value={home(f.id).id} onChange={e=>transfer(f.id,e.target.value)}>{groupOptions}</select></label>
               </div>
               <label>Answer source
                 <select value={f.answerSource ?? "manual"} onChange={e=>{
@@ -267,7 +276,7 @@ export default function Manager({initial, field, group, initialTab, revision}:{
                 : f.answerSource==="profile" ? "Prefer a saved person or organization profile."
                 : f.answerSource==="ai" ? "Prefer a value extracted from a document and confirmed by the drafter."
                 : "Use a value entered by the drafter."} This preference does not fill answers or change visibility.</small>
-              {f.inclusion==="never"&&!f.answerSource&&<p className="scope-note">Manual entry is hidden. Leave this field blank or supply the answer outside the interview.</p>}
+              {f.inclusion==="never"&&!f.answerSource&&<p className="scope-note">Manual entry is hidden. Leave this element blank or supply the answer outside the interview.</p>}
               <label>Interview inclusion
                 <select value={f.inclusion ?? "automatic"} onChange={e=>{
                   const next={...f};
@@ -284,18 +293,18 @@ export default function Manager({initial, field, group, initialTab, revision}:{
                 ? "Skip this question. Supply any required value separately. Dependent questions may stay hidden."
                 : f.inclusion==="always"
                   ? "Ask even without a linked clause. Group and clause visibility rules still apply."
-                  : "Ask when at least one approved clause uses this field and its visibility rules match."}
+                  : "Ask when at least one approved clause uses this element and its visibility rules match."}
                 {f.type==="dialog" && " This controls the entire repeating group, including nested records."}</small>
               {previous && previous.inclusion!==f.inclusion && <p className="scope-note">Inclusion changes apply to new interviews after layout approval. Saved interviews keep their settings.</p>}
               {f.type==="multipleChoice"&&<label>Answer choices · one per line<textarea rows={Math.min(10,Math.max(4,f.options.length))}
                 value={f.options.join("\n")} onChange={e=>patchField({options:e.target.value.split("\n")})}/></label>}
               <button className="field-link" onClick={()=>choose("groups",home(f.id).id)}>Open {home(f.id).label} →</button>
-              {previous&&(previous.type!==f.type||!equal(previous.options,f.options))&&<p className="scope-note">Publishing creates a new field revision for the layout. Existing clauses keep v{current.revision}.</p>}
-              {!current&&<p className="muted">Publish to create this field and its shared question.</p>}
+              {previous&&(previous.type!==f.type||!equal(previous.options,f.options))&&<p className="scope-note">Publishing creates a new element revision for the layout. Existing clauses keep v{current.revision}.</p>}
+              {!current&&<p className="muted">Publish to create this element and its shared question.</p>}
               {!previous&&<button className="field-link" onClick={()=>{
                 update({fields:fields.filter(x=>x!==f),groups:groups.map(x=>({...x,fields:x.fields.filter(k=>k!==f.id),
                   ...(x.repeat===f.id?{repeat:null,repeatable:false}:{})}))});choose("groups",home(f.id).id);
-              }}>Remove new field</button>}
+              }}>Remove new element</button>}
             </fieldset>:
             <fieldset className="question-form" disabled={busy}>
               <code>{g.id}</code>
@@ -316,7 +325,7 @@ export default function Manager({initial, field, group, initialTab, revision}:{
                 const id=e.target.value;
                 patchGroup({condition:id||null,expected:values(fields.find(x=>x.id===id))[0]??null});
               }}><option value="">Always</option>
-                {g.condition&&(!parent.fields.includes(g.condition)||!values(trigger).length)&&<option disabled value={g.condition}>Choose a valid field</option>}
+                {g.condition&&(!parent.fields.includes(g.condition)||!values(trigger).length)&&<option disabled value={g.condition}>Choose a valid element</option>}
                 {parent.fields.filter(id=>values(fields.find(x=>x.id===id)).length>0).map(id=>
                 <option key={id}>{id}</option>)}</select></label>
                 {g.condition&&<label>Answer<select value={option(g.expected??"")} onChange={e=>patchGroup({expected:values(trigger).find(v=>option(v)===e.target.value)??null})}>
@@ -326,24 +335,24 @@ export default function Manager({initial, field, group, initialTab, revision}:{
                 const v=e.target.value;patchGroup({repeat:v==="_reserved"?null:v||null,repeatable:!!v});
               }}><option value="">Single record</option>{!g.fields.length&&<option value="_reserved">Reserved for repeated records</option>}
                 {g.fields.filter(id=>fields.find(x=>x.id===id)?.type==="dialog").map(id=><option key={id}>{id}</option>)}</select></label>
-              <small>Use a field of type Repeat collection to keep each record separate.</small>
-              <h3>Fields in this group · {g.fields.length}</h3>
+              <small>Use an element of type Repeat collection to keep each record separate.</small>
+              <h3>Elements in this group · {g.fields.length}</h3>
               <div>{g.fields.map((id,i)=><div key={id} className="member-row">
                 <button onClick={()=>choose("fields",id)}>{id}</button>
                 {[-1,1].map(d=><button key={d} aria-label={"Move "+id+(d<0?" up":" down")} disabled={!g.fields[i+d]}
                   onClick={()=>patchGroup({fields:swap(g.fields,i,i+d)})}>{d<0?"↑":"↓"}</button>)}
               </div>)}</div>
-              <div className="transfer"><select aria-label="Move field into group" value={move} onChange={e=>setMove(e.target.value)}>
-                <option value="">Choose a field to move here</option>
+              <div className="transfer"><select aria-label="Move element into group" value={move} onChange={e=>setMove(e.target.value)}>
+                <option value="">Choose an element to move here</option>
                 {sorted.filter(x=>!g.fields.includes(x.id)).map(x=><option key={x.id} value={x.id}>{x.id} · {home(x.id).label}</option>)}
               </select><button disabled={!move} onClick={()=>transfer(move,g.id)}>Move here</button></div>
-              <button className="field-link" onClick={()=>{choose("fields",f.id);add(true);setDestination(g.id);setId("");}}>+ New field in this group</button>
+              <button className="field-link" onClick={()=>{choose("fields",f.id);add(true);setDestination(g.id);setId("");}}>+ New element in this group</button>
               {groups.filter(x=>x.parent===g.id).map(x=><button key={x.id} className="field-link" onClick={()=>choose("groups",x.id)}>Open subgroup · {x.label} →</button>)}
               {!g.fields.length&&!groups.some(x=>x.parent===g.id)&&<button className="field-link" onClick={()=>{
                 const rest=groups.filter(x=>x!==g);update({...model,groups:rest});choose("groups",g.parent??rest[0].id);
               }}>Remove empty group from layout</button>}
             </fieldset>}
-          {draft&&!review&&!adding&&<small className="muted">One private draft covers all fields and groups. Last saved {new Date(draft.saved).toISOString().slice(0,16).replace("T"," ")} UTC.</small>}
+          {draft&&!review&&!adding&&<small className="muted">One private draft covers all elements and groups. Last saved {new Date(draft.saved).toISOString().slice(0,16).replace("T"," ")} UTC.</small>}
           {panelDirty&&<p className="muted">Save question and clause edits before reviewing the layout.</p>}
           {problem&&!adding&&<p role="alert">{problem}</p>}
           {stale&&<p role="alert">The published library changed. Save again and review the current references.</p>}
@@ -360,7 +369,7 @@ export default function Manager({initial, field, group, initialTab, revision}:{
         </div>
         </div>
         <details className="editor-history"><summary>Layout history</summary>
-          {library.history.map(h=><p key={h.layout}>{h.layout} · {new Date(h.published).toISOString().slice(0,10)}</p>)}
+          {library.history.map(h=><p key={h.layout}>{h.layout}{editingField&&h.kinds?.[f.id]?" / "+elementKinds[h.kinds[f.id]]:""} · {new Date(h.published).toISOString().slice(0,10)}</p>)}
           <p>lease@1 · Original layout</p>
         </details>
       </section>

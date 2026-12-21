@@ -27,6 +27,13 @@ test("provider status belongs to each lessee and the shared election stays at le
   await db.transaction(tx=>publishTenantHealthcare(tx,id,prior.layout));
   const spec=prepareInterview(await interviewSnapshot(db));
   const provider="Lessee Healthcare Provider",election="Include Healthcare Tenant Provisions";
+  const fields=spec.groups.flatMap(g=>g.fields);
+  assert.equal(fields.length,128);
+  for(const [kind,count] of Object.entries({fact:63,dealTerm:61,derived:4}))
+    assert.equal(fields.filter(f=>f.elementKind===kind).length,count);
+  assert.equal(fields.find(f=>f.id===provider).elementKind,"fact");
+  assert.equal(fields.find(f=>f.id===election).elementKind,"dealTerm");
+  assert.equal(fields.find(f=>f.id==="Lessee's Initial Proportionate Share").elementKind,"derived");
   const answers={Lessees:[{_recordId:"one","Lessee Name":"A",[provider]:true},{_recordId:"two","Lessee Name":"B",[provider]:false}]};
   const view=interviewView(spec,answers);
   const groups=view.sections.find(s=>s.id==="tenant-information").instances[0].subgroups;

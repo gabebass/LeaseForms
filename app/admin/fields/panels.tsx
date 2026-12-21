@@ -56,7 +56,7 @@ export function Panels({ context, row, tab, group, busy, clauseDirty, onBusy, on
     </div>}
     <div hidden={!showClause} className="clause-scope">
       <h3>{visibility?"Clause visibility":"Clause-specific question"}</h3>
-      {!active ? <p className="muted">No clause uses this field revision.</p> : <>
+      {!active ? <p className="muted">No clause uses this element revision.</p> : <>
         <label>Clause version<select value={active.v.id} disabled={busy} onChange={e=>{
           if (clauseDirty && !confirm("Discard unsaved clause edits and switch versions?")) return;
           onLocal(false); setTarget(e.target.value); setNotice("");
@@ -74,16 +74,16 @@ export function Panels({ context, row, tab, group, busy, clauseDirty, onBusy, on
       </>}
     </div>
     {tab==="history" && <div className="paper editor-paper">
-      <h3>Field revisions</h3>
+      <h3>Element revisions</h3>
       {context.library.versions.filter(v=>v.id===row.id).map(v=><details key={v.revision} open={v.revision===row.fieldRevision}>
-        <summary>Field v{v.revision} · {types[v.type]} · {v.uses.length} uses</summary>
+        <summary>Element v{v.revision} · {types[v.type]} · {v.uses.length} uses</summary>
         {!!v.options.length && <p>{v.options.join(" · ")}</p>}
         {v.uses.map(id=><code className="field-use" key={id}>{id}</code>)}
       </details>)}
-      <h3>Question history · Field v{row.fieldRevision}</h3>
+      <h3>Question history · Element v{row.fieldRevision}</h3>
       {row.history.map(h=><section key={h.revision}><strong>v{h.revision} · {h.revision===1?"Initial field label":"Owner approved"} · {date(h.publishedAt)}</strong>
         <p>{h.label}</p>{h.help&&<p className="muted">{h.help}</p>}</section>)}
-      <h3>Clause references · Field v{row.fieldRevision}</h3>
+      <h3>Clause references · Element v{row.fieldRevision}</h3>
       {!uses.length && <p>No clause references.</p>}
       {uses.map(({g,v,field})=>{
         const record=registry.history.find(h=>h.id===v.id);

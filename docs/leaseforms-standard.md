@@ -117,7 +117,13 @@ new table and rolled back its creation. Ownership stays with the creator.
 
 See [PostgreSQL default privileges](https://www.postgresql.org/docs/16/sql-alterdefaultprivileges.html).
 
-## Shared field library
+<a id="shared-field-library"></a>
+
+## Transaction Element Library
+
+Open [Transaction Element Library](https://leaseforms.vercel.app/admin/fields) and select **Definition**. Filter by classification in grouped or alphabetical view. Select **Fact**, **Deal Term** or **Derived Value** for each new element. Save, review and approve the layout. A classification change preserves clause bindings and question revisions. A derived value can still be entered manually.
+
+The [initial inventory](transaction-elements.md) maps all 128 definitions. Apply the updated `cloud/feedback/schema.sql` before using the updated API. Its idempotent seed in `standard_element_baseline` supplies classifications for layouts published before migration. Verify the application role's default grants give `postgres` access to this table. New publications store a complete `element_kinds` map in `standard_library_publications`. New interviews snapshot these classifications. Existing interviews keep their original snapshots. Re-save and review any private layout draft created before migration. The existing field keys, database names, admin endpoint and URLs remain compatible.
 
 Run `node cloud/feedback/fields.mjs` after the visibility migration with the same PostgreSQL environment. The default transaction rolls back. Use `--apply` to commit. The marker `shared-fields-v1` makes reruns verify the existing library. Local SQL startup applies this step automatically. In Cloud SQL the application role `leaseforms_feedback` created the objects in `public`. Verification confirmed table privileges for `postgres`.
 
@@ -201,11 +207,11 @@ For assisted intake, run `python -m leaseforms.intake.guide --lease` to list unr
 
 ## Managing fields and groups
 
-Under **Field Library > Definition > Answer source**, choose Manual, Calculated, Profile or AI-extracted. Save and approve the layout to apply it to new interviews. Non-manual preferences appear beside visible questions or repeating groups and pass through to assisted intake. A preference does not fetch, calculate, extract or verify an answer. Interview inclusion alone controls whether a prompt is eligible. A Manual field set to Never stays blank in the browser.
+Under **Transaction Element Library > Definition > Answer source**, choose Manual, Calculated, Profile or AI-extracted. Save and approve the layout to apply it to new interviews. Non-manual preferences appear beside visible questions or repeating groups and pass through to assisted intake. A preference does not fetch, calculate, extract or verify an answer. Interview inclusion alone controls whether a prompt is eligible. A Manual field set to Never stays blank in the browser.
 
 The SQL map `standard_library_publications.answer_sources` holds non-default choices by field ID (`calculated`, `profile`, `ai`). An absent entry means Manual. The approved lease@2 layout retains Manual throughout. Both party collections, their names and types, Property Address and State of Property use Always. Matter Number, Attorney Initials and Attorney Facsimile Number use Never. All other 116 fields use Automatic.
 
-Under **Field Library > Definition > Interview inclusion**, choose how to collect a field, save the draft, review the changes and approve the layout.
+Under **Transaction Element Library > Definition > Interview inclusion**, choose how to collect a field, save the draft, review the changes and approve the layout.
 
 - **Automatic** asks when a clause references the field and its question is visible.
 - **Always** also asks for fields without a clause reference, using the approved shared question or the field label. Group conditions and explicit question visibility still apply.
@@ -213,7 +219,7 @@ Under **Field Library > Definition > Interview inclusion**, choose how to collec
 
 The SQL column `standard_library_publications.interview_inclusion` stores only `always` and `never` overrides by field ID. Missing entries mean Automatic. Publishing an inclusion change alone preserves field revisions and clause bindings. New interviews use the published settings. Saved drafts keep their original snapshot.
 
-Sign in as the clause owner and open [Field Library](https://leaseforms.vercel.app/admin/fields) from **Clause Library**. Select a field revision to open its editor. Changes stay in place when switching tabs.
+Sign in as the clause owner and open [Transaction Element Library](https://leaseforms.vercel.app/admin/fields) from **Clause Library**. Select a field revision to open its editor. Changes stay in place when switching tabs.
 
 | Tab | What you can change or inspect | Approval scope |
 | --- | --- | --- |
@@ -232,7 +238,7 @@ The service initializes `standard_library_drafts` and `standard_library_publicat
 
 ## Shared questions
 
-Select **Question** in the Field Library. Older shared question links open the same field revision here. **Grouped** follows the working layout and field order. Expand the group headings or search by group, field ID, question text or clause ID. Matching branches open automatically. Draft counts include descendants. **Alphabetical** lists all field IDs in order. Switching views preserves the selection and edits. All revisions remain available regardless of interview conditions. Empty groups are omitted. Save a private draft and review the previous and proposed text, guidance and usage list. Only the owner can approve. A changed draft, base revision or usage list requires another review. Question history retains each publication. To restore earlier text, copy it into a new draft and approve it.
+Select **Question** in the Transaction Element Library. Older shared question links open the same field revision here. **Grouped** follows the working layout and field order. Expand the group headings or search by group, field ID, question text or clause ID. Matching branches open automatically. Draft counts include descendants. **Alphabetical** lists all field IDs in order. Switching views preserves the selection and edits. All revisions remain available regardless of interview conditions. Empty groups are omitted. Save a private draft and review the previous and proposed text, guidance and usage list. Only the owner can approve. A changed draft, base revision or usage list requires another review. Question history retains each publication. To restore earlier text, copy it into a new draft and approve it.
 
 Each field revision starts with its existing field ID as the label and no guidance. The latest approved pair applies to every clause version bound to that field revision, including older versions. A local override replaces both values. Edit a question inside a clause to create an override or select **Use shared question** to resume inheritance. Both changes require a new approved clause version. Visibility changes alone keep inheritance intact. Shared approval never republishes clause wording, changes field choices or edits a lease.
 
@@ -353,7 +359,7 @@ The [OpenAI caching guide](https://developers.openai.com/api/docs/guides/prompt-
 
 ### Tenant information
 
-Layout lease@3 adds a per-lessee Yes/No question with Always inclusion and places the existing healthcare election once under Tenants. The published layout uses a nonrepeating parent with repeatable lessee details and a separate healthcare subgroup. Existing drafts retain their saved layout. The one-time publication uses the Field Library and shared question revision workflows in a single transaction. Do not rerun on later layouts.
+Layout lease@3 adds a per-lessee Yes/No question with Always inclusion and places the existing healthcare election once under Tenants. The published layout uses a nonrepeating parent with repeatable lessee details and a separate healthcare subgroup. Existing drafts retain their saved layout. The one-time publication uses the Transaction Element Library and shared question revision workflows in a single transaction. Do not rerun on later layouts.
 
 ### Reusing parties and preferences
 

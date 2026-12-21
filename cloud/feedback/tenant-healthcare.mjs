@@ -21,7 +21,7 @@ export async function publishTenantHealthcare(db,owner,expectedLayout){
   tenant.label="Lessee details";
   tenant.parent=root;
   tenant.fields.splice(tenant.fields.indexOf("Lessee Type")+1,0,status);
-  model.fields.push({id:status,type:"trueFalse",options:[],inclusion:"always"});
+  model.fields.push({id:status,elementKind:"fact",type:"trueFalse",options:[],inclusion:"always"});
   use.fields=use.fields.filter(id=>id!==election);
   model.groups.push(group(root+".healthcare","Healthcare provisions",root,[election]));
   const command={model,base:current.fingerprint,token:null};

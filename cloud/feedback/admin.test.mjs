@@ -129,6 +129,10 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   assert.equal((await call(change)).status,422);
   const prior = prepareInterview(await interviewSnapshot(db));
   const initials = model.fields.find(f=>f.id==="Attorney Initials");
+  assert.equal(initials.elementKind,"fact");
+  initials.elementKind="unknown";
+  assert.equal((await call(change)).status,422);
+  initials.elementKind="dealTerm";
   initials.inclusion="invalid";
   assert.equal((await call(change)).status,422);
   initials.inclusion="never";
@@ -144,7 +148,7 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   entity.expected="Impossible";
   assert.equal((await call(change)).status,422);
   entity.expected="Entity";
-  model.fields.push({id:"File reference",type:"text",options:[],inclusion:"always",answerSource:"calculated"});
+  model.fields.push({id:"File reference",elementKind:"fact",type:"text",options:[],inclusion:"always",answerSource:"calculated"});
   model.groups.push({id:"references",label:"References",parent:"transaction",repeatable:false,
     repeat:null,condition:"Preparer is Attorney",expected:true,fields:["File reference"]});
   const matter = model.fields.find(f=>f.id==="Matter Number");
@@ -172,6 +176,10 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   assert.equal(updated.published.fields.find(f=>f.id===initials.id).inclusion,"never");
   assert.equal(updated.versions.find(f=>f.id===initials.id).revision,1);
   const spec = prepareInterview(await interviewSnapshot(db));
+  const kindOf = s=>s.groups.flatMap(g=>g.fields).find(f=>f.id===initials.id).elementKind;
+  assert.equal(kindOf(prior),"fact");
+  assert.equal(kindOf(spec),"dealTerm");
+  assert.equal(updated.history[0].kinds[initials.id],"dealTerm");
   const sourceOf = (s,id)=>s.groups.flatMap(g=>g.fields).find(f=>f.id===id)?.answerSource;
   assert.equal(sourceOf(prior,initials.id),undefined);
   assert.equal(sourceOf(spec,initials.id),"profile");

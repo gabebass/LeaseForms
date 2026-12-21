@@ -6,7 +6,7 @@ import { libraryError, tree } from "./library-model.mjs";
 const reject = status => ({status, data:{error:status}});
 
 async function read(db) {
-  const {rows:history} = await db.query(`SELECT layout_id AS layout, approved_at AS published, interview_inclusion AS inclusion, answer_sources AS sources
+  const {rows:history} = await db.query(`SELECT layout_id AS layout, approved_at AS published, interview_inclusion AS inclusion, answer_sources AS sources, element_kinds AS kinds
     FROM standard_library_publications ORDER BY sequence_number DESC`);
   const layout = history[0]?.layout ?? "lease@1";
   const {rows:versions} = await db.query(`SELECT f.field_id AS id, f.revision, f.field_type AS type, f.options,
@@ -21,19 +21,25 @@ async function read(db) {
     FROM standard_grouped_fields WHERE layout_id=$1
     GROUP BY sort_path,group_id,group_revision,label,parent_id,repeatable,repeat_field,condition_field,expected
     ORDER BY sort_path`,[layout]);
-  if (!rows.length || !versions.length) throw Error("Missing field library");
+  if (!rows.length || !versions.length) throw Error("Missing Transaction Element Library");
   const latest = new Map();
   for (const f of versions) if (!latest.has(f.id)) latest.set(f.id,f);
   const inclusion = history[0]?.inclusion ?? {};
   const sources = history[0]?.sources ?? {};
+  const kinds = history[0]?.kinds ?? (await db.query(
+    "SELECT jsonb_object_agg(field_id,kind) AS kinds FROM standard_element_baseline")).rows[0].kinds;
   const published = {fields:[...latest.values()].map(({id,type,options})=>
-    ({id,type,options,...(Object.hasOwn(inclusion,id) && {inclusion:inclusion[id]}),
+    ({id,type,options,elementKind:kinds[id],...(Object.hasOwn(inclusion,id) && {inclusion:inclusion[id]}),
       ...(Object.hasOwn(sources,id) && {answerSource:sources[id]})})),
     groups:rows.map(({revision,...group})=>group)};
   const draft = (await db.query(`SELECT model,token,saved_at AS saved,base FROM standard_library_drafts`)).rows[0] ?? null;
+  // Preserve private pre-migration work. Newly added IDs still need owner classification.
+  if (draft) for(const f of draft.model.fields)
+    if (!f.elementKind && Object.hasOwn(kinds,f.id)) f.elementKind=kinds[f.id];
   const parts = [layout,versions,rows];
   if (Object.keys(inclusion).length || Object.keys(sources).length) parts.push(inclusion);
   if (Object.keys(sources).length) parts.push(sources);
+  parts.push(kinds);
   const fingerprint = digest(JSON.stringify(parts));
   return { latest, rows, library:{layout,history,published,versions,fingerprint,draft} };
 }
@@ -80,9 +86,10 @@ async function publish(db, state, model, owner) {
         g.expected===null ? null : JSON.stringify(g.expected)]);
   }
   const inclusion = Object.fromEntries(model.fields.filter(f=>f.inclusion).map(f=>[f.id,f.inclusion]));
+  const kinds = Object.fromEntries(model.fields.map(f=>[f.id,f.elementKind]));
   const sources = Object.fromEntries(model.fields.filter(f=>f.answerSource).map(f=>[f.id,f.answerSource]));
-  await db.query(`INSERT INTO standard_library_publications(sequence_number,layout_id,approver,token,interview_inclusion,answer_sources)
-    VALUES($1,$2,$3,$4,$5,$6)`,[sequence,layout,owner,library.draft.token,JSON.stringify(inclusion),JSON.stringify(sources)]);
+  await db.query(`INSERT INTO standard_library_publications(sequence_number,layout_id,approver,token,interview_inclusion,answer_sources,element_kinds)
+    VALUES($1,$2,$3,$4,$5,$6,$7)`,[sequence,layout,owner,library.draft.token,JSON.stringify(inclusion),JSON.stringify(sources),JSON.stringify(kinds)]);
 }
 
 export async function fieldAdmin(db,body,owner) {

@@ -6,7 +6,7 @@ import {usePathname,useSearchParams} from "next/navigation";
 import {useEffect,useRef,useState} from "react";
 
 const links=[["Home","/"],["My documents","/interview"],["Clause library","/clauses"],["Compare","/compare"],["Integrations","/integrations"]];
-const tools=[["Template Library","/admin/templates"],["Clause Library","/admin"],["Field Library","/admin/fields"],["AI Model Management","/admin/ai"]];
+const tools=[["Template Library","/admin/templates"],["Clause Library","/admin"],["Transaction Element Library","/admin/fields"],["AI Model Management","/admin/ai"]];
 
 export default function Navigation({viewer,logout}:{viewer?:{name:string;editor?:boolean};logout:()=>Promise<void>}){
   const path=usePathname(),params=useSearchParams();

@@ -5,14 +5,16 @@ import { clauseResponse } from "./clauses.mjs";
 export async function interviewSnapshot(db) {
   await db.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
   try {
-    const {rows:[publication]} = await db.query(`SELECT layout_id, interview_inclusion, answer_sources
+    const {rows:[publication]} = await db.query(`SELECT layout_id, interview_inclusion, answer_sources, element_kinds
       FROM standard_library_publications ORDER BY sequence_number DESC LIMIT 1`);
     const layout = publication?.layout_id ?? "lease@1";
     const inclusion = publication?.interview_inclusion ?? {};
+    const kinds = publication?.element_kinds ?? (await db.query(
+      "SELECT jsonb_object_agg(field_id,kind) AS kinds FROM standard_element_baseline")).rows[0].kinds;
     const {rows:groups} = await db.query(`SELECT group_id AS id,label,parent_id AS parent,
       repeat_field AS repeat,condition_field AS condition,expected,
       COALESCE(json_agg(jsonb_build_object('id',field_id,'revision',field_revision,'type',field_type,
-        'options',options) || CASE WHEN $2::jsonb ? field_id THEN
+        'options',options,'elementKind',$4::jsonb->>field_id) || CASE WHEN $2::jsonb ? field_id THEN
           jsonb_build_object('inclusion',$2::jsonb->>field_id,'prompt',(
             SELECT jsonb_build_object('label',q.label,'help',q.help)
             FROM standard_question_versions q
@@ -22,7 +24,7 @@ export async function interviewSnapshot(db) {
           jsonb_build_object('answerSource',$3::jsonb->>field_id)
           ELSE '{}'::jsonb END ORDER BY field_position) FILTER(WHERE field_id IS NOT NULL),'[]') AS fields
       FROM standard_grouped_fields gf WHERE layout_id=$1
-      GROUP BY sort_path,group_id,label,parent_id,repeat_field,condition_field,expected ORDER BY sort_path`,[layout,JSON.stringify(inclusion),JSON.stringify(publication?.answer_sources ?? {})]);
+      GROUP BY sort_path,group_id,label,parent_id,repeat_field,condition_field,expected ORDER BY sort_path`,[layout,JSON.stringify(inclusion),JSON.stringify(publication?.answer_sources ?? {}),JSON.stringify(kinds)]);
     if (!groups.length) throw Error("Missing published interview layout");
     const catalog = await clauseResponse(db,"/catalog");
     const clauses = [];
