@@ -2,6 +2,8 @@
 
 [Product requirements and architecture](architecture.md) | [Development roadmap](distribution.md)
 
+LeaseForms is a published commercial leasing standard with software that enables people to use, negotiate and verify that standard.
+
 ## Authoritative clause library
 
 PostgreSQL in project leaseforms, instance leaseforms-standard, database

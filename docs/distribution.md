@@ -2,6 +2,14 @@
 
 19 December 2026 • [Master requirements and architecture](architecture.md) • Intake reviewed at `ebc1d4d`
 
+## Guiding principle
+
+**LeaseForms is a published commercial leasing standard with software that enables people to use, negotiate and verify that standard.**
+
+When prioritizing work, ask which part of the [guiding principle](architecture.md#guiding-principle) it advances. Can participants more easily use approved language, negotiate a specific choice or verify what changed? State how a user can demonstrate that benefit in the milestone's acceptance tests.
+
+## Delivery priorities
+
 **Current milestone — adaptive follow-up across the transaction.** The model ranks open questions across eligible topics and party records. The application rechecks those choices on every review. Extend testing to competing documents and more complex deals. The [conversation](../app/interview/conversation.tsx), [LOI reader](../app/interview/upload.ts), [server action](../app/interview/chat-actions.ts) and [review rules](../standard/intake.ts) implement the first workflow. Compare the model's extraction with synthetic source passages and the manual path before using client material. The [intake requirements](architecture.md#conversational-intake-and-document-uploads) and [clause review requirements](architecture.md#clause-review-during-ai-questions) govern this work.
 
 Continue the reproducible standard configuration and hosted read-only MCP pilot in parallel. Neither complete Word assembly nor a hosted MCP launch is a prerequisite for testing intake. Keep independent release criteria for the library and a verified lease.

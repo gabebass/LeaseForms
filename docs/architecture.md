@@ -4,6 +4,14 @@ Planning baseline • 19 December 2026 • Intake implementation reviewed at `eb
 
 This is the master planning document. Use the [development roadmap](distribution.md) for delivery order and acceptance tests, [Standard operations](leaseforms-standard.md) for the deployed library, and [crelease](crelease/README.md) for source evidence and the early schema. This document records product decisions. It grants no approval to publish legal language.
 
+## Guiding principle
+
+**LeaseForms is a published commercial leasing standard with software that enables people to use, negotiate and verify that standard.**
+
+Landlords, tenants, brokers and lawyers can start from the same approved language. They can focus negotiations on the choices that matter to their deal. A reviewer should be able to identify the standard used, see which options the parties selected and find any departures from the agreed baseline.
+
+Use this principle when designing the website, AI interview, document assembly and partner integrations. Each should make it easier to use the same approved provisions, understand a proposed change or verify a document against a specific version of the standard.
+
 ## Document workspace and identity
 
 LeaseForms covers commercial leases and related documents. The primary action is **New document**. A shared header links Home, My documents, Clause library and Integrations. The owner also sees administration. The homepage introduces the workflow and searches the live clause index at `/clauses`. Keep document types separate from their interview engines. A commercial lease is the first available template. Amendments, assignments and assumptions, and subordination, nondisturbance and attornment agreements are planned. Only implemented types can open a workflow. Preserve clause permalinks and private draft links as the catalog expands.
@@ -18,7 +26,7 @@ A saved interview supplies a partial list of pinned clause versions. Display the
 
 ## Product promise
 
-LeaseForms is an AI-assisted transaction and document preparation platform. A drafter can describe the deal, upload documents or do both. The assistant builds a structured record of what is known, shows the evidence and asks about the gaps. Users can inspect the relevant approved clauses as they answer. Structured forms remain available for guided entry and precise edits at any time.
+In the AI-assisted workspace, a drafter can describe the deal, upload documents or do both. The assistant builds a structured record of what is known, shows the evidence and asks about the gaps. Users can inspect the relevant approved clauses as they answer. Structured forms remain available for guided entry and precise edits at any time.
 
 A recipient should be able to open a lease and answer four questions quickly.
 
