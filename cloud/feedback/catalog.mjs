@@ -8,6 +8,7 @@ const names = {
   "all-tenant-no-landlord-items": "No landlord maintenance duties",
 };
 const sample = {
+  coveredExpenses:"Real Estate Taxes and Property Insurance", expenseStop:"$40,000 for the Leased Premises", camBaseYear:"2026",
   amount: "Ten Thousand ($10,000) Dollars", share: "20", shared_items: "shared parking areas and private roads",
   items: "property insurance and utilities serving the building outside the common areas",
   numerator: "2,500", denominator: "10,000", includedFeatures: " The interior allocation also includes loading docks.",

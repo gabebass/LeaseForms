@@ -4,6 +4,7 @@ export type Answers = { [id:string]:string|boolean|Answers[] };
 export type Path = (string | number)[];
 type Clause = {id:string;title:string;slug:string;program:unknown[];fields:SourceFields;rules:Visibility};
 export type Interview = {layout:string;warnings:string[];clauses:Clause[];
+  expenseClauses?:{id:string;title:string;slug:string;text:string}[];
   equipment:{id:string;title:string;key:string;text:string}[];
   groups:{id:string;label:string;parent:string|null;repeat:string|null;fields:Field[]}[]};
 export type Question = Pick<Field,"answerSource"> & {id:string;path:Path;type:string;options:string[];value?:string|boolean;

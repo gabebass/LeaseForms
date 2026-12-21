@@ -53,7 +53,7 @@ export async function saveExpenses(id:string,revision:string,plan:Expense,turnId
       if(!clue||!t?.source)return {error:"Check the LOI source again."};
       origin=t.source.name+" / page "+clue.page+" / "+clue.quote;
     }
-    const {answers,manual,values}=resolveExpense(spec,draft.answers,plan);
+    const {answers,manual,values}=resolveExpense(spec,draft.answers,plan,intake.expenseHistory?.at(-1));
     (intake.expenseHistory??=[]).push({plan,values,manual,turn:turnId,origin,date:new Date().toISOString()});
     remember(intake,topic(spec,answers,intake));
     if(Buffer.byteLength(JSON.stringify({answers,intake}))>900000)return {error:"Draft size limit reached."};

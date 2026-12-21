@@ -1,3 +1,4 @@
+import {recoverySource} from "./expense-clauses.mjs";
 import { compileSource, fieldId, renderProgram, visibleQuestions } from "./hotdocs.mjs";
 
 const object = x => x && typeof x==="object" && !Array.isArray(x);
@@ -5,7 +6,7 @@ const own = (o,k) => Object.hasOwn(o,k);
 const canonical = o => Object.fromEntries(Object.entries(o).map(([k,v])=>[fieldId(k),v]));
 
 // Compile on the server. Only published prompts and structured controls go to the browser.
-export function prepareInterview({layout, groups, clauses, equipment=[]}) {
+export function prepareInterview({layout, groups, clauses, equipment=[], expenseClauses=[]}) {
   const fields = new Map(groups.flatMap(g=>g.fields.map(f=>[f.id,f])));
   const warnings = new Set();
   const prepared = clauses.map(({id,title,slug,text,definition:d})=>{
@@ -19,9 +20,16 @@ export function prepareInterview({layout, groups, clauses, equipment=[]}) {
     }
     const rules = { version:d.visibility.version, elections:d.visibility.elections.map(fieldId),
       when:Object.fromEntries(Object.entries(d.visibility.when).map(([k,paths])=>[fieldId(k),paths.map(canonical)])) };
-    return {id,title,slug,fields:fieldsById,prompts,rules,program:compileSource(text)};
+    let recovery;
+    if(expenseClauses.length)for(const key of ["cam","insurance","tax"]){
+      try{
+        const source=recoverySource(id,text,{[key]:"stop"});
+        if(source!==text)recovery={key,program:compileSource(source)};
+      }catch{recovery={key,error:true};}
+    }
+    return {id,title,slug,recovery,fields:fieldsById,prompts,rules,program:compileSource(text)};
   });
-  return {layout,groups,equipment,clauses:prepared,warnings:[...warnings]};
+  return {layout,groups,equipment,expenseClauses,clauses:prepared,warnings:[...warnings]};
 }
 
 function valid(f,v) {
@@ -99,7 +107,7 @@ export function interviewView(spec, input, { evidenced = false } = {}) {
         const at = key ? [...path,key,index] : path;
         const questions = [];
         for (const field of g.fields) {
-          if (field.id===key) continue;
+          if (field.id===key || spec.hidden?.has(field.id)) continue;
           const matches = [];
           for (const c of spec.clauses) {
             if (!own(c.fields,field.id)) continue;
@@ -111,7 +119,7 @@ export function interviewView(spec, input, { evidenced = false } = {}) {
           if (!eligible(field, matches.length)) continue;
           const value = row[field.id];
           if (value!==undefined && (typeof value!=="string" || value.trim())) target[field.id]=value;
-          if (field.inclusion === "never") continue;
+          if (field.inclusion === "never" || spec.locked?.has(field.id)) continue;
           const prompt = matches[0] ?? field.prompt ?? {label:field.id, help:""};
           const shared = matches.every(m=>m.label===matches[0].label && m.help===matches[0].help);
           questions.push({...field,path:at,value,uses:matches,label:shared?prompt.label:field.id,

@@ -21,8 +21,8 @@ export default async function ComparePage({searchParams}:{searchParams:Promise<{
     const owner=(await auth())?.standardViewer?.id;
     if(!owner)redirect("/sign-in?next="+encodeURIComponent("/compare?lease="+lease));
     try{
-      const draft=await backend<{snapshot:{clauses:{id:string}[];equipment?:{id:string}[]}}>("/leases","POST",undefined,{owner,operation:"open",id:lease});
-      pins=[...draft.snapshot.clauses,...(draft.snapshot.equipment??[])].map(c=>c.id);
+      const draft=await backend<{snapshot:{clauses:{id:string}[];expenseClauses?:{id:string}[];equipment?:{id:string}[]}}>("/leases","POST",undefined,{owner,operation:"open",id:lease});
+      pins=[...draft.snapshot.clauses,...(draft.snapshot.expenseClauses??[]),...(draft.snapshot.equipment??[])].map(c=>c.id);
     }catch(e){
       if(e instanceof BackendError&&e.status===404)notFound();
       throw e;

@@ -1,4 +1,5 @@
 "use client";
+import {expenseSpec} from "@/standard/expenses.mjs";
 import Link from "next/link";
 import {protectDraft} from "@/app/draft-guard";
 
@@ -31,10 +32,11 @@ function inputValue(q:Question){
   return q.type==="trueFalse" ? q.value===undefined?"":q.value?"Yes":"No" : String(q.value??"");
 }
 
-export default function InterviewForm({initialUsage,spec,id,title,revision,initial,initialIntake,enabled,originals}:{initialUsage:UsageRow[];originals:Original[];initialIntake:Ledger;enabled:IntakeAvailability;spec:Interview;id:string;title:string;revision:string;initial:Answers}) {
+export default function InterviewForm({initialUsage,spec:baseSpec,id,title,revision,initial,initialIntake,enabled,originals}:{initialUsage:UsageRow[];originals:Original[];initialIntake:Ledger;enabled:IntakeAvailability;spec:Interview;id:string;title:string;revision:string;initial:Answers}) {
   const [usage,setUsage]=useState(initialUsage);
   const [chat,setChat]=useState(true);
   const [intake,setIntake]=useState(initialIntake);
+  const spec=useMemo(()=>expenseSpec(baseSpec,intake.expenseHistory?.at(-1)),[baseSpec,intake]);
   const [working,setWorking]=useState(false);
   const [answers,setAnswers]=useState<Answers>(initial);
   const [selected,select]=useState("transaction");
@@ -153,9 +155,9 @@ export default function InterviewForm({initialUsage,spec,id,title,revision,initi
         {spec.warnings.map(w=><p key={w} role="alert">{w}</p>)}
       </div>
       <Link className="inline" href={"/compare?lease="+id} target="_blank" prefetch={false}>Compare a Word draft with saved clause versions ↗</Link>
-      <Profiles spec={spec} lease={{id,revision:token.current,answers:view.answers,intake,locked:dirty||saving||working,working:setWorking,
+      <Profiles spec={baseSpec} lease={{id,revision:token.current,answers:view.answers,intake,locked:dirty||saving||working,working:setWorking,
         applied:result=>{changes.current++;token.current=result.revision;setIntake(result.intake);setAnswers(result.answers);setError("");}}}/>
-      <Expenses id={id} spec={spec} revision={token.current} answers={view.answers} intake={intake}
+      <Expenses id={id} spec={baseSpec} revision={token.current} answers={view.answers} intake={intake}
         locked={dirty||saving||working} working={setWorking} applied={result=>{
           changes.current++;token.current=result.revision;setIntake(result.intake);setAnswers(result.answers);setError("");
         }}/>

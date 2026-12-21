@@ -1,4 +1,5 @@
 "use server";
+import {expenseSpec,checkExpenses} from "@/standard/expenses.mjs";
 import {type UsageRow} from "@/standard/ai-models";
 
 import {expenseEvidence,names} from "@/standard/expenses.mjs";
@@ -50,7 +51,7 @@ async function processIntake(id:string,revision:string,command:Command,receipts:
   try{
     const draft=await request<{snapshot:unknown;revision:string;answers:Answers;originals:Original[];intake:Ledger}>("open");
     if(revision!==draft.revision)return {error:conflict};
-    const spec=prepareInterview(draft.snapshot);
+    const spec=expenseSpec(prepareInterview(draft.snapshot),draft.intake.expenseHistory?.at(-1));
     const intake=draft.intake;
     let answers=draft.answers;
     const file="saveDraft" in command?command.saveDraft.source:"send" in command?command.send.source:undefined;
@@ -88,7 +89,7 @@ async function processIntake(id:string,revision:string,command:Command,receipts:
           const detail=describe(t);
           return JSON.stringify(questions[t.key])===JSON.stringify(detail)?{target:t.key}:{target:t.key,...detail};
         }),
-        confirmed:answers,decisions:intake.decisions,expenseReview:intake.expenseHistory?.at(-1)?.manual,
+        confirmed:answers,decisions:intake.decisions,expenseReview:{plan:intake.expenseHistory?.at(-1)?.plan,manual:intake.expenseHistory?.at(-1)?.manual,priority:"Confirmed stops and CAM base years supersede underlying tenant payment flags. Change through Expense shortcuts only."},
         lastQuestion:question,
         moveOn:input.next===true,message:input.message,pages:input.source?.pages??[]};
       if(input.next&&!context.available.length)return {error:"No other eligible questions. Review open terms or add details in your own words."};
@@ -149,6 +150,7 @@ async function processIntake(id:string,revision:string,command:Command,receipts:
     if(!("saveDraft" in command))remember(intake,topic(spec,answers,intake));
     if(Buffer.byteLength(JSON.stringify({answers,intake}))>900000)
       return {error:"This draft is too large. Try a shorter excerpt."};
+    checkExpenses(draft.intake.expenseHistory?.at(-1),answers);
     const saved=await request<{revision:string}>("save",{answers,intake});
     return {revision:saved.revision,answers,intake};
   }catch(e){

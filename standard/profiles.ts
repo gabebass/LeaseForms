@@ -1,4 +1,4 @@
-import {expenseChanges,resolveExpense,type Expense} from "./expenses.mjs";
+import {checkExpenses,expenseChanges,resolveExpense,type Expense} from "./expenses.mjs";
 import {interviewView,type Answers,type Interview} from "./interview.mjs";
 import type {Ledger} from "./intake";
 
@@ -111,7 +111,7 @@ export function applyProfile(spec:Interview,answers:Answers,ledger:Ledger,saved:
     throw Error("Reimbursement requires landlord replacement. Review equipment decisions.");
   if(choice.expense){
     if(!book?.expense)throw Error("Select a playbook with expense preferences.");
-    const {values,manual}=resolveExpense(spec,next,book.expense);
+    const {values,manual}=resolveExpense(spec,next,book.expense,intake.expenseHistory?.at(-1));
     for(const key of Object.keys(values)){
       if(choice.fields.includes(key)&&values[key]!==next[key])throw Error("Conflicting preferences for "+key+". Choose only one.");
       if(!source.fields.includes(key))source.fields.push(key);
@@ -119,6 +119,7 @@ export function applyProfile(spec:Interview,answers:Answers,ledger:Ledger,saved:
     Object.assign(next,values);
     (intake.expenseHistory??=[]).push({plan:structuredClone(book.expense),values,manual,origin:p.name+" / "+book.name,date:source.date});
   }
+  checkExpenses(intake.expenseHistory?.at(-1),next);
   const clean=interviewView(spec,next).answers;
   // An election must never silently erase a dependent answer or drop a hidden preference.
   if(choice.fields.some(key=>!equipment.includes(key)&&!Object.hasOwn(clean,key)))throw Error("Check the visibility of the selected fields.");

@@ -1,5 +1,6 @@
 "use server";
 
+import {expenseSpec,checkExpenses} from "@/standard/expenses.mjs";
 import {remember} from "@/standard/history";
 import {topic,type Ledger} from "@/standard/intake";
 import { auth } from "@/auth";
@@ -15,8 +16,9 @@ export async function saveLease(id:string,revision:string,input:Answers) {
     const draft = await backend<{snapshot:unknown;revision:string;intake:Ledger}>("/leases","POST",undefined,
       {owner,id,operation:"open"});
     if (draft.revision!==revision) return {error:conflict};
-    const spec=prepareInterview(draft.snapshot);
+    const spec=expenseSpec(prepareInterview(draft.snapshot),draft.intake.expenseHistory?.at(-1));
     const {answers} = interviewView(spec,input);
+    checkExpenses(draft.intake.expenseHistory?.at(-1),answers);
     const changed=remember(draft.intake,topic(spec,answers,draft.intake));
     const saved=await backend<{revision:string}>("/leases","POST",undefined,
       {owner,id,operation:"save",revision,answers,...(changed?{intake:draft.intake}:{})});

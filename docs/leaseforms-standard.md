@@ -378,7 +378,9 @@ Open **Expense shortcuts** in a document or add one to a private playbook. A cit
 | Double Net | Tenant | Tenant | Landlord |
 | Triple Net | Tenant | Tenant | Tenant |
 | Modified Gross | Choose | Choose | Choose |
-| Base Year | Increases | Increases | Increases requiring custom drafting |
+| Base Year | Increases | Increases | Increases over actual CAM base year |
 | Fixed Expense Stop | Above combined threshold | Above combined threshold | Above combined threshold |
 
-NNN includes the share provision by default. Gross excludes it. For other shortcuts check the existing selection and adjust it if needed. Select No common areas when appropriate. Confirm share percentages, initial amounts, and base years separately. For a fixed stop enter the combined annual threshold in dollars or dollars per square foot. Fixed stops and CAM base years are stored as drafting requirements. Check any existing standard answers for those categories, which stay in place until separately reconciled. Current transaction answers govern over prior snapshots. Expense history records the source, choices and exceptions. No custom wording is published or assembled by this shortcut.
+NNN, Base Year and Fixed Expense Stop initially include the proportionate share definition in the shortcut editor. Gross excludes it. Confirm the actual share for each lease, including 100% when applicable. For a per-foot stop confirm the rentable area of the premises. A flat annual amount applies to the premises. One threshold covers the combined allocated costs. CAM can instead use an actual calendar base year. Review partial operations, missing invoices and unusual items before confirming a base. No increase is payable without a full supportable base or written substitute.
+
+Open Expense shortcuts to change an active formula. Clear conflicting initial estimates or prior base years before switching. The new formulas share one administration clause with a 60-day statement period and 30-day settlement provisions. Standalone Common Areas version 2 corrects the audit threshold to five percent (5%). Older snapshots keep their original text and manual drafting flags. Review assembly accepts the saved intake history or an explicit expensePlan with corresponding confirmed answers.

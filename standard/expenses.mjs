@@ -1,3 +1,5 @@
+import {compileSource} from "./hotdocs.mjs";
+import {positive,covered,additions} from "./expense-clauses.mjs";
 import {interviewView} from "./interview.mjs";
 
 export const names={
@@ -18,7 +20,7 @@ export function preset(kind){
     single:["tenant","landlord","landlord"],double:["tenant","tenant","landlord"]
   })[kind];
   return {kind,tax,insurance,cam,share:cam==="tenant"?"yes":kind==="gross"?"no":"keep",
-    taxYear:"",insuranceYear:"",camYear:"",amount:"",unit:"USD / sq ft / year"};
+    taxYear:"",insuranceYear:"",camYear:"",area:"",amount:"",unit:"USD / sq ft / year"};
 }
 
 export function validateExpense(p){
@@ -30,6 +32,7 @@ export function validateExpense(p){
     const year=p[k+"Year"];
     if(typeof year!=="string"||year&&!/^[12]\d{3}$/.test(year))throw Error("Use a four-digit base year.");
   }
+  if(p.area!==undefined&&p.area!==""&&!positive(p.area))throw Error("Check the rentable square footage.");
   if(typeof p.amount!=="string"||p.amount&&(!/^\d{1,10}(\.\d{1,4})?$/.test(p.amount)||Number(p.amount)<=0))
     throw Error("Enter a positive annual expense stop.");
 }
@@ -61,23 +64,43 @@ export function expenseChanges(p){
 }
 
 // Validate against the pinned template, including dependent answers that a change could hide.
-export function resolveExpense(spec,answers,p){
+export function resolveExpense(spec,answers,p,previous){
+  const prior=activeExpense(previous);
+  if(prior&&Object.keys(categories).some(k=>covered(prior,k)&&p[k]==="keep"))
+    throw Error("Choose an allocation for each previously covered expense. Review the last configuration to retain its terms.");
   const {values,manual}=expenseChanges(p);
+  const native=manual.length>0&&!!spec.expenseClauses?.length;
+  const record={manual,plan:p,values};
+  if(native){
+    if(p.share==="no"||p.share==="keep"&&answers[fields.share]!==true)
+      throw Error("Include the proportionate share provision. Confirm 100% for a full allocation.");
+    values[fields.share]=true;
+    for(const k of Object.keys(categories))if(covered(p,k)){
+      values[fields[k]]=k==="cam"?"Tenant":"All Paid by Tenant";
+      if(k==="cam")values[fields.has]=true;
+      if(answers["Lessee's Initial Monthly "+monthly[k]]!==undefined)
+        throw Error("Clear the existing monthly "+monthly[k]+" estimate before applying this formula.");
+    }
+    manual.length=0;
+  }
+  const preview=expenseSpec(spec,record);
   const next={...answers,...values};
   if(next[fields.cam]==="Tenant"&&next[fields.has]&&next[fields.share]!==true&&
       (p.cam==="tenant"||p.share==="no"))throw Error("Tenant CAM uses a proportionate share. Include that share or review CAM separately.");
-  const clean=interviewView(spec,next).answers;
+  const clean=interviewView(preview,next).answers;
   const omitted=Object.keys(next).filter(k=>!Object.hasOwn(clean,k));
   if(omitted.length)throw Error("This would hide or discard "+omitted.join(", ")+". Clear those answers in the guided form or adjust the shortcut.");
   const warnings=[];
+  if(native&&!clean["Lessee's Initial Proportionate Share"])warnings.push("Complete the initial proportionate share in the interview before assembly.");
+  if(native&&p.cam==="base")warnings.push("Confirm full-year CAM records. Review partial operations, missing records and unusual costs. No increase is due without a supportable base or written substitute.");
   for(const k of Object.keys(categories)){
-    if((p[k]==="stop"||k==="cam"&&p[k]==="base")&&next[fields[k]]!==undefined)
+    if(!native&&(p[k]==="stop"||k==="cam"&&p[k]==="base")&&next[fields[k]]!==undefined)
       warnings.push(categories[k]+" has an existing standard answer. Reconcile it with the custom terms before drafting.");
     if(k!=="cam"&&p[k]==="base"&&!next[fields[k+"Year"]])warnings.push("Confirm the "+categories[k].toLowerCase()+" base year.");
   }
   if([p.tax,p.insurance].some(v=>v==="base"||v==="tenant")&&next[fields.share]===undefined)
     warnings.push("Confirm whether the tenant pays the full amount or its proportionate share.");
-  return {answers:clean,values,manual,warnings};
+  return {answers:clean,values,manual,warnings,preview};
 }
 
 const patterns={
@@ -128,4 +151,34 @@ export function fromHint(hint){
     }
   }
   return p;
+}
+
+const monthly={tax:"Real Estate Taxes",insurance:"Property Insurance",cam:"CAM"};
+export function activeExpense(record){
+  return record&&!record.manual.length&&Object.keys(categories).some(k=>covered(record.plan,k))?record.plan:undefined;
+}
+export function expenseSpec(spec,record){
+  const p=activeExpense(record);
+  if(!p)return spec;
+  const locked=new Set([fields.share]), hidden=new Set();
+  for(const k of Object.keys(categories))if(covered(p,k)){
+    locked.add(fields[k]);
+    if(k==="cam")locked.add(fields.has);
+    hidden.add("Lessee's Initial Monthly "+monthly[k]);
+  }
+  if(spec.clauses.some(c=>c.recovery?.error&&covered(p,c.recovery.key)))throw Error("Review changed expense clauses before using this formula.");
+  const clauses=spec.clauses.map(c=>c.recovery&&covered(p,c.recovery.key)?{...c,program:c.recovery.program}:c);
+  const share=clauses.find(c=>c.id.startsWith("leaseforms.expense-share@"));
+  if(!share)throw Error("Missing expense share definition.");
+  for(const c of additions(spec.expenseClauses,p))clauses.push({...share,...c,program:compileSource(c.text)});
+  return {...spec,clauses,locked,hidden};
+}
+export function checkExpenses(record,answers){
+  const p=activeExpense(record);
+  if(!p)return;
+  if(p.share==="no")throw Error("Include the proportionate share provision.");
+  for(const k of Object.keys(categories))if(covered(p,k)&&(
+    answers[fields.share]!==true||answers[fields[k]]!==(k==="cam"?"Tenant":"All Paid by Tenant")||
+    k==="cam"&&answers[fields.has]!==true||answers["Lessee's Initial Monthly "+monthly[k]]!==undefined))
+    throw Error("Use Expense shortcuts to change the confirmed expense allocation.");
 }

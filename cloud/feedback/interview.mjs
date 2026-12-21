@@ -28,7 +28,7 @@ export async function interviewSnapshot(db) {
     const clauses = [];
     // These native equipment decisions are outside the imported field layout.
     // Keep the approved candidates with the draft, never resolve against a later release.
-    const equipment = [];
+    const equipment = [], expenseClauses = [];
     const topics = new Set(["feature-allocation","direct-capital-recovery","expense-pool-capital-recovery",
       "systems-landlord","systems-tenant-single","systems-tenant-multi"]);
     const seen = new Set();
@@ -37,6 +37,7 @@ export async function interviewSnapshot(db) {
         if (v.status !== "approved" || seen.has(v.assemblyRoot)) continue;
         seen.add(v.assemblyRoot);
         const key = v.id.split("@")[0];
+        if (v.current && key.startsWith("leaseforms.expenses.")) expenseClauses.push({id:v.id,title,slug,text:v.text});
         if (v.current && key.startsWith("leaseforms.maintenance.") && topics.has(key.split(".").at(-1))
             && !v.hotdocs && !/[\u00ab\u00bb]/u.test(v.text))
           equipment.push({id:v.id,title,key:key.split(".").at(-1),text:v.text});
@@ -45,7 +46,7 @@ export async function interviewSnapshot(db) {
       }
     }
     await db.query("COMMIT");
-    return {layout,groups,clauses,equipment};
+    return {layout,groups,clauses,equipment,expenseClauses};
   } catch (error) {
     await db.query("ROLLBACK");
     throw error;
