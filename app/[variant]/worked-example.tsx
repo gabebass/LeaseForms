@@ -9,6 +9,7 @@ const monthsWithExtension: Record<string, number> = {
   "leaseforms.maintenance.direct-capital-recovery@2": monthsRemaining,
   "leaseforms.maintenance.direct-capital-recovery@3": monthsRemaining + extensionMonths,
   "leaseforms.maintenance.direct-capital-recovery@4": monthsRemaining + extensionMonths,
+  "leaseforms.maintenance.direct-capital-recovery@5": monthsRemaining + extensionMonths,
 };
 const dollars = new Intl.NumberFormat("en-US", {
   style: "currency", currency: "USD", maximumFractionDigits: 0,

@@ -2,11 +2,18 @@ import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { digest } from "./clauses.mjs";
 
-const revisions = JSON.parse(readFileSync(new URL("./hvac-neglect-release.json", import.meta.url), "utf8"));
-const evidence = "owner-hvac-neglect-recovery-exact-wording";
+const load = name => JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"));
+
+export function publishHvacNeglect(db, owner) {
+  return publishHvacRecovery(db, owner, load("./hvac-neglect-release.json"), "owner-hvac-neglect-recovery-exact-wording");
+}
+
+export function publishHvacDeadline(db, owner) {
+  return publishHvacRecovery(db, owner, load("./hvac-deadline-release.json"), "owner-hvac-recovery-deadline-exact-wording");
+}
 
 // Operator release. The caller supplies one transaction and the approving owner.
-export async function publishHvacNeglect(db, owner) {
+async function publishHvacRecovery(db, owner, revisions, evidence) {
   await db.query("SELECT pg_advisory_xact_lock(721649)");
   if (!(await db.query("SELECT 1 FROM standard_clause_owner WHERE account_id=$1", [owner])).rows.length)
     throw Error("Clause owner required");

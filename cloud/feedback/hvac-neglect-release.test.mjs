@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { migrate } from "./migrate.mjs";
 import { clauseResponse } from "./clauses.mjs";
-import { publishHvacNeglect } from "./hvac-neglect-release.mjs";
+import { publishHvacNeglect, publishHvacDeadline } from "./hvac-neglect-release.mjs";
 
 test("approved HVAC neglect revisions preserve the prior versions and apply credits", async t => {
   const db = new PGlite();
@@ -36,5 +36,27 @@ test("approved HVAC neglect revisions preserve the prior versions and apply cred
     assert.ok(current.explanation.includes(balance));
     if (slug === "operating-expense-recovery")
       assert.match(revision.preview, /remove the cost from Operating Expenses/);
+  }
+
+  const deadlines = await db.transaction(tx => publishHvacDeadline(tx, owner));
+  assert.deepEqual(deadlines, [
+    "leaseforms.maintenance.direct-capital-recovery@5",
+    "leaseforms.maintenance.expense-pool-capital-recovery@4",
+  ]);
+  const published = await clauseResponse(db, "/catalog");
+  for (const [slug, id, balance] of [
+    ["direct-reimbursement", deadlines[0], "$22,800"],
+    ["operating-expense-recovery", deadlines[1], "$23,700"],
+  ]) {
+    const prior = after.find(group => group.slug === slug);
+    const current = published.find(group => group.slug === slug);
+    const [revision, ...history] = current.versions;
+    assert.equal(revision.id, id);
+    assert.equal(revision.status, "approved");
+    assert.equal(revision.assemblyRoot, prior.versions[0].assemblyRoot);
+    assert.deepEqual(history, prior.versions.map(version => ({ ...version, current: false })));
+    assert.match(revision.preview, /within thirty \(30\) days after receiving a copy of the replacement invoice/);
+    assert.match(revision.preview, /all installments Tenant has already paid for the same replacement/);
+    assert.ok(current.explanation.includes(balance + " balance in this example is due July 1"));
   }
 });
