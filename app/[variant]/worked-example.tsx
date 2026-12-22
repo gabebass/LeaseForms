@@ -8,6 +8,7 @@ const installment = replacementCost / usefulLifeMonths;
 const monthsWithExtension: Record<string, number> = {
   "leaseforms.maintenance.direct-capital-recovery@2": monthsRemaining,
   "leaseforms.maintenance.direct-capital-recovery@3": monthsRemaining + extensionMonths,
+  "leaseforms.maintenance.direct-capital-recovery@4": monthsRemaining + extensionMonths,
 };
 const dollars = new Intl.NumberFormat("en-US", {
   style: "currency", currency: "USD", maximumFractionDigits: 0,
@@ -22,7 +23,7 @@ export default function WorkedExample({ versions }: { versions: Version[] }) {
   ];
 
   return <div id="worked-example" className="worked-example">
-    <p>Assume a {dollars.format(replacementCost)} net HVAC replacement cost, a ten-year useful life, and three full years
+    <p>For ordinary replacement, assume a {dollars.format(replacementCost)} net HVAC cost, a ten-year useful life, and three full years
       remaining once installments begin. The scheduled installment is {dollars.format(installment)} per month.</p>
     <table aria-label="Total tenant reimbursement by lease outcome">
       <thead><tr><th scope="col">Lease outcome</th>{illustrated.map(({ id, number }) =>
