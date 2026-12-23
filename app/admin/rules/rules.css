@@ -1,0 +1,14 @@
+.rule-library section{min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.rule-library button:not(.primary){cursor:pointer;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:inherit;padding:9px 13px}
+.rule-library button:disabled{opacity:.55;cursor:default}
+.rule-library aside button[aria-pressed=true]{background:var(--accent-surface);border-color:var(--accent)}
+.rule-library .condition{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) auto;align-items:center;gap:8px;margin-bottom:6px}
+.rule-library .criteria>select{width:auto;max-width:100%;color:var(--accent)}
+.rule-library .rule-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.rule-library dl>div{padding:12px 0;border-bottom:1px solid var(--line)}
+.rule-library dt{font-weight:600;margin-bottom:5px}
+.rule-library dd{margin:0;line-height:1.55}
+.rule-library del,.rule-library ins{display:block;padding:6px 10px}
+.rule-library del{background:#fff0ed;color:#883e36}
+.rule-library ins{background:#e6f6ee;color:#16553b;text-decoration:none}
+@media(max-width:620px){.rule-library .condition{grid-template-columns:minmax(0,1fr) auto}.rule-library .condition>:first-child{grid-column:1/-1}}

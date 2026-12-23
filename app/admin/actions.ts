@@ -1,4 +1,5 @@
 "use server";
+import type {RuleCommand,RuleRegistry} from "./rules/types";
 import {revalidatePath} from "next/cache";
 import type {TemplateCommand,Version} from "@/standard/templates";
 
@@ -45,7 +46,11 @@ export async function manageTemplates(command:TemplateCommand){
   return result;
 }
 
-async function ownerAction<T>(command:Command|AICommand|TemplateCommand):Promise<{error:string}|{data:T}>{
+export async function manageRules(command:RuleCommand){
+  return ownerAction<RuleRegistry>({...command, action:"rules"});
+}
+
+async function ownerAction<T>(command:Command|AICommand|TemplateCommand|RuleCommand):Promise<{error:string}|{data:T}>{
   const secret = process.env.AUTH_SECRET;
   if (!secret) return { error: "Sign in with the owner account." };
   const requestHeaders = await headers();
@@ -62,6 +67,7 @@ async function ownerAction<T>(command:Command|AICommand|TemplateCommand):Promise
     if (status === 403) return { error: "Editor access expired or was revoked. Sign in again." };
     if(command.action==="ai"&&status===409)return {error:"Settings changed. Reload this page before saving."};
     if(command.action==="ai"&&status===422)return {error:"Check rates, plan and account. Model IDs must be unique. Reassign any tasks before disabling a model."};
+    if(command.action==="rules"&&status===422)return {error:"Check the conditions, message and severity. Save a change from the published version."};
     if(command.action==="templates"&&status===409)return {error:"This ID exists or the template changed. Refresh before editing an existing version."};
     if(command.action==="templates"&&status===422)return {error:"Check the ID, unique name, order and workflow. Available templates need a workflow."};
     if (status === 409) return { error: "This draft changed elsewhere. Copy your edits, then refresh before continuing." };

@@ -24,7 +24,7 @@ export default async function SignIn({ searchParams }: {
 }) {
   const { next, mode, error } = await searchParams;
   const destination = typeof next === "string" &&
-    (next === "/admin/templates" || next === "/admin/ai" || next === "/admin/fields" || next.startsWith("/admin/fields?") || next === "/admin/questions" || /^\/(?:[a-z\d-]+(?:\?.*)?)?$/i.test(next)) ? next : "/";
+    (next === "/admin/rules" || next === "/admin/templates" || next === "/admin/ai" || next === "/admin/fields" || next.startsWith("/admin/fields?") || next === "/admin/questions" || /^\/(?:[a-z\d-]+(?:\?.*)?)?$/i.test(next)) ? next : "/";
   const register = mode === "register";
   async function google() {
     "use server";

@@ -1,0 +1,237 @@
+[
+  {
+    "id": "leaseforms.rule.hvac.allocation@1",
+    "assemblyRoot": "leaseforms.rule.hvac.allocation@1",
+    "status": "released",
+    "publishedRevision": "2026-12-23T00:00:00.000Z",
+    "sha256": "f9b55ed109b05e1b805381146cd860de51bad92745c8dc746c43fcf7aad5069b",
+    "definition": {
+      "when": {
+        "present": true
+      },
+      "require": {
+        "allocationCount": 1,
+        "priority": true
+      },
+      "severity": "block",
+      "message": "Provide one HVAC allocation and the equipment priority provision."
+    }
+  },
+  {
+    "id": "leaseforms.rule.hvac.scope@1",
+    "assemblyRoot": "leaseforms.rule.hvac.scope@1",
+    "status": "released",
+    "publishedRevision": "2026-12-23T00:00:00.000Z",
+    "sha256": "47a7a3329be6f1f8a61a5ca7636c17537e2f9df274dff94f4661bf87e8edb3a6",
+    "definition": {
+      "when": {
+        "present": false
+      },
+      "require": {
+        "allocationCount": 0,
+        "filters": false,
+        "serviceClause": false,
+        "recoveryCount": 0
+      },
+      "severity": "block",
+      "message": "Resolve HVAC scope before including equipment duties."
+    }
+  },
+  {
+    "id": "leaseforms.rule.hvac.filters@1",
+    "assemblyRoot": "leaseforms.rule.hvac.filters@1",
+    "status": "released",
+    "publishedRevision": "2026-12-23T00:00:00.000Z",
+    "sha256": "27742849cd9a174c0064e77cf87ee380fe535b93798d528366056fe634196a67",
+    "definition": {
+      "when": {
+        "maintain": "tenant"
+      },
+      "require": {
+        "filters": true
+      },
+      "severity": "block",
+      "message": "Include the tenant filter provision for tenant maintenance."
+    }
+  },
+  {
+    "id": "leaseforms.rule.hvac.service@1",
+    "assemblyRoot": "leaseforms.rule.hvac.service@1",
+    "status": "released",
+    "publishedRevision": "2026-12-23T00:00:00.000Z",
+    "sha256": "ce524ba5d9430aa941c806a5bcfa2b59f415ceb573da55d7b2c5d6eedaee08a5",
+    "definition": {
+      "when": {
+        "service": true
+      },
+      "require": {
+        "present": true,
+        "maintain": "tenant",
+        "serviceClause": true
+      },
+      "severity": "block",
+      "message": "The elected HVAC service agreement requires confirmed equipment and tenant maintenance."
+    }
+  },
+  {
+    "id": "leaseforms.rule.hvac.service-omitted@1",
+    "assemblyRoot": "leaseforms.rule.hvac.service-omitted@1",
+    "status": "released",
+    "publishedRevision": "2026-12-23T00:00:00.000Z",
+    "sha256": "fa0a2d45a052a007111e747cacda758158a29258b166fdef2ef9cb7603a68552",
+    "definition": {
+      "when": {
+        "service": false
+      },
+      "require": {
+        "serviceClause": false
+      },
+      "severity": "block",
+      "message": "Remove the unelected service agreement."
+    }
+  },
+  {
+    "id": "leaseforms.rule.hvac.neglect@1",
+    "assemblyRoot": "leaseforms.rule.hvac.neglect@1",
+    "status": "released",
+    "publishedRevision": "2026-12-23T00:00:00.000Z",
+    "sha256": "40a7c54252b2bd036b3af820cb7d267cc05418f14648908147996ea0a9aae6da",
+    "definition": {
+      "when": {
+        "present": true
+      },
+      "require": {
+        "neglect": true
+      },
+      "severity": "block",
+      "message": "Restore the referenced Tenant neglect provision."
+    }
+  },
+  {
+    "id": "leaseforms.rule.hvac.direct@1",
+    "assemblyRoot": "leaseforms.rule.hvac.direct@1",
+    "status": "released",
+    "publishedRevision": "2026-12-23T00:00:00.000Z",
+    "sha256": "35c48cc57d30ebfa5ee6728c1426cf7db6f5464f1b54b61ae142061b5c3e0551",
+    "definition": {
+      "when": {
+        "method": "direct-amortized"
+      },
+      "require": {
+        "payer": "landlord",
+        "recoveryCount": 1,
+        "recoveryFamily": "direct-capital-recovery",
+        "pool": null
+      },
+      "severity": "block",
+      "message": "Use only the direct amortization provision for landlord-funded reimbursement."
+    }
+  },
+  {
+    "id": "leaseforms.rule.hvac.pool@1",
+    "assemblyRoot": "leaseforms.rule.hvac.pool@1",
+    "status": "released",
+    "publishedRevision": "2026-12-23T00:00:00.000Z",
+    "sha256": "70a65ae8be42edcab5ba70434643d54beb8837ba41ce966ba1ab3c27a45186e4",
+    "definition": {
+      "when": {
+        "method": "expense-pool"
+      },
+      "require": {
+        "payer": "landlord",
+        "recoveryCount": 1,
+        "recoveryFamily": "expense-pool-capital-recovery",
+        "poolMatches": true
+      },
+      "severity": "block",
+      "message": "Link the elected expense pool to exactly one recovery provision."
+    }
+  },
+  {
+    "id": "leaseforms.rule.hvac.no-recovery@1",
+    "assemblyRoot": "leaseforms.rule.hvac.no-recovery@1",
+    "status": "released",
+    "publishedRevision": "2026-12-23T00:00:00.000Z",
+    "sha256": "f9b9690139ccd17018dedf61835a85d24654aa9244ff2f85bfeff0d486ff6255",
+    "definition": {
+      "when": {
+        "method": "none"
+      },
+      "require": {
+        "recoveryCount": 0
+      },
+      "severity": "block",
+      "message": "Remove ordinary reimbursement when no recovery is elected."
+    }
+  },
+  {
+    "id": "leaseforms.rule.hvac.pool-exception@1",
+    "assemblyRoot": "leaseforms.rule.hvac.pool-exception@1",
+    "status": "released",
+    "publishedRevision": "2026-12-23T00:00:00.000Z",
+    "sha256": "0f544349d3e92e015ca0ca2add82b9132afff93f156941ce241758a79ddd6faa",
+    "definition": {
+      "when": {
+        "method": "expense-pool",
+        "restricted": true
+      },
+      "require": {
+        "exception": true
+      },
+      "severity": "block",
+      "message": "Confirm an HVAC-specific exception in the selected expense pool."
+    }
+  },
+  {
+    "id": "leaseforms.rule.hvac.pool-terms@1",
+    "assemblyRoot": "leaseforms.rule.hvac.pool-terms@1",
+    "status": "released",
+    "publishedRevision": "2026-12-23T00:00:00.000Z",
+    "sha256": "f2e76895535734851d261099c6228ce4121702633a9e019b399d71c368772103",
+    "definition": {
+      "when": {
+        "poolKind": "operating-expenses"
+      },
+      "require": {
+        "operatingTerms": true
+      },
+      "severity": "review",
+      "message": "Verify the matching Operating Expenses provision before relying on this allocation."
+    }
+  },
+  {
+    "id": "leaseforms.rule.hvac.bespoke@1",
+    "assemblyRoot": "leaseforms.rule.hvac.bespoke@1",
+    "status": "released",
+    "publishedRevision": "2026-12-23T00:00:00.000Z",
+    "sha256": "4baef9c5ff3c05719b01d5f1ca48eb44c42e17b144003b788021dbd343646da0",
+    "definition": {
+      "when": {
+        "method": "bespoke"
+      },
+      "require": null,
+      "severity": "review",
+      "message": "Review custom replacement terms for overlapping duties and duplicate recovery."
+    }
+  },
+  {
+    "id": "leaseforms.rule.hvac.deadline@1",
+    "assemblyRoot": "leaseforms.rule.hvac.deadline@1",
+    "status": "released",
+    "publishedRevision": "2026-12-23T00:00:00.000Z",
+    "sha256": "7799ada2f47b8679c17a2c027893f6dfa33dd5a5367e705376a04e9d2194de6b",
+    "definition": {
+      "when": {
+        "recoveryId": [
+          "direct-capital-recovery@5",
+          "expense-pool-capital-recovery@4"
+        ]
+      },
+      "require": {
+        "receiptTrigger": true
+      },
+      "severity": "block",
+      "message": "The selected revision requires the 30-day period after receipt of all three documents."
+    }
+  }
+]

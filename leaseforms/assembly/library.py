@@ -56,15 +56,32 @@ def fetch_libraries():
     return libraries
 
 
+_rules = ContextVar('rule_snapshot', default=None)
+
+
+def rule_versions():
+    cache = _rules.get()
+    if cache is None or 'versions' not in cache:
+        rows = fetch_snapshot('/rules')
+        if not isinstance(rows, list) or not rows:
+            raise ValueError('Empty or invalid SQL rule snapshot')
+        if cache is None:
+            return rows
+        cache['versions'] = rows
+    return cache['versions']
+
+
 _current = ContextVar('clause_snapshot', default=None)
 
 
 @contextmanager
 def snapshot():
     token = _current.set({})
+    rules_token = _rules.set({})
     try:
         yield
     finally:
+        _rules.reset(rules_token)
         _current.reset(token)
 
 

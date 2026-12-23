@@ -2,7 +2,7 @@ FROM node:22-slim
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
-COPY templates.mjs pricing.mjs ai-admin.mjs usage.mjs profiles.mjs documents.mjs leases.mjs interview.mjs field-admin.mjs library-model.mjs server.mjs admin.mjs questions.mjs shared-admin.mjs schema.sql clauses.mjs catalog.mjs ./
+COPY rules.mjs templates.mjs pricing.mjs ai-admin.mjs usage.mjs profiles.mjs documents.mjs leases.mjs interview.mjs field-admin.mjs library-model.mjs server.mjs admin.mjs questions.mjs shared-admin.mjs schema.sql clauses.mjs catalog.mjs ./
 COPY import-r107.mjs r107-seed.json r107-hashes.json ./
 COPY rekey.mjs clause-ids.json ./
 USER node

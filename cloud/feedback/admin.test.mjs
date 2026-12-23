@@ -1,3 +1,4 @@
+import { leases } from "./leases.mjs";
 import { migrateQuestions } from "./question-library.mjs";
 import { interviewSnapshot } from "./interview.mjs";
 import { prepareInterview, interviewView } from "../../standard/interview.mjs";
@@ -231,6 +232,22 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   assert.equal(interviewView(reverted,inputs).answers["File reference"],undefined);
   assert.equal(interviewView(reverted,inputs).answers["Attorney Initials"],"AB");
   assert.equal(interviewView(spec,inputs).answers["File reference"],"123");
+  // A published rule changes future snapshots, never an existing private lease.
+  const privateLease = props => leases(db,{owner:"account:"+owner,...props});
+  const firstLease = await privateLease({operation:"create",title:"Before rule update"});
+  const openFirst = async () => (await privateLease({operation:"open",id:firstLease.data.id})).data.snapshot.rules;
+  const beforeRules = await openFirst();
+  assert.equal(beforeRules.length,13);
+  const rule = beforeRules[0];
+  const editRule = {action:"rules",baseId:rule.id,baseHash:rule.sha256,
+    definition:{...rule.definition,message:"Confirm changed equipment terms."}};
+  const pendingRule = await call({...editRule,op:"save",revision:null});
+  assert.equal((await interviewSnapshot(db)).rules[0].id,rule.id);
+  assert.equal((await call({...editRule,op:"approve",revision:pendingRule.data.drafts[0].revision})).status,200);
+  const nextRules = (await interviewSnapshot(db)).rules;
+  assert.equal(nextRules.length,beforeRules.length);
+  assert.equal(nextRules[0].id,rule.id.replace("@1","@2"));
+  assert.deepEqual(await openFirst(),beforeRules);
   await db.exec("DELETE FROM standard_clause_owner");
   assert.equal((await call({action:"list"})).status,403);
 });

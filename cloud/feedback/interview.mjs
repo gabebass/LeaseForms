@@ -1,3 +1,4 @@
+import { ruleSnapshot } from "./rules.mjs";
 import { clauseResponse } from "./clauses.mjs";
 
 // Read the published layout, clause approvals and prompt revisions together.
@@ -47,8 +48,9 @@ export async function interviewSnapshot(db) {
           clauses.push({id:v.id,title,slug,text:v.text,definition:v.hotdocs});
       }
     }
+    const rules = await ruleSnapshot(db,true);
     await db.query("COMMIT");
-    return {layout,groups,clauses,equipment,expenseClauses};
+    return {layout,groups,clauses,equipment,expenseClauses,rules};
   } catch (error) {
     await db.query("ROLLBACK");
     throw error;

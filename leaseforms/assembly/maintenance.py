@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 
 from leaseforms.assembly.identifiers import canonical
+from leaseforms.assembly.hvac_linker import link_hvac
 from leaseforms.assembly.library import library as sql_library, snapshot
 from leaseforms.assembly.approval import approved_version
 from leaseforms.assembly import versions as choices_api
@@ -233,6 +234,10 @@ def assemble(bundle, library, profile, *, final=False):
     if profile['status'] != 'approved' or not profile.get('approvalRef'):
         issues.append({'code': 'assembly-profile-approval-pending', 'severity': 'block',
                        'message': 'The assembly profile requires approval before final release.'})
+    if per_feature and 'hvac' in facts:
+        linkage = link_hvac(facts['hvac'], decisions, instances, pools, transaction, issues)
+    else:
+        linkage = None
     if final and any(i['severity'] == 'block' for i in issues):
         raise ValueError('Final assembly blocked: ' + ', '.join(i['code'] for i in issues if i['severity'] == 'block'))
     markdown = anchored_markdown(instances)
@@ -243,6 +248,8 @@ def assemble(bundle, library, profile, *, final=False):
                 'libraryId': library['id'], 'librarySha256': fingerprint(json_text(library)),
                 'documentSha256': fingerprint(markdown), 'decisions': list(decisions.values()),
                 'instances': instances, 'outcomes': outcomes, 'releaseIssues': issues}
+    if linkage:
+        manifest['hvacLinkage'] = linkage
     if facts:
         manifest['premisesFeatures'] = list(facts.values())
     if capital:

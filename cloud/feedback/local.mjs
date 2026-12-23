@@ -1,3 +1,4 @@
+import {ruleSnapshot} from "./rules.mjs";
 import {publicTemplates} from "./templates.mjs";
 import { interviewSnapshot } from "./interview.mjs";
 import { migrateQuestions } from "./question-library.mjs";
@@ -23,9 +24,9 @@ await migrateFields(db);
 await migrateGroups(db);
 await migrateQuestions(db);
 const server = createServer(async (req, res) => {
-  if (req.method !== "GET" || !["/templates","/catalog", "/clauses", "/interview"].includes(req.url)) return res.writeHead(404).end();
+  if (req.method !== "GET" || !["/rules","/templates","/catalog", "/clauses", "/interview"].includes(req.url)) return res.writeHead(404).end();
   try {
-    const data = req.url==="/templates"?await publicTemplates(db):req.url === "/interview" ? await interviewSnapshot(db) : await clauseResponse(db, req.url);
+    const data = req.url==="/rules"?await ruleSnapshot(db):req.url==="/templates"?await publicTemplates(db):req.url === "/interview" ? await interviewSnapshot(db) : await clauseResponse(db, req.url);
     res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
     res.end(JSON.stringify(data));
   } catch (error) { console.error(error); res.writeHead(503).end(); }

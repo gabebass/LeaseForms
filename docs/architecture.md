@@ -210,6 +210,14 @@ Use the existing classifications `standard`, `standard-election`, `parameterized
 
 **Acceptance example** — a tenant maintains equipment and the landlord replaces it. Record the equipment and source, separate performance decisions, cost allocation and any recovery election. Resolve exact approved alternatives. Trace each rendered obligation back to its decision. A monthly rent amount appears in the terms schedule. A selected approved recovery method appears in elections. An added negotiated recovery cap appears in deviations. If a returned copy removes that cap, negotiation history records the deletion even if the document now matches the standard.
 
+#### Contract linker
+
+PostgreSQL is authoritative for rule definitions and publication history. The owner reviews a saved draft against its published parent at `/admin/rules`. Approval publishes that exact draft in one transaction. Preserve the original root, immutable revisions, definition digests and approval evidence. New interview snapshots store the current published rules alongside their clause versions. Existing snapshots and assembly pins retain their choices.
+
+The contract linker is a shared application service that evaluates the pinned Rule Library against the selected provision versions and confirmed transaction elements. Each provision declares the terms it supplies and requires. Resolve definitions, companion provisions, conditional inputs, exclusions and precedence within the relevant scope, including equipment, party and period. Recheck affected dependencies after each election change and validate the complete composition before final assembly.
+
+Block final assembly for unmet mandatory dependencies or explicit incompatibilities. Flag possible overlaps for human review. Distinguish unanswered questions from permitted, intentional omissions. Explain each finding with the affected provision occurrences, inputs and rule version. Retain results and reviewed exceptions in the revision's assembly manifest. Use Maintenance and Repairs for the [Rule Library pilot](distribution.md#4-implement-the-rule-library).
+
 ### R7. One engine across channels
 
 | Boundary | Responsibility |

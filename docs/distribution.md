@@ -67,6 +67,24 @@ Adopt the [four shared libraries](architecture.md#platform-definitions-and-trans
 
 Move applicability, dependencies, eligibility, precedence, incompatibilities, suppression and calculations into approved, versioned rules. Record each result with its inputs and rule version. Keep optional template defaults and private preferences distinct from requirements.
 
+#### Contract linker pilot in Maintenance and Repairs
+
+**Production SQL and owner page deployed, 23 December 2026.** The [HVAC linker](../leaseforms/assembly/hvac_linker.py) runs after placement in per-feature Maintenance and Repairs assembly. The [SQL rule catalog](../cloud/feedback/rules.mjs) covers equipment scope, priority, filter and service elections, neglect, funding, recovery, pool exceptions, custom review and the receipt trigger in direct v5 and pool v4. Existing input and pool validators still apply. Inspect `hvacLinkage` for the evaluated inputs, affected occurrences and outcomes. Blocking findings stop final assembly.
+
+The versioned CLI saves rule IDs and definition digests in `leaseVersions.pins`. Rule roots appear in `selectedRuleRoots`, separate from the clause update screen. The [owner editor](../app/admin/rules/manager.tsx) at `/admin/rules` compares a saved draft with its published version. Approval appends a revision under the original root. The SQL service derives the timestamp, definition digest and owner evidence. Only published records participate. For an existing draft inspect `availableUpdates`, then use `--accept-version` with an exact offered ID and fresh output paths or supply a decision file. A pre-linker draft receives initial rule pins on its first linked assembly. Preserve its original manifest.
+
+**Verification and limits.** Local SQL verification passed 66 Node tests and 76 Python tests with published expense and HVAC fixtures, including [rule retention, mixed clause and rule replay, explicit adoption and missing dependencies](../tests/test_hvac_linker.py). The [SQL tests](../cloud/feedback/rules.test.mjs) cover exact approval, immutable releases, replay and privileges. New web drafts snapshot current rules and prior drafts keep their snapshots. Cloud Run revision leaseforms-standard-feedback-00052-jem and Vercel deployment dpl_3odBXLAteykGvUeQ2Ttbb8swmnUC were promoted. All 76 Python tests also passed against the production SQL snapshots. Five synthetic configurations reproduced 13 pins each. The signed-out admin page redirects to sign-in. In the signed-in production editor all 13 current version IDs and digests matched SQL. Search, history, edit and undo passed with zero saved drafts. Approval and publication were tested only in isolated SQL. In-browser execution and rule upgrades for existing web drafts, per-unit and period scoping, general defined-term resolution and post-signing event handling remain open. The pilot works at premises scope and does not determine whether neglect occurred.
+
+Prove the [contract linker](architecture.md#contract-linker) on a synthetic HVAC transaction. Start with tenant maintenance, landlord replacement and tenant reimbursement for neglect. Confirm the complete, compatible case passes. Vary one fact or provision at a time.
+
+1. Remove a required definition and identify the provision that references it.
+2. Assign incompatible replacement duties for the same equipment and period. Verify that duties for separate units do not conflict.
+3. Omit the reimbursement deadline when the selected rule requires it. Confirm the requirement disappears when reimbursement is disabled.
+4. Flag possible duplicate recovery through direct reimbursement and operating expenses for review. Distinguish this from an explicit prohibition.
+5. Change a recovery election and verify all affected findings match a fresh evaluation. Clear stale findings and preserve the prior revision's results.
+
+For each case, assert the outcome, affected occurrences, inputs and rule versions. Pass this evidence to the assembly manifest work in milestone 5.
+
 **Exit** Test an eligible reimbursement, conflicting recovery methods and a missing required companion provision. Show which rule applies and why. A rule-only revision preserves the prior result for a pinned transaction.
 
 ### 5. Preserve transaction-specific assembly manifests

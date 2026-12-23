@@ -1,7 +1,7 @@
 import unittest
 
 from leaseforms.assembly.bespoke import approve_clause
-from leaseforms.assembly.maintenance import CLAUSES, PROFILES, ROOT, assemble, extend_library, read_json, review
+from leaseforms.assembly.maintenance import CLAUSES, PROFILES, ROOT, assemble, extend_library, fingerprint, json_text, read_json, review
 from leaseforms.assembly.maintenance_actions import action_profile
 from leaseforms.assembly.maintenance_recovery import capital_profile
 
@@ -26,9 +26,17 @@ class BespokeReplacementTest(unittest.TestCase):
         preview = ROOT.parent / 'docs/crelease/maintenance-native/capital-replacement/bespoke-hvac-split.md'
         text, manifest = self.assemble()
         self.assertEqual(text, preview.read_text(encoding='utf-8'))
-        self.assertEqual(manifest, read_json(self.examples / 'bespoke-hvac-split.manifest.json'))
+        archived = read_json(self.examples / 'bespoke-hvac-split.manifest.json')
+        self.assertEqual(manifest['librarySha256'], fingerprint(json_text(self.library)))
+        self.assertEqual(manifest['hvacLinkage']['inputs']['method'], 'bespoke')
+        extra = manifest['releaseIssues'][-1]
+        self.assertEqual((extra['code'], extra['severity']), ('hvac-link-bespoke', 'review'))
+        self.assertEqual(manifest, dict(archived, librarySha256=manifest['librarySha256'],
+                         hvacLinkage=manifest['hvacLinkage'], releaseIssues=archived['releaseIssues'] + [extra]))
         result = review(manifest, text, self.profile)
-        self.assertEqual(result, read_json(self.examples / 'bespoke-hvac-split.review.json'))
+        expected = read_json(self.examples / 'bespoke-hvac-split.review.json')
+        expected['baselineReleaseIssues'].append(extra)
+        self.assertEqual(result, expected)
         finding, = result['findings']
         self.assertEqual(finding['classification'], 'bespoke')
         self.assertEqual(finding['code'], 'bespoke-approval-pending')

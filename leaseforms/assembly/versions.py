@@ -44,15 +44,20 @@ def legacy_ids(manifest):
 
 def select_version(base, versions):
     """Only publications of this exact profile alternative can supersede it."""
+    return select_revision(base, versions, approved_version, label="wording")
+
+
+def select_revision(base, versions, approved, *, label="rule"):
+    """Share lease pins and adoption history across independent publication types."""
     root = base['id']
     candidates = [v for v in versions if v.get('assemblyRoot') == root and v.get('publishedRevision')
-                  and v['familyId'] == base['familyId'] and approved_version(v)]
+                  and v['familyId'] == base['familyId'] and approved(v)]
     candidates.sort(key=lambda v: (v['publishedRevision'], v['id']), reverse=True)
     latest = candidates[0] if candidates else base
     state = _active.get()
     if state is None:
-        if not approved_version(latest):
-            raise ValueError('No approved wording for ' + root)
+        if not approved(latest):
+            raise ValueError(f'No approved {label} for ' + root)
         return latest
     if root in state['used']:
         return state['used'][root]
@@ -71,8 +76,8 @@ def select_version(base, versions):
         pins[root] = {'id': initial['id'], 'sha256': digest(initial['text'])}
     pin = pins[root]
     chosen = valid.get(pin['id'])
-    if not chosen or digest(chosen['text']) != pin['sha256'] or not approved_version(chosen):
-        raise ValueError('Pinned wording unavailable or no longer approved: ' + pin['id'])
+    if not chosen or digest(chosen['text']) != pin['sha256'] or not approved(chosen):
+        raise ValueError(f'Pinned {label} unavailable or no longer approved: ' + pin['id'])
     if chosen['id'] != latest['id']:
         offer = {'from': chosen['id'], 'to': latest['id'], 'sha256': digest(latest['text'])}
         answer = state['answers'].pop(root, None)
@@ -161,9 +166,16 @@ def produce(args, bundle, document, manifest, render):
             history.append({'revisionId': transaction['revisionId'], 'changes': state['adopted']})
         record = {'transactionId': lease_id, 'history': history, 'startedAt': state['startedAt'], 'pins': state['pins'],
                   'final': bool(getattr(args, 'final', False))}
+        rule_roots = [key for key in state['used'] if key.startswith('leaseforms.rule.')]
+        clause_roots = [key for key in state['used'] if key not in rule_roots]
+        if rule_roots:
+            missing = {k for k in state['pins'] if k.startswith('leaseforms.rule.hvac.')} - set(rule_roots)
+            if missing:
+                raise ValueError('Pinned HVAC rules unavailable: ' + ', '.join(sorted(missing)))
+            result['selectedRuleRoots'] = rule_roots
         result.update(transactionId=lease_id, documentSha256=digest(text), leaseVersions=record,
-                      profileVersions={v['id']: k for k, v in state['used'].items()},
-                      selectedRoots=list(state['used']), availableUpdates=state['updates'], adoptedUpdates=state['adopted'])
+                      profileVersions={state['used'][k]['id']: k for k in clause_roots},
+                      selectedRoots=clause_roots, availableUpdates=state['updates'], adoptedUpdates=state['adopted'])
         for update in state['updates'].values():
             print(f"Update available: {update['from']} -> {update['to']} (kept existing)", file=sys.stderr)
         write(document, text)

@@ -1,3 +1,4 @@
+import {ruleSnapshot} from "./rules.mjs";
 import {publicTemplates} from "./templates.mjs";
 import { createServer } from "node:http";
 import { randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
@@ -169,6 +170,7 @@ createServer(async (request, response) => {
     }
     initialized ??= initialize().catch((error) => { initialized = undefined; throw error; });
     await initialized;
+    if (url.pathname==="/rules" && request.method==="GET") return json(response,200,await ruleSnapshot(pool));
     if (url.pathname==="/templates"&&request.method==="GET")return json(response,200,await publicTemplates(pool));
     if (url.pathname === "/leases" && request.method === "POST") {
       const body = await readJson(request, 1000000);

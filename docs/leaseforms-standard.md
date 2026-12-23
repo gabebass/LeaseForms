@@ -17,6 +17,16 @@ New leases resolve that selection to its latest approved publication. The
 publication inherits the exact alternative it was edited from. A shared
 heading does not make different equipment or occupancy provisions interchangeable.
 
+## Rule Library
+
+Deploy the feedback service with [schema.sql](../cloud/feedback/schema.sql) and [rules.mjs](../cloud/feedback/rules.mjs) before deploying the owner page or using the new Python HVAC linker. An authenticated GET /rules initializes the schema and returns published history. Check the 13 HVAC roots and their original digests against [the pre-migration fixture](../tests/fixtures/hvac-rules-v1.json). Verify the [table privileges](#postgresql-table-privileges) on standard_rule_versions and standard_rule_drafts in the target environment. The schema imports the original baseline once without attributing it to an owner session. Rerunning it preserves later releases.
+
+Production migration verified on 23 December 2026. The application initialization transaction created both rule tables in public under the existing leaseforms_feedback service configuration. The postgres schema and table privilege checks passed. All 13 baseline definitions and digests matched, and the clause snapshot across 51 libraries remained unchanged.
+
+Use Administration → Rule Library as the clause owner. Select an HVAC rule, edit the conditions, outcome and message, then save a draft. All conditions in a group must match. A list of version IDs accepts any listed version. Review the changes and choose **Approve and publish** to publish that saved revision. Stale, modified or unauthorized approvals fail. Discard removes only the draft. To reverse a publication, save and approve another revision under the same root.
+
+The Python linker reads published rules from /rules once per assembly context. It rejects missing or corrupt rule data. There is no runtime file fallback. The local SQL service supports read-only verification. The admin page uses the authenticated feedback service. New web lease snapshots include published rule definitions. The Python linker performs validation, and the existing web clause update screen remains clause-only.
+
 ## Drafting and version review
 
 Use one stable transaction.id per lease, even when revisionId changes. Run the

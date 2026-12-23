@@ -23,9 +23,16 @@ class MaintenanceRecoveryTest(unittest.TestCase):
 
     def test_four_options_reproduce_linked_clauses(self):
         results = read_json(self.examples / 'results.json')
+        # Replay the original publication set behind results.json. New leases are
+        # exercised with the current catalog in test_hvac_linker.
+        archived = {**self.library, 'versions': [
+            v for v in self.library['versions'] if v.get('assemblyRoot') not in {
+                'leaseforms.maintenance.direct-capital-recovery@3',
+                'leaseforms.maintenance.expense-pool-capital-recovery@2'
+            } or v['id'] == v.get('assemblyRoot')]}
         for name in ('landlord-pays', 'tenant-pays', 'direct-amortized', 'operating-expenses'):
             with self.subTest(name=name):
-                markdown, manifest = assemble(read_json(self.examples / f'{name}.input.json'), self.library, self.profile)
+                markdown, manifest = assemble(read_json(self.examples / f'{name}.input.json'), archived, self.profile)
                 hvac = [i for i in manifest['instances'] if i['slotId'] in ('feature-hvac', 'capital-recovery-hvac')]
                 self.assertEqual(hvac, results[name]['clauseInstances'])
                 self.assertEqual(review(manifest, markdown, self.profile)['findings'], [])

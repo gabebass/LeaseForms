@@ -398,3 +398,80 @@ CREATE TABLE IF NOT EXISTS party_profiles (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS party_profiles_owner ON party_profiles(owner_id);
+
+-- Immutable rule releases. The first 13 releases preserve pre-SQL lease pins.
+CREATE TABLE IF NOT EXISTS standard_rule_versions (
+  id text PRIMARY KEY,
+  root text NOT NULL,
+  number integer NOT NULL CHECK (number > 0),
+  base_id text REFERENCES standard_rule_versions(id),
+  definition jsonb NOT NULL CHECK (jsonb_typeof(definition)='object'),
+  sha256 text NOT NULL CHECK (sha256 ~ '^[a-f0-9]{64}$'),
+  published_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  revision uuid UNIQUE,
+  approver uuid REFERENCES standard_accounts(id),
+  evidence text NOT NULL,
+  UNIQUE(root,number),
+  CHECK (root ~ '^leaseforms[.]rule[.]hvac[.][a-z0-9-]+@1$'
+    AND id=split_part(root,'@',1)||'@'||number::text),
+  CHECK ((number=1 AND base_id IS NULL AND revision IS NULL AND approver IS NULL AND evidence='hvac-baseline-v1')
+    OR (number>1 AND base_id IS NOT NULL AND base_id=split_part(root,'@',1)||'@'||(number-1)::text
+        AND revision IS NOT NULL AND approver IS NOT NULL AND evidence='publication:'||revision::text))
+);
+CREATE TABLE IF NOT EXISTS standard_rule_drafts (
+  root text PRIMARY KEY REFERENCES standard_rule_versions(id),
+  base_id text NOT NULL REFERENCES standard_rule_versions(id),
+  base_hash text NOT NULL,
+  revision uuid NOT NULL UNIQUE,
+  definition jsonb NOT NULL,
+  editor uuid NOT NULL REFERENCES standard_accounts(id),
+  saved_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE OR REPLACE FUNCTION protect_rule_publications() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'Published rule revisions cannot be changed';
+END $$;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT FROM pg_trigger WHERE tgrelid='standard_rule_versions'::regclass AND tgname='immutable_rule') THEN
+    CREATE TRIGGER immutable_rule BEFORE UPDATE OR DELETE ON standard_rule_versions
+      FOR EACH ROW EXECUTE FUNCTION protect_rule_publications();
+  END IF;
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname='postgres') THEN
+    GRANT ALL PRIVILEGES ON TABLE standard_rule_versions,standard_rule_drafts TO postgres;
+  END IF;
+END $$;
+
+INSERT INTO standard_rule_versions(id,root,number,definition,sha256,published_at,evidence)
+SELECT id,id,1,definition,sha256,'2026-12-23T00:00:00.000Z','hvac-baseline-v1'
+FROM jsonb_to_recordset($seed$
+[
+{"id": "leaseforms.rule.hvac.allocation@1", "definition": {"when": {"present": true}, "require": {"allocationCount": 1, "priority": true}, "severity": "block", "message": "Provide one HVAC allocation and the equipment priority provision."}, "sha256": "f9b55ed109b05e1b805381146cd860de51bad92745c8dc746c43fcf7aad5069b"},
+{"id": "leaseforms.rule.hvac.scope@1", "definition": {"when": {"present": false}, "require": {"allocationCount": 0, "filters": false, "serviceClause": false, "recoveryCount": 0}, "severity": "block", "message": "Resolve HVAC scope before including equipment duties."}, "sha256": "47a7a3329be6f1f8a61a5ca7636c17537e2f9df274dff94f4661bf87e8edb3a6"},
+{"id": "leaseforms.rule.hvac.filters@1", "definition": {"when": {"maintain": "tenant"}, "require": {"filters": true}, "severity": "block", "message": "Include the tenant filter provision for tenant maintenance."}, "sha256": "27742849cd9a174c0064e77cf87ee380fe535b93798d528366056fe634196a67"},
+{"id": "leaseforms.rule.hvac.service@1", "definition": {"when": {"service": true}, "require": {"present": true, "maintain": "tenant", "serviceClause": true}, "severity": "block", "message": "The elected HVAC service agreement requires confirmed equipment and tenant maintenance."}, "sha256": "ce524ba5d9430aa941c806a5bcfa2b59f415ceb573da55d7b2c5d6eedaee08a5"},
+{"id": "leaseforms.rule.hvac.service-omitted@1", "definition": {"when": {"service": false}, "require": {"serviceClause": false}, "severity": "block", "message": "Remove the unelected service agreement."}, "sha256": "fa0a2d45a052a007111e747cacda758158a29258b166fdef2ef9cb7603a68552"},
+{"id": "leaseforms.rule.hvac.neglect@1", "definition": {"when": {"present": true}, "require": {"neglect": true}, "severity": "block", "message": "Restore the referenced Tenant neglect provision."}, "sha256": "40a7c54252b2bd036b3af820cb7d267cc05418f14648908147996ea0a9aae6da"},
+{"id": "leaseforms.rule.hvac.direct@1", "definition": {"when": {"method": "direct-amortized"}, "require": {"payer": "landlord", "recoveryCount": 1, "recoveryFamily": "direct-capital-recovery", "pool": null}, "severity": "block", "message": "Use only the direct amortization provision for landlord-funded reimbursement."}, "sha256": "35c48cc57d30ebfa5ee6728c1426cf7db6f5464f1b54b61ae142061b5c3e0551"},
+{"id": "leaseforms.rule.hvac.pool@1", "definition": {"when": {"method": "expense-pool"}, "require": {"payer": "landlord", "recoveryCount": 1, "recoveryFamily": "expense-pool-capital-recovery", "poolMatches": true}, "severity": "block", "message": "Link the elected expense pool to exactly one recovery provision."}, "sha256": "70a65ae8be42edcab5ba70434643d54beb8837ba41ce966ba1ab3c27a45186e4"},
+{"id": "leaseforms.rule.hvac.no-recovery@1", "definition": {"when": {"method": "none"}, "require": {"recoveryCount": 0}, "severity": "block", "message": "Remove ordinary reimbursement when no recovery is elected."}, "sha256": "f9b9690139ccd17018dedf61835a85d24654aa9244ff2f85bfeff0d486ff6255"},
+{"id": "leaseforms.rule.hvac.pool-exception@1", "definition": {"when": {"method": "expense-pool", "restricted": true}, "require": {"exception": true}, "severity": "block", "message": "Confirm an HVAC-specific exception in the selected expense pool."}, "sha256": "0f544349d3e92e015ca0ca2add82b9132afff93f156941ce241758a79ddd6faa"},
+{"id": "leaseforms.rule.hvac.pool-terms@1", "definition": {"when": {"poolKind": "operating-expenses"}, "require": {"operatingTerms": true}, "severity": "review", "message": "Verify the matching Operating Expenses provision before relying on this allocation."}, "sha256": "f2e76895535734851d261099c6228ce4121702633a9e019b399d71c368772103"},
+{"id": "leaseforms.rule.hvac.bespoke@1", "definition": {"when": {"method": "bespoke"}, "require": null, "severity": "review", "message": "Review custom replacement terms for overlapping duties and duplicate recovery."}, "sha256": "4baef9c5ff3c05719b01d5f1ca48eb44c42e17b144003b788021dbd343646da0"},
+{"id": "leaseforms.rule.hvac.deadline@1", "definition": {"when": {"recoveryId": ["direct-capital-recovery@5", "expense-pool-capital-recovery@4"]}, "require": {"receiptTrigger": true}, "severity": "block", "message": "The selected revision requires the 30-day period after receipt of all three documents."}, "sha256": "7799ada2f47b8679c17a2c027893f6dfa33dd5a5367e705376a04e9d2194de6b"}
+]
+$seed$::jsonb) AS seed(id text,definition jsonb,sha256 text)
+ON CONFLICT(id) DO NOTHING;
+
+DO $$
+BEGIN
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname='postgres') AND (
+    NOT has_schema_privilege('postgres','public','USAGE') OR EXISTS (
+      SELECT FROM (VALUES ('public.standard_rule_versions'),('public.standard_rule_drafts')) AS tables(rel)
+      CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) AS privs(priv)
+      WHERE NOT has_table_privilege('postgres',rel,priv)
+    )
+  ) THEN
+    RAISE EXCEPTION 'Missing postgres access to the Rule Library';
+  END IF;
+END $$;
