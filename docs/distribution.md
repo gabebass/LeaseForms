@@ -151,6 +151,8 @@ Extend provision mapping and manifest coverage across the supported R107 scope. 
 
 **Exit** — generate, reopen and inspect representative Word leases with their assembly manifests and recipient package. Return a document edited outside the platform and detect changed, inserted, missing, reordered and unmapped content. Check text and layout separately. Verify historical reconstruction after an upgrade. Never mark an incomplete draft final.
 
+**Negotiation verification exit (planned).** Return a Word draft with a tracked HVAC edit and a rent change made with tracking off. Identify the rent change as undisclosed, show both amounts and block finalization. Repeat with only tracked edits and documented decisions on earlier redlines. Verify no false alarm. Test a wrong baseline and an unreadable section as incomplete. Confirm that correcting the draft and verifying it again permits fresh approval, and that a subsequent edit invalidates that approval.
+
 #### 6. Complete collaborative review and delivery · R2–R5, R7
 
 Connect the intake workspace to negotiation, redlines and Word downloads. Include personal changes-since-review reports. Keep access to a single clause independent of a deal.
@@ -163,6 +165,8 @@ Extract a versioned public service contract from the existing operations. Add au
 
 **Exit** — a test client outside the developer environment can invoke the same five tools without local cloud credentials. Compare website, API and MCP results for the same IDs and elections. Verify clean wording, explicit defaults, omission handling, draft exclusion and denied access after revocation. Pilot one provider after validating its terms and distribution requirements. Provider selection and public listing remain separate decisions.
 
+**Commercial launch after the pilot (planned).** Offer LeaseForms MCP and LeaseForms API as independently purchasable products. Verify that an MCP-only customer can subscribe, connect an assistant and use the five hosted read-only tools without buying a website or API plan. Test the reciprocal API-only case. Confirm each plan meters its own usage and denies access to unpurchased services. For a customer with both, revoke one and verify the other still works. Check that neither purchase alone grants access to private agreements. Pricing, allowances and bundles remain open.
+
 ## Further expansion
 
 ### Extend coverage and distribution · R1, R6, R7
@@ -172,6 +176,24 @@ Prioritize optional property-specific templates, the separate R108 source review
 Use CLE and real estate CE pilots to test comprehension of elections versus deviations and recruit participants. Track qualified pilot requests, recurring workflow issues and support effort. Evaluate accreditation, pricing and partnerships before expansion.
 
 **Exit per integration** — establish content rights, isolation, field mapping, compatibility tests, operational cost and measurable customer value. No commitment to a particular vendor or educational rollout.
+
+## Lease Checker and CLM Light
+
+Keep Maintenance and Repairs as the next provision milestone. The [integration direction](architecture.md#commercial-leasing-integrations-and-clm-light) adds the following work. Sequencing and packaging are proposals. No implementation status changes.
+
+### Lease Checker acquisition pilot
+
+Reuse [Compare](../app/compare/document-review.tsx) and its [report](../standard/document-review.ts) for a standalone commercial lease check. Start with local DOCX screening. Explain the comparison baseline, findings and unassessed content. A difference from the Standard alone does not establish an error. Offer to revise a draft or start a new lease with user-confirmed terms. Require explicit consent before transferring data out of the browser. Preserve the original.
+
+**Pilot exit** A visitor can review a synthetic draft, distinguish an approved election from modified wording, inspect an unmatched passage and start a draft without retyping confirmed terms. Measure completed checks, draft starts and false positives without logging document text. Test conversion before expanding file formats.
+
+### CLM Light and partner distribution
+
+1. Pilot one executed commercial lease plus a signed amendment. Store confirmed source revisions separately from working drafts. Show which provision controls a renewal option, its exercise window, responsible party and source. Require confirmation of external events. Offer reminders and a draft for review.
+2. Check proposed follow-on documents against the effective agreement. Test an amendment changing the exercise window. Preserve the original, supersede stale reminders and flag a draft using the old date. If evidence is missing or contradictory, show why and withhold a definitive deadline. Do not send notices automatically.
+3. After the public read-only pilot, test separately authorized access to private records. A partner API returns effective terms, obligations, evidence references and revision IDs. MCP lets an authorized assistant answer the same questions and later propose a draft for approval. Partners can run their own reminders. Test identical answers across channels, stale revisions, revoked access and cross-account denial.
+
+**Commercial hypotheses** Retain Lease Builder (per document), Lease Checker (free diagnostic with optional paid review), Lease Vault and Lease Assistant (CLM Light subscription), LeaseForms Pro (portfolio subscription), LeaseForms MCP (standalone subscription with possible usage charges) and LeaseForms API (usage-based partner access). Validate demand and costs before setting prices or separate product tiers.
 
 ## Maintaining the roadmap
 

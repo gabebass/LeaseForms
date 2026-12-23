@@ -191,6 +191,8 @@ Report an eligible approved alternative that differs from a template default as 
 
 Reconcile returned Word files, including edits made outside LeaseForms. Verify identifiers, order, occurrences, expected language and actual text. Detect additions, deletions, replacements, moves and uncertain matches. Preserve unmapped material for review. Deterministic checks establish what changed. AI can explain significance. If a section cannot be reconciled, report incomplete coverage and never assert a clean comparison.
 
+**Undisclosed edits in negotiation.** Bind each outbound Word draft to its exact saved revision and digest. On return, reconstruct the starting text by reversing new tracked changes and accounting for documented decisions on prior redlines and explicit field proposals. Compare against the saved outbound draft, including negotiated wording. Show unexplained differences by location with before and after text. If the baseline is missing or coverage is uncertain, report incomplete verification. Block finalization until discrepancies are resolved and verification succeeds. Bind approvals to the exact reviewed revision and invalidate them on further edits.
+
 ## Required architecture
 
 ### R6. Four models developed together
@@ -232,6 +234,18 @@ Make a single approved provision usable independently of a full transaction. Exp
 Public inspection of published provisions and their history remains available without purchase. Metered automation, hosted tools and private libraries can have separate entitlements. Enforce account and organization isolation, minimum permissions, explicit sharing, revocation, usage controls and auditability. Review retention, confidentiality and provider handling before accepting client documents externally. No unrestricted database access for host agents.
 
 Database operations must preserve full table privileges for `postgres` on existing and future application tables. When roles or schemas change, review each table creator and schema pair using the [PostgreSQL table privilege checklist](leaseforms-standard.md#postgresql-table-privileges).
+
+## Commercial leasing integrations and CLM Light
+
+**Standalone commercial offerings.** Sell LeaseForms MCP directly to professionals using AI assistants and LeaseForms API to partners embedding leasing capabilities in software. Customers can purchase either independently, without a paid website plan or a subscription to the other offering. Both use the same versioned operations and approved content. Manage access and usage separately for each offering. Any future bundle must explicitly grant access, and private agreement permissions still apply. Preserve free public inspection of published provisions and history.
+
+LeaseForms provides the legal document and contractual relationship layer that property management platforms can integrate. Keep the published Standard at the center. Partners can own property operations, accounting, collections and work orders. LeaseForms need not become a property management suite.
+
+**Product direction.** Offer standalone Lease Checker through Compare. Explore a lightweight contract management workspace (CLM Light) for signed commercial leases, amendments, obligations and related drafts. Make the same underlying information usable by partners without requiring their users to adopt the website.
+
+**Proposed design.** Distinguish a draft from a confirmed executed copy. Retain each source revision, effective dates and evidence for its terms. Resolve terms as of the proposed action date. Surface missing amendments, uncertain matches and conflicting evidence for human review. A published library update cannot rewrite the agreement. Keep private lease access separate from public clause retrieval.
+
+See the [roadmap](distribution.md#lease-checker-and-clm-light) for pilot criteria and commercial hypotheses.
 
 ## Retained scope and open decisions
 
