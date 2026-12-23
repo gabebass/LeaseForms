@@ -38,6 +38,9 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
   const call = data => db.transaction(tx => administer(tx, { grant, actor: "account:" + owner, ...data }));
   assert.equal((await call({action:"list", actor:"account:"+other})).status, 403);
   assert.equal((await call({action:"list", grant:"invalid"})).status, 403);
+  const layoutSubjects=(await call({action:"fields"})).data.fields.versions;
+  const cleaning=layoutSubjects.find(v=>v.id==="Party Responsible for Janitorial Services");
+  assert.deepEqual(cleaning.subjects.map(s=>s.topic),["Janitorial Services","Pest Control"]);
   const original = await clauseResponse(db, "/catalog");
   const before = await clauseResponse(db, "/clauses");
   for (const group of original) {
@@ -59,7 +62,15 @@ test("owner-only drafting, exact approval, audit, and pinned assembly", async t 
       assert.equal((await call(request)).status,409);
       const catalog = await clauseResponse(db, "/catalog");
       const result = catalog.find(g => g.slug === group.slug).versions;
-      assert.equal(result[0].id,published.data.id);
+      const revision=result.find(r=>r.id===published.data.id);
+      assert.equal(revision.status,"approved");
+      assert.equal(revision.assemblyRoot,v.assemblyRoot);
+      if(v.retired){
+        assert.equal(revision.retired,true);
+        assert.equal(revision.current,false);
+        assert.equal(result[0].current,true);
+        assert.ok(!result[0].retired);
+      }else assert.equal(result[0].id,published.data.id);
       assert.equal(result[0].status,"approved");
       assert.equal(result.find(r => r.id===v.id).text,v.text);
     }

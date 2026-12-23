@@ -1,3 +1,5 @@
+import {templateFamilies} from "./taxonomy.mjs";
+
 export async function publicTemplates(db){
   const {rows}=await db.query(`SELECT code,revision,name,description,status FROM document_templates
     WHERE status IN ('available','planned') ORDER BY position,name,code`);
@@ -29,5 +31,5 @@ export async function templateAdmin(db,{op,template},owner){
   }else if(op!=="list")return invalid;
   const {rows}=await db.query(`SELECT code,revision,name,description,position,status,workflow,changed_at AS changed
     FROM document_template_versions ORDER BY code,revision DESC`);
-  return {status:200,data:{versions:rows}};
+  return {status:200,data:{versions:rows.map(v=>({...v,families:templateFamilies(v.code)}))}};
 }

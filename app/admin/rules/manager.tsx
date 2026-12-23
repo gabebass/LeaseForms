@@ -3,10 +3,10 @@
 import {useEffect,useState,useTransition} from "react";
 import {mayLeave,protectDraft} from "../../draft-guard";
 import {manageRules} from "../actions";
-import type {Conditions,Definition,RuleRegistry,Value,Version} from "./types";
+import type {Conditions,Definition,RuleRegistry,Scope,Value,Version} from "./types";
 
 const title=(id:string)=>id.split("@")[0].split(".").at(-1)!.replaceAll("-"," ").replace(/^./,s=>s.toUpperCase());
-const label=(key:string)=>key.replace(/[A-Z]/g,x=>" "+x.toLowerCase()).replace(/^./,s=>s.toUpperCase());
+const label=(key:string)=>/[ ._-]/.test(key)?key:key.replace(/[A-Z]/g,x=>" "+x.toLowerCase()).replace(/^./,s=>s.toUpperCase());
 const display=(v:Value)=>v===null?"No value":v===""?"Empty":v===true?"Yes":v===false?"No":String(v);
 const describe=(obj:Conditions|null)=>obj===null?"Always flag for review":Object.entries(obj)
   .map(([key,v])=>label(key)+" = "+(Array.isArray(v)?v:[v]).map(display).join(" or ")).join(" and ");
@@ -35,15 +35,15 @@ function Criteria({name,value,fields,change}:{name:string;value:Conditions;field
           {spec.map(x=><option key={JSON.stringify(x)} value={JSON.stringify(x)}>{display(x)}</option>)}
         </select>:spec==="count"?<input aria-label={label(key)+" count"} type="number" min={0} step={1}
           value={String(v)} onChange={e=>set(e.target.value===""?"":Number(e.target.value))}/>:
-          <input aria-label={label(key)+" value"} placeholder={spec==="version"?"Version IDs, comma separated":"Blank for no pool"}
+          <input aria-label={label(key)+" value"} type={spec==="date"?"date":"text"} placeholder={spec==="text"||spec==="date"?"Exact value":spec==="version"?"Version IDs, comma separated":"Blank for no pool"}
             value={Array.isArray(v)?v.join(","):String(v??"")} onChange={e=>{
               const text=e.target.value;
-              set(spec==="pool"?(text||null):text.includes(",")?text.split(",").map(s=>s.trim()):text);
+              set(spec==="text"||spec==="date"?text:spec==="pool"?(text||null):text.includes(",")?text.split(",").map(s=>s.trim()):text);
             }}/>}
         <button type="button" disabled={Object.keys(value).length===1} onClick={()=>change(omit())}>Remove</button>
       </div>;
     })}
-    {name==="Applies when" && "recoveryId" in value && <small>Separate alternative version IDs with commas.</small>}
+    {name==="Applies when" && fields.recoveryId==="version" && "recoveryId" in value && <small>Separate alternative version IDs with commas.</small>}
     <select aria-label={"Add condition to "+name} value="" onChange={e=>{
       const k=e.target.value;if(k)change({...value,[k]:initial(k)});
     }}><option value="">+ Add condition</option>{keys.filter(k=>!(k in value)).map(k=>
@@ -62,7 +62,11 @@ function Summary({definition,prior}:{definition:Definition;prior?:Definition}){
 
 export default function Manager({initial}:{initial:RuleRegistry}){
   const [data,update]=useState(initial);
-  const [root,choose]=useState(initial.drafts[0]?.root??initial.versions[0].assemblyRoot);
+  const [root,choose]=useState(initial.drafts[0]?.root??initial.versions[0]?.assemblyRoot??"");
+  const [family,setFamily]=useState("");
+  const [topic,setTopic]=useState("");
+  const [location,move]=useState<Scope|null>(null);
+  const [creating,create]=useState(false);
   const [filter,search]=useState("");
   const [status,notify]=useState("");
   const [busy,start]=useTransition();
@@ -70,14 +74,45 @@ export default function Manager({initial}:{initial:RuleRegistry}){
   const [review,show]=useState(false);
   const current=new Map<string,Version>();
   for(const v of data.versions)current.set(v.assemblyRoot,v);
-  const base=current.get(root)!;
-  const history=data.versions.filter(v=>v.assemblyRoot===root).reverse();
   const draft=data.drafts.find(d=>d.root===root);
-  const saved=draft?.definition??base.definition;
+  const base=current.get(root);
+  const library=root.startsWith("leaseforms.rule.library.");
+  const priorScope=draft?.scope??base?.scope;
+  // Display current family labels without rewriting signed scope metadata.
+  const canonical=(id:string,name:string)=>data.subjects?.[id]?.family??data.familyAliases?.[name]??name;
+  const scope=location??(priorScope&&{...priorScope,family:canonical(root,priorScope.family)});
+  const fields=library?Object.fromEntries(Object.entries(data.elements).map(([k,v])=>[k,v.spec])):data.fields;
+  const history=data.versions.filter(v=>v.assemblyRoot===root).reverse();
+  const empty:Definition={when:{},require:null,severity:"review",message:""};
+  const saved=draft?.definition??base?.definition??empty;
   const value=edits??saved;
-  const dirty=JSON.stringify(value)!==JSON.stringify(saved);
+  const dirty=creating||JSON.stringify(value)!==JSON.stringify(saved)||!!location;
   const patch=(next:Partial<Definition>)=>{notify("");edit({...value,...next});};
-  const visible=[...current.values()].filter(v=>(title(v.id)+" "+v.definition.message).toLowerCase().includes(filter.trim().toLowerCase()));
+  const entries=[...current.keys(),...data.drafts.filter(d=>!current.has(d.root)).map(d=>d.root)].map(id=>{
+    const v=current.get(id), d=data.drafts.find(item=>item.root===id);
+    const meta=d?.scope??v!.scope;
+    return {id,...meta,family:canonical(id,meta.family),name:meta.name??title(id),v,d,definition:d?.definition??v!.definition};
+  }).sort((a,b)=>a.family.localeCompare(b.family)||a.topic.localeCompare(b.topic)||a.name.localeCompare(b.name));
+  const topicsFor=(name:string)=>[...new Set([
+    ...(data.topicsByFamily?.[name]??[]),...entries.filter(e=>!name||e.family===name).map(e=>e.topic)
+  ])].sort();
+  const topics=topicsFor(family);
+  const visible=entries.filter(e=>(!family||e.family===family)&&(!topic||e.topic===topic)&&
+    [e.name,e.id,e.family,e.topic,...rows(e.definition)].join(" ").toLowerCase().includes(filter.trim().toLowerCase()));
+  const selected=visible.some(e=>e.id===root);
+  const firstVisible=visible[0]?.id;
+  function open(id:string){
+    if(busy||!mayLeave())return;
+    choose(id||"leaseforms.rule.library."+crypto.randomUUID()+"@1");create(!id);edit(null);show(false);notify("");
+    move(id?null:{family:family||entries.find(e=>e.topic===topic)?.family||data.families[0],topic,name:""});
+    if(window.matchMedia("(max-width:760px)").matches)
+      requestAnimationFrame(()=>document.querySelector(".rule-library section")?.scrollIntoView());
+  }
+  useEffect(()=>{
+    if(!selected&&!dirty&&!busy&&firstVisible){
+      choose(firstVisible);show(false);notify("");edit(null);
+    }
+  },[selected,dirty,busy,firstVisible]);
   useEffect(()=>{
     if(dirty||busy)return protectDraft(e=>{e.preventDefault();e.returnValue=true;});
   },[dirty,busy]);
@@ -87,61 +122,89 @@ export default function Manager({initial}:{initial:RuleRegistry}){
     notify("");
     start(async()=>{
       try{
-        const result=await manageRules({action:"rules",op,baseId:base.id,baseHash:base.sha256,
+        const result=await manageRules({action:"rules",op,baseId:base?.id??"",baseHash:base?.sha256??"",
+          ...(library?{library,root,scope:op==="approve"?draft?.scope:scope&&{...scope,name:scope.name?.trim(),topic:scope.topic.trim()}}:{}),
           revision:draft?.revision??null,definition:value});
         if("error" in result){notify(result.error);return;}
-        update(result.data);edit(null);show(op==="save");
+        update(result.data);edit(null);move(null);create(false);show(op==="save");
+        if(op==="discard"&&!base)choose(result.data.versions[0]?.assemblyRoot??"");
+        if(library){setFamily(scope?.family??"");setTopic("");search("");}
         notify(op==="save"?"Draft saved. Review the changes before publishing.":op==="approve"?
-          "Published version "+(base.number+1)+". Existing lease pins are preserved.":"Draft discarded.");
+          "Published version "+((base?.number??0)+1)+(library?" in the library.":". Existing lease pins are preserved."):"Draft discarded.");
       }catch{notify("Could not verify the result. Refresh before retrying.");}
     });
   }
   return <main className="shell lf-templates rule-library">
     <h1>Rule Library</h1>
-    <p>Maintenance and Repairs · HVAC · {current.size} rules · {data.drafts.length} drafts</p>
+    <p>{data.families.length} families · {current.size} published rules · {data.drafts.length} drafts</p>
     <div className="template-workspace">
-      <aside aria-label="HVAC rules">
-        <input type="search" aria-label="Search rules" placeholder="Search HVAC rules" value={filter} onChange={e=>search(e.target.value)}/>
-        {!visible.length&&<p>No matching rules.</p>}
-        {visible.map(v=><button key={v.id} disabled={busy} aria-pressed={root===v.assemblyRoot} onClick={()=>{
-          if(root===v.assemblyRoot||!mayLeave())return;
-          choose(v.assemblyRoot);edit(null);show(false);notify("");
-        }}>{title(v.id)}<small>v{v.number} · {v.definition.severity==="block"?"Blocks release":"Review"}
-          {data.drafts.some(d=>d.root===v.assemblyRoot)?" · Draft":""}</small></button>)}
+      <aside aria-label="Rule browser">
+        <button className="primary" disabled={busy||!Object.keys(data.elements).length} onClick={()=>open("")}>+ New rule</button>
+        {!Object.keys(data.elements).length&&<small>Publish transaction elements to create rules.</small>}
+        <label>Family<select value={family} onChange={e=>{setFamily(e.target.value);setTopic("");}}>
+          <option value="">All families</option>{data.families.map(f=><option key={f}>{f}</option>)}</select></label>
+        <label>Topic<select value={topic} onChange={e=>setTopic(e.target.value)}>
+          <option value="">All topics</option>{topics.map(t=><option key={t}>{t}</option>)}</select></label>
+        <input type="search" aria-label="Search rules" placeholder="Search rules and conditions" value={filter} onChange={e=>search(e.target.value)}/>
+        <small>{visible.length} of {entries.length} rules</small>
+        {!visible.length&&<p>No matching rules. Create a rule or change the filters.</p>}
+        <div className="rule-list">{visible.map(e=><button key={e.id} disabled={busy} aria-pressed={root===e.id} onClick={()=>{if(root!==e.id)open(e.id);}}>
+          {e.name}<small>{e.family} · {e.topic}</small><small>{e.v?"v"+e.v.number:"Unpublished"} · {e.definition.severity==="block"?"Block":"Review"}
+          {e.d?" · Draft":""}</small></button>)}</div>
       </aside>
-      <section className="paper" key={root}>
-        <h2>{title(root)}</h2><small>{base.id} · {draft?"Draft saved "+new Date(draft.savedAt).toISOString().slice(0,10):"Published"}</small>
+      {!selected&&!dirty&&!busy&&!visible.length&&<section className="paper"><h2>No matching rules</h2>
+        <p>Clear the search or start a rule in the selected family.</p>
+        <button onClick={()=>{setFamily("");setTopic("");search("");}}>Reset filters</button></section>}
+      {scope&&(selected||dirty||busy)&&<section className="paper" key={root}>
+        {!selected&&dirty&&!creating&&<p role="status">You are editing a rule outside the current filters.</p>}
+        <small>{scope.family} · {scope.topic||"New topic"}</small>
+        <h2>{creating?"New rule":scope.name??title(root)}</h2>
+        <small>{base?.id??"Unpublished"} · {draft?"Draft saved "+new Date(draft.savedAt).toISOString().slice(0,10):creating?"Unsaved":"Published"}</small>
+        {library&&<p>Library only. Publishing records this rule without running it during document assembly.</p>}
         <fieldset disabled={busy}>
-          {review&&draft?<><h3>Review draft against v{base.number}</h3>
-            <Summary definition={draft.definition} prior={base.definition}/>
-            <p>Approval publishes v{base.number+1} for new leases. Existing leases keep their pinned revisions.</p>
+          {review&&draft?<><h3>{base?"Review draft against v"+base.number:"Review first publication"}</h3>
+            {library&&<><p>{base&&JSON.stringify(base.scope)!==JSON.stringify(scope)&&<del>{base.scope.family} / {base.scope.topic} / {base.scope.name}</del>}{scope.family} / {scope.topic} / {scope.name}</p>
+            {Object.entries(draft.bindings??{}).map(([key,b])=><small key={key}>{key} · revision {b.revision}</small>)}</>}
+            <Summary definition={draft.definition} prior={base?.definition}/>
+            <p>Approval publishes v{(base?.number??0)+1}{library?" to the Rule Library.":" for new leases. Existing leases keep their pinned revisions."}</p>
             <div className="rule-buttons"><button className="primary" onClick={()=>submit("approve")}>Approve and publish</button>
               <button onClick={()=>show(false)}>Back to editor</button></div></>:<>
-            <Criteria name="Applies when" fields={data.fields} value={value.when} change={when=>patch({when})}/>
+            {library&&<>
+              <label>Rule family<select value={scope.family} onChange={e=>move({...scope,family:e.target.value,topic:""})}>
+                {data.families.map(f=><option key={f}>{f}</option>)}</select></label>
+              <label>Rule topic<select value={scope.topic} onChange={e=>move({...scope,topic:e.target.value})}>
+                <option value="">Select a topic</option>
+                {topicsFor(scope.family).map(t=><option key={t}>{t}</option>)}
+              </select></label>
+              <label>Rule name<input maxLength={100} value={scope.name??""} onChange={e=>move({...scope,name:e.target.value})}/></label>
+            </>}
+            <Criteria name="Applies when" fields={fields} value={value.when} change={when=>patch({when})}/>
             <label>Validation mode<select value={value.require===null?"always":"check"} onChange={e=>patch(e.target.value==="always"?
-              {require:null,severity:"review"}:{require:base.definition.require??{present:true}})}>
+              {require:null,severity:"review"}:{require:base?.definition.require??{}})}>
               <option value="check">Check required conditions</option><option value="always">Always request review when applicable</option>
             </select></label>
-            {value.require&&<Criteria name="Requires" fields={data.fields} value={value.require} change={require=>patch({require})}/>}
+            {value.require&&<Criteria name="Requires" fields={fields} value={value.require} change={require=>patch({require})}/>}
             <label>Outcome on failure<select disabled={!value.require} value={value.severity} onChange={e=>patch({severity:e.target.value as Definition["severity"]})}>
               <option value="block">Block final assembly</option><option value="review">Flag for review</option></select></label>
             <label>Message<textarea aria-label="Message" rows={3} maxLength={1200} value={value.message} onChange={e=>patch({message:e.target.value})}/></label>
             <div className="rule-buttons">
-              <button className="primary" disabled={!dirty||!value.message.trim()} onClick={()=>submit("save")}>Save draft</button>
-              {dirty&&<button onClick={()=>edit(null)}>Undo edits</button>}
+              <button className="primary" disabled={!dirty||!value.message.trim()||!Object.keys(value.when).length||!!value.require&&!Object.keys(value.require).length||library&&(!scope.name?.trim()||!scope.topic.trim())} onClick={()=>submit("save")}>Save draft</button>
+              {creating?<button onClick={()=>open(initial.versions[0].assemblyRoot)}>Cancel</button>:dirty&&<button onClick={()=>{edit(null);move(null);}}>Undo edits</button>}
               {draft&&<><button disabled={dirty} onClick={()=>show(true)}>Review draft</button>
                 <button disabled={dirty} onClick={()=>submit("discard")}>Discard draft</button></>}
             </div>
           </>}
         </fieldset>
         <p role="status">{busy?"Working…":status}</p>
-        <h3>Publication history</h3>
+        {base&&<h3>Publication history</h3>}
         {history.map(v=><details key={v.id}><summary>Version {v.number} · {new Date(v.publishedRevision).toISOString().slice(0,10)}
-          {v.number===base.number?" · Current":""}</summary>
+          {v.number===base?.number?" · Current":""}</summary>
+          {v.scope.name&&<small>{v.scope.family} · {v.scope.topic} · {v.scope.name}</small>}
+          {Object.entries(v.bindings??{}).map(([key,b])=><small key={key}>{key} · revision {b.revision}</small>)}
           <Summary definition={v.definition}/><small>{v.id} · {v.evidence}</small>
           {v.approver&&<small>Approved by {v.approver}</small>}<small>SHA-256 · {v.sha256}</small>
         </details>)}
-      </section>
+      </section>}
     </div>
   </main>;
 }

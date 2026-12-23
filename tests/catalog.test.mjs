@@ -48,3 +48,16 @@ test("titles stay distinct across families and versions share one heading", () =
   assert.equal(new Set(groups.map(g => g.title.trim().toLowerCase())).size,3);
   assert.equal(groups.find(g => g.slug === "a").versions.length,2);
 });
+
+test("only direct recovery C can be current, including after a historical branch edit", () => {
+  const base = "leaseforms.maintenance.direct-capital-recovery@";
+  const versions = [1,2,3,4,5,6].map(n => ({
+    id:base+n, status:"approved", text:"Example", publishedRevision:String(n),
+    assemblyRoot:base+(n===6 ? 1 : Math.min(n,3))
+  }));
+  const [group] = buildCatalog({"maintenance/test.json":{versions}}, {});
+  assert.deepEqual(group.versions.filter(v=>v.current).map(v=>v.number), ["5"]);
+  assert.deepEqual(group.versions.filter(v=>!v.retired).map(v=>v.number), ["5","4","3"]);
+  assert.equal(group.versions.length,6);
+  assert.equal(buildCatalog({"maintenance/test.json":{versions:versions.slice(0,2)}}, {})[0].versions.some(v=>v.current),false);
+});

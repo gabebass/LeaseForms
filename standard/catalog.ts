@@ -7,11 +7,11 @@ export type Version = {
   variation?: { program: unknown[]; visibility: import("./hotdocs.mjs").Visibility; fields: import("./hotdocs.mjs").SourceFields; defaults: Record<string,string> };
   sourceHash?: string;
   hotdocs?: { shared?: SharedPrompts; visibility: import("./hotdocs.mjs").Visibility; start: number; end: number; fields: import("./hotdocs.mjs").SourceFields; conditions: number };
-  assemblyRoot?: string; publishedAt?: string;
+  retired?: boolean; assemblyRoot?: string; publishedAt?: string;
   preview: string; previewBasis: string; alternatives: { label: string; text: string }[];
 };
 export type Variant = {
-  slug: string; family: string; familyId: string; title: string; description: string;
+  slug: string; family: string; familyId: string; topic?:string; topicId?:string; topics?: string[]; relatedTopics?:{family:string;familyId:string;topicId:string;topic:string}[]; title: string; description: string;
   explanation: string; versions: Version[];
 };
 

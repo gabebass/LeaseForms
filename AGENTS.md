@@ -18,7 +18,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## LeaseForms planning sources of truth
 
-Read both documents before planning or implementing product changes.
+At the start of every LeaseForms thread, read [the project handoff](PROJECT_STATUS.md), then the two planning documents below. Check the branch, working tree and latest commits before editing. Respect uncommitted work and reconcile newer evidence with the handoff.
+
+Update PROJECT_STATUS.md in the same change when priorities, decisions, verification results, deployments or next steps change. Keep it concise, distinguish local from deployed work and link to the detailed records. Never include credentials or private transaction data.
 
 - [Product requirements and architecture](docs/architecture.md) governs approved requirements, design principles and architectural decisions.
 - [Development roadmap](docs/distribution.md) governs priorities, implementation status and milestone acceptance criteria.

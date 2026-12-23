@@ -8,7 +8,7 @@ export type Group = {id:string; label:string; parent:string|null; fields:string[
 export type Model = {fields:Field[]; groups:Group[]};
 export type FieldLibrary = {
   layout:string; fingerprint:string; published:Model;
-  versions:(Field & {revision:number; uses:string[]; label:string; help:string})[];
+  versions:(Field & {revision:number; uses:string[]; subjects?:{family:string;topic:string;topicId:string}[]; label:string; help:string})[];
   draft:{model:Model; token:string; saved:string; base:string}|null;
   history:{layout:string; published:string; kinds:Record<string,ElementKind>|null; sources:Record<string,Source>; inclusion:Record<string,"always"|"never">}[];
 };

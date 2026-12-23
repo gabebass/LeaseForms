@@ -52,6 +52,9 @@ export default function Manager({initial}:{initial:Version[]}){
       {selected===null?<section className="paper"><h2>Manage document types</h2>
         <p>Select a template to edit its listing or view earlier versions. Add a template to reserve a new document type.</p></section>:
         <section className="paper"><h2>{original?"Edit template":"New template"}</h2>
+          {!!original?.families?.length&&<details><summary>Related families ({original.families.length})</summary>
+            {original.families.map(f=><p key={f.id}><strong>{f.name}</strong><br/>{f.topics.map(t=>t.name).join(", ")}</p>)}
+          </details>}
           <form onSubmit={save}><fieldset disabled={busy}>
             <label>Template name<input required maxLength={120} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label>
             <label>Template ID<input required readOnly={!!original} pattern="[a-z][a-z0-9\-]{0,63}" maxLength={64} value={draft.code}

@@ -206,6 +206,8 @@ export default function Manager({initial, field, group, initialTab, revision}:{
         <div className="reader-tools"><span>Layout {library.layout}</span><span>{dirty?"Layout edits":draft?"Layout draft":"Published layout"}</span></div>
         {refreshError&&<p role="alert">Publication succeeded. Reload before further edits to see the current versions.</p>}
         <h2>{adding?newItem:review?"Elements and groups":editingField?f.id:g.label}</h2>
+        {!adding&&!review&&editingField&&current?.subjects?.map(s=>
+          <small key={s.topicId}>{s.family} · {s.topic}</small>)}
         {editingField&&!adding&&!review&&<>
           <p className="group-path">{path(groups,home(f.id))} {row.fieldRevision?" / Element v"+row.fieldRevision:" / New element"}</p>
           <div className="edit-tabs" role="group" aria-label="Element editor">

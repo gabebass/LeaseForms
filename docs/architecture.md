@@ -4,6 +4,49 @@ Planning baseline • 19 December 2026 • Intake implementation reviewed at `eb
 
 This is the master planning document. Use the [development roadmap](distribution.md) for delivery order and acceptance tests, [Standard operations](leaseforms-standard.md) for the deployed library, and [crelease](crelease/README.md) for source evidence and the early schema. This document records product decisions. It grants no approval to publish legal language.
 
+## Library completion and selection policy
+
+Complete library items for all families before document generation. For direct capital reimbursement, offer only C (GAAP useful life through effective renewals and extensions, root `direct-capital-recovery@3`). Retire A and B (roots @1 and @2) from active selection while retaining their publication evidence. Expense pool decisions remain independent. See the [maintenance inventory](crelease/maintenance-inventory.md).
+
+### Family classification
+
+The [shared taxonomy](../cloud/feedback/taxonomy.json) defines 22 families and 108 topics. The [catalog resolver](../cloud/feedback/taxonomy.mjs) uses stable family IDs and family-qualified topic IDs. Keep IDs stable when labels change. Maintain one primary topic per clause and use related topics for additional discovery. SQL remains authoritative for wording, approvals and revision history.
+
+| Library | Association |
+|---|---|
+| Clause | Resolve the existing clause stem, including legacy R107 identifiers. All revisions retain the same subject. Search also covers related topics. |
+| Transaction Element | Derive subjects from each field revision’s clause uses. Preserve interview order and existing field keys. Unbound elements need review. |
+| Rule | Use the shared family and topic choices for new rules. Preserve stored scopes and approvals. Legacy aliases support discovery, but review ambiguous old scopes individually. |
+| Template | Display associated subject coverage independently of inclusion and document order. Keep legal descriptions, parking, work and other exhibits attached to their substantive topics. |
+
+Property coverage belongs to Insurance, Indemnity and Liability. Its premium allocation also appears under Operating Expenses and Recoveries. The attorney representation and conflict waiver belongs to General Provisions. Construction liens belong with improvements and title encumbrances with financing. Keep the combined compliance and property rules clause discoverable under both topics.
+
+Maintenance, Repairs and Services covers physical upkeep and includes separate Janitorial Services and Pest Control topics. Utilities and Telecommunications covers supply, charges and interruptions. Use these family labels across the clause catalog and Rule Library. Preserve original source headings, field keys, clause identities and published history.
+
+**Options and Preferential Rights** groups Renewal and Extension, Purchase and First Refusal under `leaseforms.options-and-preferential-rights`. Keep each right independently identifiable and preserve the underlying clause IDs, elections and approved text. Termination following default or casualty stays with Defaults, Remedies and Dispute Resolution or Casualty and Condemnation, respectively.
+
+### Consolidated family assignments
+
+- **Rent, Payments and Deposits** includes Deposit Terms. Keep deposit amounts and return obligations distinct from rent.
+- **Defaults, Remedies and Dispute Resolution** includes Jury Trial Waiver. This grouping creates no default prerequisite.
+- **Parties and Agreement** includes separate Landlord Signatures and Tenant Signatures topics, independent of signature placement.
+- **General Provisions** includes Document Preparation, Representation and Conflicts, and Counterparts as separate topics.
+- **Surrender and Holding Over** remains independent of Lease Term and Possession with related clause links.
+
+Preserve published IDs and scope metadata. Map legacy rule names for discovery. Leave ambiguous combined rules for explicit review. Carry progress through one-to-one moves and retain evidence on split topics with owner review pending.
+
+### Library Development
+
+Use one review cycle per family across all four libraries. Within a topic identify each provision, its distinct commercial alternatives, revisions of each alternative, variable parameters and deal elections. Preserve the original source anchors and approval evidence. Review fixed obligations even when no interview question is needed. Identify each obligation's actor, scope, trigger, timing and exceptions.
+
+The [owner dashboard](../app/admin/development/page.tsx) reads the common taxonomy and stores one independent stage per topic and library. Roll up topics into families. A topic closes only when each library is complete or explicitly excluded with evidence and no decision remains open. Show exclusions separately in topic detail. Link counts measure discovery, never approval, applicability or testing. Keep primary clause assignments distinct from related references. Count progress once per topic, regardless of how many versions exist.
+
+Track review notes, outstanding decisions and edit revisions in SQL under the owner grant. Reject stale updates. These records do not publish content, alter approvals or activate rules. Until provision identities are complete, topic sign-off is a manual assessment of all provisions in the topic. Revisit it when source records change. Preserve review records through any future taxonomy consolidation by explicitly mapping old topic IDs before rollout.
+
+### Rule Library organization
+
+Manage named rules by clause family and topic. Select transaction elements from the published layout and retain their revisions with the approved rule. Keep editorial approval separate from activation in a particular workflow. Existing HVAC checks retain their native inputs and execution path.
+
 ## Project Overview
 
 LeaseForms is a published commercial leasing standard, supported by software that enables people, AI agents and other software platforms to create, negotiate, verify and manage commercial leasing agreements.
@@ -232,7 +275,7 @@ PostgreSQL is authoritative for rule definitions and publication history. The ow
 
 The contract linker is a shared application service that evaluates the pinned Rule Library against the selected provision versions and confirmed transaction elements. Each provision declares the terms it supplies and requires. Resolve definitions, companion provisions, conditional inputs, exclusions and precedence within the relevant scope, including equipment, party and period. Recheck affected dependencies after each election change and validate the complete composition before final assembly.
 
-Block final assembly for unmet mandatory dependencies or explicit incompatibilities. Flag possible overlaps for human review. Distinguish unanswered questions from permitted, intentional omissions. Explain each finding with the affected provision occurrences, inputs and rule version. Retain results and reviewed exceptions in the revision's assembly manifest. Use Maintenance and Repairs for the [Rule Library pilot](distribution.md#4-implement-the-rule-library).
+Block final assembly for unmet mandatory dependencies or explicit incompatibilities. Flag possible overlaps for human review. Distinguish unanswered questions from permitted, intentional omissions. Explain each finding with the affected provision occurrences, inputs and rule version. Retain results and reviewed exceptions in the revision's assembly manifest. Use Maintenance, Repairs and Services for the [Rule Library pilot](distribution.md#4-implement-the-rule-library).
 
 ### R7. One engine across channels
 

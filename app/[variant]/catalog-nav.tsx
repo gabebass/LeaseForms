@@ -22,11 +22,12 @@ export default function Catalog({ variants, viewer, available }: Props) {
   const search = useRef<HTMLInputElement>(null);
   const families = [...new Set(variants.map(v => v.family))];
   const indexed = useMemo(() => variants.map(v => ({
-    item: v, search: [v.title, v.family, v.description, ...v.versions.flatMap(x => [x.id, x.text])].join(" ").toLowerCase(),
+    item: v, search: [v.title, v.family, ...(v.topics??[]), ...(v.relatedTopics??[]).flatMap(t=>[t.family,t.topic]), v.description, ...v.versions.flatMap(x => [x.id, x.text])].join(" ").toLowerCase(),
   })), [variants]);
   const words = query.toLowerCase().trim().split(/\s+/);
   const results = indexed.filter(x => words.every(word => x.search.includes(word))).map(x => x.item);
-  const visible = results.filter(v => !family || v.family === family);
+  const matchesFamily=(v:Variant,name:string)=>v.family===name||v.relatedTopics?.some(t=>t.family===name);
+  const visible = results.filter(v => !family || matchesFamily(v,family));
   const versionCount = visible.reduce((n,v) => n + v.versions.length, 0);
   const position = visible.findIndex(v => v.slug === current?.slug);
   const incoming=params.get("q")??"";
@@ -69,12 +70,12 @@ export default function Catalog({ variants, viewer, available }: Props) {
           </label>
           <select className="family-select" aria-label="Clause family" value={family} onChange={e => setFamily(e.target.value)}>
             {["", ...families].map(f => <option key={f} value={f}>
-              {f || "All clauses"} ({f ? results.filter(v => v.family === f).length : results.length})
+              {f || "All clauses"} ({f ? results.filter(v => matchesFamily(v,f)).length : results.length})
             </option>)}
           </select>
           <nav aria-label="Filter by family" className="family-filters">
             {["", ...families].map(f => <button type="button" key={f} aria-pressed={family === f} onClick={() => setFamily(f)}>
-              {f || "All clauses"}<span>{f ? results.filter(v => v.family === f).length : results.length}</span>
+              {f || "All clauses"}<span>{f ? results.filter(v => matchesFamily(v,f)).length : results.length}</span>
             </button>)}
           </nav>
           {current && <nav className="library-list" aria-label="Clauses">

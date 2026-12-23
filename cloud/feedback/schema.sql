@@ -431,6 +431,33 @@ CREATE OR REPLACE FUNCTION protect_rule_publications() RETURNS trigger LANGUAGE 
 BEGIN
   RAISE EXCEPTION 'Published rule revisions cannot be changed';
 END $$;
+-- Owner-authored catalog rules are separate from the executable HVAC snapshot.
+-- Revision zero is the working draft. Positive revisions are immutable.
+CREATE TABLE IF NOT EXISTS standard_library_rules (
+  root text NOT NULL,
+  number integer NOT NULL CHECK(number >= 0),
+  base_number integer NOT NULL CHECK(base_number >= 0),
+  scope jsonb NOT NULL,
+  definition jsonb NOT NULL,
+  bindings jsonb NOT NULL,
+  sha256 text NOT NULL,
+  revision uuid NOT NULL,
+  actor uuid NOT NULL REFERENCES standard_accounts(id),
+  recorded_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  PRIMARY KEY(root,number),
+  CHECK(number=0 OR number=base_number+1)
+);
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT FROM pg_trigger WHERE tgrelid='standard_library_rules'::regclass AND tgname='immutable_library_rule') THEN
+    CREATE TRIGGER immutable_library_rule BEFORE UPDATE OR DELETE ON standard_library_rules
+      FOR EACH ROW WHEN (OLD.number > 0) EXECUTE FUNCTION protect_rule_publications();
+  END IF;
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname='postgres') THEN
+    GRANT ALL PRIVILEGES ON TABLE standard_library_rules TO postgres;
+  END IF;
+END $$;
+
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT FROM pg_trigger WHERE tgrelid='standard_rule_versions'::regclass AND tgname='immutable_rule') THEN
@@ -475,3 +502,38 @@ BEGIN
     RAISE EXCEPTION 'Missing postgres access to the Rule Library';
   END IF;
 END $$;
+
+-- Editorial progress is independent of legal approvals and publication.
+CREATE TABLE IF NOT EXISTS standard_topic_progress (
+  topic text PRIMARY KEY,
+  revision integer NOT NULL CHECK(revision>0),
+  stages jsonb NOT NULL,
+  evidence text NOT NULL,
+  decision text NOT NULL,
+  editor uuid NOT NULL REFERENCES standard_accounts(id),
+  updated_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+DO $$
+BEGIN
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname='postgres') THEN
+    GRANT ALL PRIVILEGES ON TABLE standard_topic_progress TO postgres;
+  END IF;
+END $$;
+
+-- Carry owner tracking forward once per destination without replacing later edits.
+-- Source rows remain available for audit. Split decisions require independent review.
+INSERT INTO standard_topic_progress(topic,revision,stages,evidence,decision,editor,updated_at)
+SELECT m.destination, p.revision,
+  CASE WHEN m.split THEN '["Owner review","Owner review","Owner review","Owner review"]'::jsonb ELSE p.stages END,
+  p.evidence, CASE WHEN m.split AND p.decision='' THEN 'Review the prior combined topic for this separate provision.' ELSE p.decision END,
+  p.editor,p.updated_at
+FROM standard_topic_progress p JOIN (VALUES
+  ('leaseforms.security-deposit.deposit-terms','leaseforms.rent.deposit-terms',false),
+  ('leaseforms.disputes.jury-trial-waiver','leaseforms.defaults.jury-trial-waiver',false),
+  ('leaseforms.execution.counterparts','leaseforms.general.counterparts',false),
+  ('leaseforms.execution.signatures','leaseforms.parties.landlord-signatures',true),
+  ('leaseforms.execution.signatures','leaseforms.parties.tenant-signatures',true),
+  ('leaseforms.execution.preparer-and-representation','leaseforms.general.document-preparation',true),
+  ('leaseforms.execution.preparer-and-representation','leaseforms.general.representation-and-conflicts',true)
+) AS m(source,destination,split) ON p.topic=m.source
+ON CONFLICT(topic) DO NOTHING;

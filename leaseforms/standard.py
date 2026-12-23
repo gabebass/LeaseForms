@@ -16,7 +16,7 @@ def words(text):
 def summary(group, version):
     slug = group['slug']
     return dict(slug=slug, title=group['title'], family=group['family'], version_id=version['id'],
-                assembly_root=version['assemblyRoot'], status='approved',
+                assembly_root=version['assemblyRoot'], status='approved', retired=version.get('retired', False),
                 url=f"https://leaseforms.vercel.app/{quote(slug)}?v={quote(version['number'])}")
 
 
@@ -114,8 +114,10 @@ class Standard:
             if not approved:
                 continue
             group = {**item, 'versions': approved}
-            self.groups.append(group)
-            self.entries[group['slug']] = group, approved[0]
+            active = [v for v in approved if not v.get('retired')]
+            if active:
+                self.groups.append(group)
+                self.entries[group['slug']] = group, active[0]
             for version in approved:
                 self.entries[version['id']] = group, version
 
@@ -145,7 +147,8 @@ class Standard:
             # Search the latest approved publication of each assembly alternative.
             alternatives = {}
             for v in g['versions']:
-                alternatives.setdefault(v['assemblyRoot'], v)
+                if not v.get('retired'):
+                    alternatives.setdefault(v['assemblyRoot'], v)
             best = max(alternatives.values(), key=score)
             rank = score(best)
             if rank[0]:
@@ -166,6 +169,8 @@ class Standard:
         visible = {q['id'] for q in questions}
         roots = {}
         for entry in g['versions']:
+            if entry.get('retired'):
+                continue
             root = entry['assemblyRoot']
             option = roots.setdefault(root, dict(latest=summary(g, entry), approved_ids=[]))
             option['approved_ids'].append(entry['id'])
@@ -194,7 +199,7 @@ class Standard:
         for other in self.groups:
             if g is other:
                 continue
-            candidate = other['versions'][0]
+            candidate = next(item for item in other['versions'] if not item.get('retired'))
             shared = sorted(fields(v).keys() & fields(candidate).keys())
             family = g['familyId'] == other['familyId']
             if family or shared:

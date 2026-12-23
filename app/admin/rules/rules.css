@@ -12,3 +12,15 @@
 .rule-library del{background:#fff0ed;color:#883e36}
 .rule-library ins{background:#e6f6ee;color:#16553b;text-decoration:none}
 @media(max-width:620px){.rule-library .condition{grid-template-columns:minmax(0,1fr) auto}.rule-library .condition>:first-child{grid-column:1/-1}}
+
+.rule-library aside,.rule-library .rule-list,.rule-library .condition>*{min-width:0}
+.rule-library aside label{margin:0}
+.rule-library .rule-list{display:grid;gap:8px;max-height:65vh;overflow:auto}
+.rule-library .rule-list button{min-width:0;overflow-wrap:anywhere}
+.rule-library section{scroll-margin-top:80px}
+.rule-library fieldset select{max-width:100%;min-width:0}
+.rule-library fieldset{overflow-wrap:anywhere}
+@media(max-width:760px){
+  .rule-library .template-workspace aside{max-height:none;overflow:visible}
+  .rule-library .rule-list{max-height:220px}
+}

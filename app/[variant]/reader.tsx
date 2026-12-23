@@ -9,7 +9,8 @@ import SourcePreview from "./source-preview";
 import WorkedExample from "./worked-example";
 import { BrowseLink, navigate } from "./navigation";
 
-const label = ({ number }: Version) => {
+const label = ({ number, retired }: Version) => {
+  if (retired) return "v" + number + " · Retired";
   if (number.startsWith("feature-")) return "Equipment · " + number.slice(8);
   if (number.startsWith("action-")) return "Duties · " + number.slice(7);
   return "v" + number;
@@ -44,6 +45,8 @@ export default function Reader({ collection, viewer, available }: {
   return <div className="detail">
     <div className="reader-heading">
       <h1>{collection.title}</h1>
+      {collection.topic&&<small>{collection.family} · {collection.topic}</small>}
+      {collection.relatedTopics?.map(t=><div key={t.topicId}><small>Also in {t.family} · {t.topic}</small></div>)}
       {collection.description && <p>{collection.description}</p>}
     </div>
     <section className="paper clause" aria-label="Clause reader">

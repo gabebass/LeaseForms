@@ -13,6 +13,17 @@ class StandardTests(unittest.TestCase):
                                  ('monthly', [version('secret', 'draft'), version('latest'), version('old')]),
                                  ('scheduled', [version('other')])]])
 
+    def test_retired_history_is_readable_but_not_offered(self):
+        rows = [dict(id=name, assemblyRoot=name, text=name, number=name,
+                     alternatives=[], status='approved', retired=name != 'current')
+                for name in ('initial', 'remaining', 'current')]
+        api = Standard([dict(slug='direct', title='Direct', family='maintenance',
+                             familyId='maintenance', versions=rows)])
+        self.assertTrue(api.get('initial')['retired'])
+        self.assertEqual(api.get('direct')['text'], 'current')
+        self.assertEqual(api.search('remaining')['total'], 0)
+        self.assertEqual([a['approved_ids'] for a in api.variations('direct')['alternatives']], [['current']])
+
     def test_drafts_invisible(self):
         for ref in ('secret', 'hidden', 'draft'):
             for fn in (self.api.get, self.api.variations, self.api.related):

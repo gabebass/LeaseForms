@@ -22,6 +22,7 @@ test("templates require owner access, preserve existing drafts and enforce curre
   const create=(template,templateRevision)=>leases(db,{owner:actor,operation:"create",template,templateRevision,title:"Sample"},async()=>({layout:"test"}));
   assert.equal((await administer(db,{actor,action:"templates",op:"list"})).status,403);
   const lease=(await edit()).data.versions.find(v=>v.code==="lease");
+  assert.equal(lease.families.length,22);
   const item={...lease,code:"retail",name:"Retail lease",position:1,revision:0};
   assert.equal((await edit({...item,workflow:null})).status,422);
   assert.equal((await edit({...item,name:"Commercial LEASE"})).status,422);

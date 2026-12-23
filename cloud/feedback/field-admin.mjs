@@ -1,3 +1,4 @@
+import {elementTopics} from "./taxonomy.mjs";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual as equal } from "node:util";
 import { digest } from "./clauses.mjs";
@@ -41,7 +42,7 @@ async function read(db) {
   if (Object.keys(sources).length) parts.push(sources);
   parts.push(kinds);
   const fingerprint = digest(JSON.stringify(parts));
-  return { latest, rows, library:{layout,history,published,versions,fingerprint,draft} };
+  return { latest, rows, library:{layout,history,published,versions:versions.map(v=>({...v,subjects:elementTopics(v.uses)})),fingerprint,draft} };
 }
 
 async function publish(db, state, model, owner) {

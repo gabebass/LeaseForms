@@ -77,6 +77,12 @@ Concurrent edits require reloading the saved draft. Approving a revision updates
 Discard draft removes only the unpublished copy. The publication log links each
 new version to its base, approver and reviewed draft revision.
 
+## Cross-family rule administration
+
+Apply the feedback schema and deploy the service before updating the owner UI. Verify the privileges below for `standard_library_rules`. The owner registry lists native HVAC rules alongside library-only rules. Select a family and a topic from the shared taxonomy. Conditions match published text, dates, choices or boolean values. The draft holds revision zero until approval appends an immutable numbered publication with its scope and field bindings. Recheck the scope, message and conditions before approving. A changed field binding requires the draft to be saved again.
+
+Verify that the owner can list families and published elements, and that the executable snapshot still contains only the native HVAC rules. Test publication with an isolated database. Library-only approvals do not activate document checks.
+
 ## PostgreSQL table privileges
 
 On Cloud SQL instance `leaseforms-standard`, connect to database `leaseforms_standard`.

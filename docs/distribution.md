@@ -12,13 +12,33 @@ When prioritizing work, ask which part of the [guiding principle](architecture.m
 
 ## Delivery priorities
 
-**Next milestone is to map Maintenance and Repairs.** Start with a reviewable inventory of legal issues, approved wording, alternatives and revisions. Resolve ambiguities with the owner before migrating identities or changing legal text. Use this family to prove the complete sequence below before expanding coverage.
+**Next milestone is to map Maintenance, Repairs and Services.** Start with a reviewable inventory of legal issues, approved wording, alternatives and revisions. Resolve ambiguities with the owner before migrating identities or changing legal text. Use this family to prove the complete sequence below before expanding coverage.
 
-Continue AI-assisted intake, Word delivery and the hosted read-only MCP pilot alongside the provision work. Test the same approved provision through each channel. A user must be able to retrieve and verify it independently of any template.
+**Library first.** Complete the Clause, Transaction Element, Rule and Template Library items across all families before resuming document generation. Apply steps 1-4 across families now, including template composition and coverage checks. Defer steps 5-6, document rendering, existing-document migration and replay work. Keep each provision independently reviewable.
+
+**Rule Library coverage — HVAC, cross-family editor and shared taxonomy deployed.** The [editor](../app/admin/rules/manager.tsx) supports family and topic filters, search and new named rules using published transaction elements. [SQL tests](../cloud/feedback/rules.test.mjs) cover approvals, history, changes across families and isolation from the 13 HVAC checks. An isolated browser test reached draft review for Rent / Renewals at 1280 and 375 pixels with simulated saves. New library rules support equality checks on individual fields. Scope-specific runtime evaluation, repeating records and signed-in production verification remain open.
+
+## Library Development work plan
+
+**First milestone.** Use [Library Development](../app/admin/development/page.tsx) to inventory Maintenance, Repairs and Services. Start with HVAC and finish outstanding recovery and service decisions. Review the remaining topics with shared expense and equipment dependencies. Record unresolved questions in the owner queue and clear them with a decision reference.
+
+**Per topic.** Inventory source text and fixed obligations. Separate independent provisions, alternatives and revisions. Propose balanced wording and meaningful alternatives. Map typed transaction elements, choices and evidence. Specify applicability, dependencies, exclusions, priority, calculations, triggers and review severity. Associate templates, placement, defaults and optional exhibits. Test allowed, conflicting, incomplete and exceptional scenarios independently of document generation. Obtain explicit substantive approvals before publication.
+
+**Completion gate.** Move each library through inventory, proposal, owner review, approval, validation and completion. Document exclusions. Check every provision for identity, approved text, revision lineage, questions, rules, template associations, scenario evidence and independent retrieval. Distinguish catalog-only rules from executable checks. No unresolved owner question may remain. Review all families for unmapped records and conflicting obligations before resuming assembly work.
+
+### Approved 22-family plan
+
+Use the [eight delivery waves](#7-extend-across-the-remaining-families) below as the single work order. The dashboard tracks 22 families, 108 topics and 432 topic-library reviews. Prioritize shared dependencies early.
+
+Review deposits under Rent, Payments and Deposits and jury trial waiver under Defaults, Remedies and Dispute Resolution. Keep Surrender and Holding Over independent. In wave 3 review each party’s signature separately. In wave 8 review document preparation, representation and conflicts, and counterparts separately. Confirm any split review records before marking the new topics complete.
+
+**Local verification.** [SQL integration tests](../cloud/feedback/development.test.mjs) check 22 families, 108 topics, four library associations, owner access, evidence, concurrent edits and persistent progress. The service and owner page are deployed. The production postgres privilege check for standard_topic_progress and the signed-in dashboard walkthrough remain unconfirmed. Provision-level metrics and automatic re-review on library revision are future work.
 
 ## Current implementation
 
-The local SQL fixture returned 143 clause groups, 154 versions and 46 displayed families. These counts include 44 R107 source families and two additional expense families. Counts describe the reviewed snapshot, not release criteria.
+**Shared taxonomy and dashboard deployed on 23 December 2026.** The [22-family map](../cloud/feedback/taxonomy.json) replaces the earlier source headings for navigation. All 30 former Miscellaneous groups and seven exhibit groups have subject assignments. The 108 topics measure classification coverage only. They do not indicate that all provisions or rules are complete. Production checks verified 22 families, 146 clause groups, all seven reassigned groups, 13 HVAC rule digests and the owner sign-in redirects. See [project status](../PROJECT_STATUS.md) for release details.
+
+The [catalog and rules tests](../cloud/feedback/rules.test.mjs), [field tests](../cloud/feedback/admin.test.mjs) and [template tests](../cloud/feedback/templates.test.mjs) check family coverage, field links, template associations and rule scope. Review unbound elements and custom template codes, legacy rule topics and any new clause IDs before release. Verify production navigation after deployment.
 
 | Workstream | Evidence in the repository | Remaining gap |
 | --- | --- | --- |
@@ -41,7 +61,13 @@ The earlier baseline review at `a945350` used local PostgreSQL, 65 Python tests,
 
 ## Provision-level delivery sequence and exit checks
 
-### 1. Map Maintenance and Repairs
+### 1. Map Maintenance, Repairs and Services
+
+**Family scope.** Include Janitorial Services and Pest Control as separate topics in this family. Review the shared responsibility election and the tenant rubbish duty together. Keep existing wording and election behavior until separate assignments are approved. See the [family inventory](crelease/maintenance-inventory.md).
+
+**Utilities and Telecommunications** remains a separate family for supply and charges, telecommunications, interruptions and sewerage. Map its four existing groups independently. Check the boundary with maintenance using electrical repairs versus utility charges. The former Building services and standalone Janitorial services and pest control labels are historical references only.
+
+**Owner review pending.** The [decision inventory](crelease/maintenance-inventory.md) maps the profiles and SQL publication chains. Verified 43 approved template digests and 13 released rule digests against published snapshots. Seven HVAC linker tests passed. Direct recovery C is the sole active alternative. A and B are historical in the deployed catalog. The local MCP client filters retired alternatives. No hosted MCP release was verified. Resolve pool recovery, service frequency and remaining scope questions before migrating identities.
 
 Inventory each provision, alternative, revision, current SQL ID, transaction element, applicable rule and existing code dependency. Reuse the [worked example](crelease/maintenance-worked-example.md) and [native profiles](../leaseforms/profiles). Mark imported wording, eligibility, potential defaults, gaps and unresolved editorial questions.
 
@@ -67,9 +93,9 @@ Adopt the [four shared libraries](architecture.md#platform-definitions-and-trans
 
 Move applicability, dependencies, eligibility, precedence, incompatibilities, suppression and calculations into approved, versioned rules. Record each result with its inputs and rule version. Keep optional template defaults and private preferences distinct from requirements.
 
-#### Contract linker pilot in Maintenance and Repairs
+#### Contract linker pilot in Maintenance, Repairs and Services
 
-**Production SQL and owner page deployed, 23 December 2026.** The [HVAC linker](../leaseforms/assembly/hvac_linker.py) runs after placement in per-feature Maintenance and Repairs assembly. The [SQL rule catalog](../cloud/feedback/rules.mjs) covers equipment scope, priority, filter and service elections, neglect, funding, recovery, pool exceptions, custom review and the receipt trigger in direct v5 and pool v4. Existing input and pool validators still apply. Inspect `hvacLinkage` for the evaluated inputs, affected occurrences and outcomes. Blocking findings stop final assembly.
+**Production SQL and owner page deployed, 23 December 2026.** The [HVAC linker](../leaseforms/assembly/hvac_linker.py) runs after placement in per-feature Maintenance, Repairs and Services assembly. The [SQL rule catalog](../cloud/feedback/rules.mjs) covers equipment scope, priority, filter and service elections, neglect, funding, recovery, pool exceptions, custom review and the receipt trigger in direct v5 and pool v4. Existing input and pool validators still apply. Inspect `hvacLinkage` for the evaluated inputs, affected occurrences and outcomes. Blocking findings stop final assembly.
 
 The versioned CLI saves rule IDs and definition digests in `leaseVersions.pins`. Rule roots appear in `selectedRuleRoots`, separate from the clause update screen. The [owner editor](../app/admin/rules/manager.tsx) at `/admin/rules` compares a saved draft with its published version. Approval appends a revision under the original root. The SQL service derives the timestamp, definition digest and owner evidence. Only published records participate. For an existing draft inspect `availableUpdates`, then use `--accept-version` with an exact offered ID and fresh output paths or supply a decision file. A pre-linker draft receives initial rule pins on its first linked assembly. Preserve its original manifest.
 
@@ -103,11 +129,36 @@ Compare two different valid compositions. Distinguish library history, transacti
 
 ### 7. Extend across the remaining families
 
-Repeat the inventory, identity mapping, element and rule review, manifest reconstruction and exception tests for each family. Prioritize dependencies shared with maintenance, including expense recovery. Track verified coverage and unresolved gaps by family.
+Apply the library review in this order. Resolve shared dependencies early. Track approval, transaction elements, rules, template coverage and open decisions separately for each family.
+
+| Wave | Families |
+|---|---|
+| 1. Property operations | Maintenance, Repairs and Services · Utilities and Telecommunications · Premises, Access and Common Areas |
+| 2. Economics | Operating Expenses and Recoveries · Rent, Payments and Deposits |
+| 3. Transaction foundations | Parties and Agreement · Lease Term and Possession · Condition, Improvements and Alterations |
+| 4. Occupancy | Property Use and Restrictions · Compliance and Regulatory Matters · Environmental Matters |
+| 5. Risk | Insurance, Indemnity and Liability · Casualty and Condemnation · Guaranties |
+| 6. Transfers and future rights | Assignment, Subletting and Transfers · Options and Preferential Rights · Financing and Lender Protections |
+| 7. Enforcement and exit | Defaults, Remedies and Dispute Resolution · Notices and Communications · Surrender and Holding Over |
+| 8. Final review | Brokerage · General Provisions |
+
+**Library exit per family.** Verify each primary and related topic, identify missing provisions, confirm alternatives and rules, check the transaction elements and template associations, and record owner decisions. Defer document generation and replay until the library phase is complete.
+
+**Options and Preferential Rights.** The catalog and Rule Library group the three existing rights as follows.
+
+| Topic | Existing clause ID | Review focus |
+|---|---|---|
+| Renewal and Extension | `leaseforms.extension` | Exercise window, notice and extension rent |
+| Purchase | `leaseforms.purchase-option` | Exercise conditions, purchase price and closing |
+| First Refusal | `leaseforms.first-refusal` | Triggering offer, matching terms and response deadline |
+
+Map the holder, obligated party, trigger, notice, expiration and transfer conditions for each right. Verify that selecting one right does not imply another. Review interactions between purchase and first refusal. Consider first offer, expansion, contraction, early termination and relocation separately as potential additions. Keep default and casualty termination in their originating families.
+
+After the library phase, repeat manifest reconstruction and exception tests for each family. Prioritize dependencies shared with maintenance, including expense recovery. Track verified coverage and unresolved gaps by family.
 
 **Exit per family** Demonstrate independent provision retrieval and verification, historical reconstruction and consistent results in each supported channel. Document unsupported cases.
 
-## Parallel workstreams
+## Deferred delivery workstreams
 
 ### AI-assisted intake and document delivery
 
@@ -179,7 +230,7 @@ Use CLE and real estate CE pilots to test comprehension of elections versus devi
 
 ## Lease Checker and CLM Light
 
-Keep Maintenance and Repairs as the next provision milestone. The [integration direction](architecture.md#commercial-leasing-integrations-and-clm-light) adds the following work. Sequencing and packaging are proposals. No implementation status changes.
+Keep Maintenance, Repairs and Services as the next provision milestone. The [integration direction](architecture.md#commercial-leasing-integrations-and-clm-light) adds the following work. Sequencing and packaging are proposals. No implementation status changes.
 
 ### Lease Checker acquisition pilot
 

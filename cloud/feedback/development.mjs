@@ -1,0 +1,70 @@
+import {taxonomy,elementTopics,templateFamilies,ruleSubject} from "./taxonomy.mjs";
+import {clauseResponse} from "./clauses.mjs";
+import {ruleAdmin} from "./rules.mjs";
+
+const subjects = new Set(taxonomy.flatMap(f=>f.topics.map(t=>f.id+"."+t.id)));
+const stages=["Not reviewed","Inventoried","Proposed","Owner review","Approved","Validated","Complete","Not applicable"];
+const fail=status=>({status,data:{error:status}});
+
+// The caller verifies the owner session and opens the transaction.
+export async function development(db,body,owner){
+  if(body.op==="save"){
+    const {topic,revision,progress,evidence,decision}=body;
+    if(!subjects.has(topic)||!Number.isSafeInteger(revision)||revision<0||
+      !Array.isArray(progress)||progress.length!==4||progress.some(s=>!stages.includes(s))||
+      typeof evidence!=="string"||evidence.length>3000||typeof decision!=="string"||decision.length>1000||
+      (progress.some(s=>stages.indexOf(s)>=5)&&!evidence.trim())||
+      (decision.trim()&&progress.every(s=>stages.indexOf(s)>=6)))return fail(422);
+    const args=[topic,JSON.stringify(progress),evidence.trim(),decision.trim(),owner];
+    const result=revision===0?await db.query(`INSERT INTO standard_topic_progress
+      (topic,stages,evidence,decision,editor,revision) VALUES($1,$2,$3,$4,$5,1)
+      ON CONFLICT DO NOTHING RETURNING topic`,args):
+      await db.query(`UPDATE standard_topic_progress SET stages=$2,evidence=$3,decision=$4,
+        editor=$5,revision=revision+1,updated_at=clock_timestamp()
+        WHERE topic=$1 AND revision=$6 RETURNING topic`,[...args,revision]);
+    if(!result.rows.length)return fail(409);
+  }else if(body.op!=="list")return fail(400);
+
+  const {rows}=await db.query("SELECT topic,revision,stages AS progress,evidence,decision,updated_at AS updated FROM standard_topic_progress");
+  const saved=new Map(rows.map(r=>[r.topic,r]));
+  const topics=new Map();
+  const families=taxonomy.map(f=>({id:f.id,name:f.name,topics:f.topics.map(t=>{
+    const id=f.id+"."+t.id;
+    const item={id,name:t.name,records:[[],[],[],[]],related:[],revision:0,
+      progress:Array(4).fill(stages[0]),evidence:"",decision:"",...saved.get(id)};
+    topics.set(id,item);
+    return item;
+  })}));
+  const gaps=[];
+  for(const group of await clauseResponse(db,"/catalog")){
+    const t=topics.get(group.topicId);
+    const entry={name:group.title,href:"/admin?clause="+encodeURIComponent(group.slug)};
+    if(t)t.records[0].push(entry);
+    else gaps.push("Clause · "+group.title);
+    for(const link of group.relatedTopics??[])topics.get(link.topicId)?.related.push(entry);
+  }
+  const fields=await db.query(`SELECT g.field_id, array_remove(array_agg(c.version_id),NULL) AS uses
+    FROM standard_grouped_fields g LEFT JOIN standard_clause_fields c
+    ON (g.field_id,g.field_revision)=(c.field_id,c.field_revision)
+    WHERE g.layout_id=coalesce((SELECT layout_id FROM standard_library_publications ORDER BY sequence_number DESC LIMIT 1),'lease@1')
+    AND g.field_id IS NOT NULL GROUP BY g.field_id ORDER BY g.field_id`);
+  for(const field of fields.rows){
+    const links=elementTopics(field.uses);
+    if(!links.length)gaps.push("Element · "+field.field_id);
+    for(const link of links)topics.get(link.topicId).records[1].push({name:field.field_id});
+  }
+  const registry=(await ruleAdmin(db,{op:"list"},owner)).data;
+  for(const rule of new Map(registry.versions.map(r=>[r.assemblyRoot,r])).values()){
+    const {family,topic,name}=rule.scope;
+    const f=families.find(f=>f.name===ruleSubject({family,topic}).family);
+    const t=f?.topics.find(t=>t.name===topic);
+    if(t)t.records[2].push({name:name??rule.id});
+    else gaps.push("Rule · "+rule.id);
+  }
+  for(const row of (await db.query("SELECT code,name,status FROM document_templates WHERE status <> 'hidden' ORDER BY name")).rows){
+    const refs=templateFamilies(row.code);
+    if(!refs.length)gaps.push("Template · "+row.name);
+    for(const f of refs)for(const t of f.topics)topics.get(t.id).records[3].push({name:row.name+" · "+row.status});
+  }
+  return {status:200,data:{families,stages,gaps}};
+}

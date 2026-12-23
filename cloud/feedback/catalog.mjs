@@ -1,6 +1,12 @@
 import { createHash } from "node:crypto";
+import {classification} from "./taxonomy.mjs";
 
-const families = { maintenance: "Maintenance & repairs", "common-area-costs": "Common area costs" };
+// Direct reimbursement A and B remain approved history, including any child revisions.
+const retiredRoots = new Set([
+  "leaseforms.maintenance.direct-capital-recovery@1",
+  "leaseforms.maintenance.direct-capital-recovery@2",
+]);
+
 const names = {
   "feature-priority": "Equipment priority", "feature-maintenance-and-repair": "Equipment maintenance and repair",
   "systems-tenant-multi": "Tenant systems · multi-tenant", "systems-tenant-single": "Tenant systems · single-tenant",
@@ -32,11 +38,12 @@ export function buildCatalog(libraries, notes) {
   const groups = new Map(), ids = new Set(), routes = new Set();
   for (const [file, library] of Object.entries(libraries)) {
     const folder = file.split(/[\\/]/)[0];
-    const family = library.familyTitle ?? families[folder] ?? title(folder);
+    const fallback = library.familyTitle ?? title(folder);
     for (const record of library.versions ?? [library.version]) {
       if (!record?.id?.includes("@") || !record.text?.trim() || !record.status || ids.has(record.id))
         throw Error("Invalid or duplicate clause in " + file + ": " + record?.id);
       ids.add(record.id);
+      const subject = classification(record.id);
       const [base, number] = record.id.split("@");
       const key = record.variantId ?? base;
       const note = notes[key];
@@ -46,7 +53,7 @@ export function buildCatalog(libraries, notes) {
         if (routes.has(slug)) throw Error("Duplicate catalog route " + slug);
         routes.add(slug);
         groups.set(key, {
-          slug, family, familyId: record.familyId,
+          slug, ...(subject ?? {family:fallback,familyId:record.familyId}),
           title: note?.title ?? record.title ?? ((names[short] ?? title(short)) + (number.startsWith("action-") ? " · specific duties" : "")),
           description: note?.description ?? record.description ?? "",
           explanation: note?.explanation ?? record.explanation ?? "", versions: [],
@@ -55,6 +62,7 @@ export function buildCatalog(libraries, notes) {
       const group = groups.get(key);
       if (!number || group.versions.some(v => v.number === number)) throw Error("Ambiguous version " + record.id);
       group.versions.push({ id: record.id, number, status: record.status, current: false,
+        ...(retiredRoots.has(record.assemblyRoot ?? record.id) ? { retired: true } : {}),
         ...(record.hotdocs ? { hotdocs: record.hotdocs } : {}),
         text: record.text, publishedAt: record.publishedRevision, assemblyRoot: record.assemblyRoot ?? record.id, ...example(record, note) });
     }
@@ -70,8 +78,8 @@ export function buildCatalog(libraries, notes) {
       if (!seen.has(normalized(fallback))) group.title = fallback;
     }
     seen.add(normalized(group.title));
-    group.versions.sort((a,b) => Number(b.status === "approved") - Number(a.status === "approved") || (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "") || Number(a.number.startsWith("feature-")) - Number(b.number.startsWith("feature-")) || b.number.localeCompare(a.number, "en", { numeric: true }));
-    group.versions[0].current = true;
+    group.versions.sort((a,b) => Number(!!a.retired) - Number(!!b.retired) || Number(b.status === "approved") - Number(a.status === "approved") || (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "") || Number(a.number.startsWith("feature-")) - Number(b.number.startsWith("feature-")) || b.number.localeCompare(a.number, "en", { numeric: true }));
+    if (!group.versions[0].retired) group.versions[0].current = true;
   }
   return [...groups.values()].sort((a,b) => a.family.localeCompare(b.family) || a.title.localeCompare(b.title));
 }

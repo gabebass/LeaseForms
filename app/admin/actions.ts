@@ -50,7 +50,12 @@ export async function manageRules(command:RuleCommand){
   return ownerAction<RuleRegistry>({...command, action:"rules"});
 }
 
-async function ownerAction<T>(command:Command|AICommand|TemplateCommand|RuleCommand):Promise<{error:string}|{data:T}>{
+import type {DevelopmentCommand,Dashboard} from "./development/model";
+export async function manageDevelopment(command:DevelopmentCommand){
+  return ownerAction<Dashboard>({...command,action:"development"});
+}
+
+async function ownerAction<T>(command:DevelopmentCommand|Command|AICommand|TemplateCommand|RuleCommand):Promise<{error:string}|{data:T}>{
   const secret = process.env.AUTH_SECRET;
   if (!secret) return { error: "Sign in with the owner account." };
   const requestHeaders = await headers();
@@ -65,8 +70,10 @@ async function ownerAction<T>(command:Command|AICommand|TemplateCommand|RuleComm
   } catch (error) {
     const status = error instanceof BackendError ? error.status : 503;
     if (status === 403) return { error: "Editor access expired or was revoked. Sign in again." };
+    if(command.action==="development"&&status===422)return {error:"Check the topic, evidence and outstanding decision before completing a review."};
     if(command.action==="ai"&&status===409)return {error:"Settings changed. Reload this page before saving."};
     if(command.action==="ai"&&status===422)return {error:"Check rates, plan and account. Model IDs must be unique. Reassign any tasks before disabling a model."};
+    if(command.action==="rules"&&status===409)return {error:"The rule changed or this name is in use for the topic. Check the name or refresh before retrying."};
     if(command.action==="rules"&&status===422)return {error:"Check the conditions, message and severity. Save a change from the published version."};
     if(command.action==="templates"&&status===409)return {error:"This ID exists or the template changed. Refresh before editing an existing version."};
     if(command.action==="templates"&&status===422)return {error:"Check the ID, unique name, order and workflow. Available templates need a workflow."};
