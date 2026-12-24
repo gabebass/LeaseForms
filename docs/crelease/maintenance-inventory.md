@@ -15,7 +15,7 @@ The four former Building services groups belong to Utilities and Telecommunicati
 1. **Direct reimbursement.** Keep three economic choices distinct in the inventory. Direct @1 spreads net cost over the remaining full months of the initial term. @2 uses GAAP useful life with payments limited to the initial term. @3 continues scheduled installments through effective renewals and extensions. **Owner decision.** Offer only C (root @3, current @5) for new selections. Retire A (@1) and B (@2) from active choices. Keep these records accessible as history. Pool recovery is a separate decision.
 2. **Pool recovery · owner decision.** Offer only GAAP useful life (root @2, current @4). Preserve fixed months (@1) as history. A pool election needs an eligible pool and a compatible exclusion or exception.
 3. **Service · owner decision.** Use twice yearly for the elected tenant agreement, consistent with the approved semi-annual provision. Disregard quarterly source guidance. Keep filter changes independent. The original profiles still flag the source conflict. Verify the interview and update the release check when revising profiles.
-4. **Scope.** Allocate maintenance, repair and replacement independently. Responsibility for excluded shared feeds remains open. An exclusion alone does not assign the other party a duty.
+4. **Scope.** Allocate Maintenance, Repair and Replacement independently. Landlord performs all three for Shared Building Systems. Review existing shared-feed exclusions and general tenant duties for conflicts.
 
 ### Verification and next review
 
@@ -62,7 +62,7 @@ The authenticated SQL-backed clause snapshot matched the text below for all four
 
 ## Shared Building Systems
 
-**Owner decision.** Apply the service-based scope below. Separate sole standard provisions assign Maintenance and Repair to Landlord. Replacement and expense recovery remain open.
+**Owner decision.** Separate sole standard provisions assign Maintenance, Repair and Replacement to Landlord. Landlord pays providers. The recovery alternatives below require separate selections. No defaults apply.
 
 **Shared Building Systems · approved draft 2 · `leaseforms.term.shared-building-systems@1`**
 
@@ -74,7 +74,7 @@ Shared Building Systems are building systems, equipment and portions thereof tha
 |---|---|
 | Maintenance | Landlord performs or arranges Maintenance. Check overlapping service agreements and filter duties. |
 | Repair | Landlord restores the system or arranges the work, including replacing failed components. Review cost limits separately. |
-| Replacement | Identify who replaces the entire allocated item and who initially pays the invoice. |
+| Replacement | Landlord performs or arranges whole-item Replacement. Landlord pays the provider. |
 | Expense recovery | For each cost category determine whether reimbursement is allowed, by which method and in what share. Check pool eligibility, capital exclusions, exceptions and duplicate charges. Do not infer recovery from an allocation or from common use. |
 
 **Review cases.** A shared main inside a suite and the same main outside it receive the same classification. Include a circuit serving only a common parking lot, HVAC serving only a common lobby and a system serving one suite plus a Common Area. Exclude a branch serving only one suite even when routed through a common hallway. If the service boundary is unknown, request clarification. Verify different parties can hold different duties with no recovery, and that a recovery election changes no performance duty.
@@ -99,7 +99,29 @@ On 23 December 2026 the owner stated “I approve this as the sole standard prov
 
 ### Replacement of Shared Building Systems
 
-**Next owner decision.** Determine who performs or arranges whole-item Replacement. Keep the initial invoice payer and any subsequent recovery separate. No party has been selected.
+**Approved sole standard provision · `leaseforms.maintenance.shared-building-systems-replacement@1`**
+
+Landlord shall perform or cause to be performed all Replacement of the Shared Building Systems.
+
+On 24 December 2026 the owner stated “I approve this as the sole standard provision for Replacement of Shared Building Systems.” The [SQL release](../../cloud/feedback/shared-building-systems-replacement-release.sql) records `owner-2026-12-24-shared-building-systems-replacement`. Omit the party election. Apply the approved Replacement definition and any applicable new-item requirement.
+
+### Payment and expense recovery
+
+**Initial Payment of Shared Building Systems Expenses · approved sole standard provision · `leaseforms.maintenance.shared-building-systems-initial-payment@1`**
+
+Landlord shall pay all amounts due to contractors, suppliers and other service providers for the Maintenance, Repair and Replacement of the Shared Building Systems. Tenant shall reimburse Landlord only to the extent expressly provided in this Lease.
+
+On 24 December 2026 the owner approved the exact text above as the sole standard initial payment provision. The [SQL release](../../cloud/feedback/shared-building-systems-initial-payment-release.sql) records `owner-2026-12-24-shared-building-systems-initial-payment`. No separate invoice payer election applies. The provision creates no independent right of recovery.
+
+**Maintenance expense recovery · owner decision, 24 December 2026.** For each identified system or group of systems, offer all three alternatives below where eligible. No method is preselected. Existing provisions supply the formulas. Check their scope before linking them.
+
+| Path | Applicable catalog reference and check |
+|---|---|
+| Included in Base Rent | No separate charge. Check `leaseforms.cam.included-in-base-rent@1` for shared items. |
+| Common Area Maintenance | Use the agreed CAM share for expressly covered costs under `leaseforms.cam.separate-fixed-share@1`. |
+| Operating Expenses | Use `leaseforms.operating-expenses.building-proportionate-share@1` for expressly listed building costs. Review the denominator for systems serving a subset of suites or multiple buildings. |
+
+All three expense records matched their approved SQL hashes on 24 December 2026. Shared status alone does not establish CAM eligibility. The building Operating Expenses provision excludes common-area costs and requires a documented allocation for mixed invoices before applying the tenant share. Block duplicate recovery of the same cost. Review Repair and Replacement separately, including capital exclusions, exceptions, GAAP useful life and tenant-caused damage.
 
 ### Excluded shared feeds
 
@@ -108,6 +130,83 @@ On 23 December 2026 the owner stated “I approve this as the sole standard prov
 Check the tenant residual and all-tenant fallback provisions. Both are broad enough to raise a conflict for an excluded line inside the premises. Common Areas @2 mentions utility expenses but does not expressly allocate work on shared feeds.
 
 **Proposal for review.** Expressly carve shared portions out of conflicting general duties. Preserve all existing approved clauses and lease pins until superseding wording is reviewed and approved.
+
+### Repair expense recovery
+
+**Owner decision · 24 December 2026.** Offer all three alternatives for noncapitalized Repair costs where eligible, with no default. Do not inherit the Maintenance selection. Exact clause wording remains subject to approval.
+
+| Alternative | Recovery treatment |
+|---|---|
+| Included in Base Rent | No separate charge for the covered Repair. |
+| CAM | Recover the agreed share only for expressly covered common-area Repairs, subject to exclusions. |
+| Operating Expenses | Recover the applicable share of expressly listed building Repairs outside CAM. |
+
+The approved definition of Maintenance excludes Repair. The two CAM formulas above refer to operating and maintaining shared items. Confirm express Repair coverage before reuse. The SQL record `leaseforms.common-areas@2` lists some repairs and its tenant-paid CAM exclusions include costs that would be capitalized under GAAP. A failed compressor can remain a Repair while its cost is excluded from CAM. Review any exception or tenant-caused damage provision separately and prevent duplicate recovery.
+
+### Capitalized Repair expenses
+
+**Owner decision.** Review capitalized Repair expenses separately. Preserve the existing CAM exclusion wherever applicable. An ordinary Repair election alone does not authorize recovery of a capitalized amount.
+
+**Owner decision · 24 December 2026.** Offer both alternatives with no default. Exact wording remains pending.
+
+| Alternative | Treatment |
+|---|---|
+| A. No recovery | Landlord absorbs the capitalized Repair cost without separate reimbursement. |
+| B. Amortized recovery | An express exception permits recovery of Tenant’s allocable share of net cost over GAAP useful life, without interest. Deduct insurance and warranty proceeds, rebates and other credits or reimbursements. No acceleration at termination or duplicate recovery. |
+
+Test a capitalized compressor repair, a mixed invoice and an attempted duplicate charge. Keep the Repair classification in each case.
+
+### Replacement expense recovery
+
+**Owner decision · 24 December 2026.** Offer no separate recovery or amortized recovery of Tenant’s allocable share through one eligible CAM or Operating Expenses pool. No default applies. Keep the election independent of Repair. Deduct insurance, warranties, rebates and other credits. Use GAAP useful life without interest, acceleration at lease end or duplicate recovery. Check pool coverage, allocation across the premises served and any required exception to a capital exclusion.
+
+**All ordinary shared-system costs.** Exclude full direct reimbursement by one tenant for Maintenance, ordinary and capitalized Repair, and Replacement. Preserve the approved direct reimbursement option for other eligible equipment.
+
+The approved pool formula (`leaseforms.maintenance.expense-pool-capital-recovery@4`) uses net cost, interest-free monthly installments over GAAP useful life and a lease pool share. The direct formula (@5) does not apportion installments among tenants. Pool @4 also contains a full direct reimbursement exception for tenant neglect. Review that exception separately before adopting wording for shared systems.
+
+### Tenant-caused damage
+
+**Owner decision · 24 December 2026.** Offer fault-based responsibility only. Causation alone does not trigger direct reimbursement.
+
+**Approved provision · `leaseforms.maintenance.shared-building-systems-tenant-damage@1`**
+
+Landlord shall remain responsible for arranging and paying for all Maintenance, Repair and Replacement of Shared Building Systems. Tenant shall reimburse Landlord for the documented net costs of that work only to the extent the damage was caused by Tenant’s breach of this Lease or by the negligence or willful misconduct of Tenant or Tenant’s agents, employees, invitees, licensees or visitors.
+
+Landlord shall deduct insurance proceeds, warranty payments, rebates and other reimbursements for the same costs, credit amounts Tenant has already paid and adjust charges to all affected tenants to prevent duplicate recovery.
+
+Tenant shall pay the amount due within thirty (30) days after receiving copies of the applicable invoices, evidence of Landlord’s payment and an itemized statement identifying the conduct giving rise to Tenant’s responsibility and showing the calculation of the amount due.
+
+**Approval evidence.** On 24 December 2026 the owner approved the two original paragraphs with the exact documentation and 30-day deadline paragraph above. The [SQL release](../../cloud/feedback/shared-building-systems-tenant-damage-release.sql) records `owner-2026-12-24-shared-building-systems-tenant-damage`.
+
+**Open implementation checks.** Reconcile the intervention terms in `neglect-and-cost-recovery@1` with Landlord’s exclusive shared-system duties. Test damage without fault, partial causation, preexisting deterioration, insurance proceeds and duplicate charges. Verify the exception against a no-recovery election and a capped or amortized expense. Test staggered delivery of documentation. The 30-day period starts when Tenant has received all required documents.
+
+### Priority of tenant-caused damage
+
+**Owner decision · 24 December 2026.** The fault-based reimbursement obligation takes precedence over all ordinary expense recovery limitations for Shared Building Systems. This applies to Maintenance, Repair (including capitalized Repair) and Replacement. Keep the approved three-paragraph provision unchanged.
+
+**Approved companion provision · `leaseforms.maintenance.shared-building-systems-tenant-damage-priority@1`**
+
+On 24 December 2026 the owner approved the following exact wording. The [SQL release](../../cloud/feedback/shared-building-systems-tenant-damage-priority-release.sql) records `owner-2026-12-24-shared-building-systems-tenant-damage-priority` and requires the approved tenant damage provision.
+
+No limitation on ordinary expense recovery under this Lease limits Tenant’s reimbursement obligation under the Tenant-Caused Damage to Shared Building Systems provision. This exception applies even if the expense is included in Base Rent, excluded from recovery or subject to a cap, proportionate share or amortization requirement. All other costs remain subject to the ordinary expense recovery provisions of this Lease.
+
+**Review case.** If the documented net cost is $10,000 and $3,000 is attributable to tenant fault, only $3,000 falls within the exception, before crediting prior payments. Apply the ordinary recovery election to the remaining $7,000. A no-recovery election bars a separate charge for that remainder.
+
+### HVAC filter duty
+
+**Approved revision · `leaseforms.maintenance.hvac-filters@2`**
+
+Tenant shall inspect, clean or replace HVAC filters in accordance with the applicable manufacturer’s recommendations and more frequently as reasonably necessary in light of actual operating and environmental conditions. In the absence of applicable manufacturer’s recommendations, Tenant shall follow generally accepted commercial HVAC maintenance practices for comparable equipment under similar operating conditions.
+
+The owner approved this exact replacement paragraph on 24 December 2026 and reserved fixed intervals for separate negotiation. The [release record](../../cloud/feedback/hvac-filter-release.json) pins both hashes. Version 1 remains available for existing pins. Its three-month interval and separate fee and damage sentences are absent from version 2. No fixed interval is standard or preselected. The twice-yearly service agreement remains unchanged.
+
+### Shared and dedicated HVAC duties
+
+**Approved as written · 24 December 2026.** [HVAC Responsibility Boundary, version 1](../../cloud/feedback/hvac-responsibility-boundary-release.sql)
+
+Tenant’s obligations concerning HVAC filters and HVAC Service Agreements shall apply only to HVAC systems, equipment and components serving exclusively the Leased Premises. Landlord shall remain responsible for the Maintenance of all HVAC systems, equipment and components constituting Shared Building Systems, regardless of their physical location.
+
+Apply this boundary to the filter and service agreement provisions without creating either obligation. Assess each component separately. A shared air handler inside the Leased Premises remains with Landlord. A downstream filter serving only the Leased Premises can fall within Tenant’s filter duty. Clarify uncertain service areas. Preserve the separate expense recovery and fault-based reimbursement provisions.
 
 ## Maintenance and manufacturer recommendations
 
@@ -555,7 +654,7 @@ owner-r107-baseline · word/document.xml#P0156 · requires tenant-residual
 </details>
 
 <details>
-<summary>hvac-filters@1</summary>
+<summary>hvac-filters@1 · historical after publication of @2</summary>
 
 owner-r107-baseline · word/document.xml#P0158 · requires tenant-residual
 

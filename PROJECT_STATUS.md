@@ -1,23 +1,23 @@
 # LeaseForms project handoff
 
-Updated 23 December 2026 · [GitHub main](https://github.com/gabebass/LeaseForms/tree/main)
+Updated 24 December 2026 · [GitHub main](https://github.com/gabebass/LeaseForms/tree/main)
 
 ## Resume here
 
 Complete the commercial leasing standard family by family before resuming document generation or existing-document migration. Resume at **Maintenance, Repairs and Services → Building Systems** in the [owner dashboard](https://leaseforms.vercel.app/admin/development). Read the [decision inventory](docs/crelease/maintenance-inventory.md) alongside the approved SQL records.
 
-1. Decide who arranges [Replacement of Shared Building Systems](docs/crelease/maintenance-inventory.md#replacement-of-shared-building-systems), then consider invoice payment and expense recovery separately. The owner approved the definition and separate sole standard provisions assigning Maintenance and Repair to Landlord. Omit both party elections.
-   Offer [three landscaping alternatives](docs/crelease/maintenance-inventory.md#landscaping-repair-and-replacement) separately for repair and replacement. Exact wording and implementation remain pending. Individual questions apply only to tenant-exclusive areas. Irrigation charges follow Building Services unless an exception applies.
-2. Verify twice-yearly HVAC interview guidance and template coverage. Legacy generation profiles still flag the quarterly source conflict. Keep generation deferred.
-3. Record decisions and evidence for each of the five libraries. Verify normal, conflicting, incomplete and exceptional cases before closing a topic. Obtain explicit approval for substantive wording changes under the [approval policy](docs/crelease/approval-policy.md).
+1. Review the general tenant residual duty and narrow shared-feed exclusions against the approved Shared Building Systems definition and Landlord duties. Identify conflicts before proposing changes. The [HVAC Responsibility Boundary](docs/crelease/maintenance-inventory.md#shared-and-dedicated-hvac-duties) is approved as written. It limits tenant filter and service agreement duties to dedicated portions. Landlord maintains shared portions wherever located.
+2. Offer [three landscaping alternatives](docs/crelease/maintenance-inventory.md#landscaping-repair-and-replacement) separately for repair and replacement. Exact wording and implementation remain pending. Individual questions apply only to tenant-exclusive areas. Irrigation charges follow Building Services unless an exception applies.
+3. Verify twice-yearly HVAC interview guidance and template coverage. Legacy generation profiles still flag the quarterly source conflict. Keep generation deferred.
+4. Record decisions and evidence for each of the five libraries. Verify normal, conflicting, incomplete and exceptional cases before closing a topic. Obtain explicit approval for substantive wording changes under the [approval policy](docs/crelease/approval-policy.md).
 
 ## Decisions and constraints
 
-The owner approved Maintenance draft 2 and Compliance with Manufacturer’s Recommendations draft 1 as written. The owner approved Repair draft 3 and New Components for Repair draft 1 exactly as written. Qualifying refurbished and reconditioned components are allowed. Compare each component with its original specifications when new. The approved whole-item provision remains unchanged.
+The owner approved [HVAC filter revision 2](docs/crelease/maintenance-inventory.md#hvac-filter-duty) as written. No standard or default fixed interval applies. Fixed intervals require separate negotiation. Fourteen targeted tests passed locally. The [operator release](cloud/feedback/hvac-neglect-release.mjs) is pending production publication. The separate twice-yearly service agreement remains unchanged.
 
-Replacement draft 4 allows refurbished or reconditioned items with at least comparable quality, capacity and functionality against the original specifications when new. The owner approved draft 4 and the [optional new-item provision](docs/crelease/maintenance-inventory.md#new-items-for-replacement) draft 1 exactly as written.
+The [inventory](docs/crelease/maintenance-inventory.md) records the approved definitions and optional requirements. Repair and Replacement are independent of cost. Qualifying refurbished or reconditioned items and components must meet the comparison against original specifications when new.
 
-Classify repair and replacement independently of cost. Changing a failed compressor to restore the allocated HVAC unit remains a repair at any price. Address repair cost limits separately. See the [review cases](docs/crelease/maintenance-inventory.md#trace-one-hvac-decision-at-a-time).
+Landlord performs Maintenance, Repair and Replacement of Shared Building Systems and pays providers initially. Review recovery separately for each duty and for capitalized Repair. Ordinary recovery never charges one tenant the entire shared cost directly. The approved [tenant damage exception](docs/crelease/maintenance-inventory.md#priority-of-tenant-caused-damage) overrides ordinary limits for attributable fault-based expenses, with documentation and a 30-day payment deadline.
 
 Do not ask for or assign provision defaults during library buildout. Defer them to playbooks across all families.
 
@@ -29,11 +29,11 @@ Do not ask for or assign provision defaults during library buildout. Defer them 
 
 ## Production and verification
 
-**Session close · 23 December 2026.** All 72 Node tests, two premises schema tests and TypeScript passed locally. Both shared duties passed exact wording and dependency checks. Production SQL publication and signed-in verification are pending.
+**24 December 2026 · local verification.** All 74 Node tests, two premises schema tests and TypeScript passed. The [boundary release](cloud/feedback/hvac-responsibility-boundary-release.sql) passed dependency, exact wording and replay checks. The preview distinguishes shared equipment, dedicated downstream components and unknown scope. The last authenticated SQL check matched all three expense versions and hashes and found no Shared Building Systems releases. Follow the [release order](docs/distribution.md#shared-building-systems-release-order) for production publication.
 
 **Local applicability work.** The Rule Library preview and [premises schema](docs/architecture.md#property-building-and-leased-premises) cover multiple buildings and separate property occupancy. Twelve Node tests, two schema tests and TypeScript passed. Property, Building and Leased Premises definitions are drafts. Interview and document integration are pending. Verify production privileges for `standard_applicability_rules` at rollout.
 
-**Local only.** The fifth library at `/admin/terms` supports owner drafts and history. Eight targeted tests and TypeScript passed. Apply the updated schema and deploy the backend before the website. Verify production privileges on `standard_term_drafts` and owner access. Shared clause publication, usage links, version pins and linker checks remain open. Follow the [release order](docs/distribution.md#shared-building-systems-release-order). Production publication is pending.
+**Local only.** The fifth library at `/admin/terms` supports owner drafts and history. Eight targeted tests and TypeScript passed. Apply the updated schema and deploy the backend before the website. Verify production privileges on `standard_term_drafts` and owner access. Shared clause publication, usage links, version pins and linker checks remain open.
 
 The 22-family release was promoted to [LeaseForms](https://leaseforms.vercel.app) with Vercel deployment `dpl_86td1fmEKx99BkmrikDJ62x1sosk` and Cloud Run revision `leaseforms-standard-feedback-00058-jib` in us-central1. The default backend served all 146 clause groups and 13 expected HVAC rule digests. Public headings and owner sign-in redirects passed.
 

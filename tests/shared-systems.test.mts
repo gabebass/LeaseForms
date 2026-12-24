@@ -1,6 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {sharedSystemsStep} from "../standard/shared-systems.ts";
+import {sharedSystemsStep,hvacResponsibilityBoundary} from "../standard/shared-systems.ts";
+
+test("HVAC scope follows the service area of each component, independent of its location",()=>{
+  const unit={servesLeasedPremises:true,servesOtherPremises:true,servesCommonAreas:false};
+  assert.equal(hvacResponsibilityBoundary(unit),"shared");
+  assert.equal(hvacResponsibilityBoundary({...unit,servesOtherPremises:false}),"exclusive");
+  assert.equal(hvacResponsibilityBoundary({servesCommonAreas:true}),"shared");
+  assert.equal(hvacResponsibilityBoundary({...unit,servesLeasedPremises:false,servesOtherPremises:false}),"outside");
+  assert.equal(hvacResponsibilityBoundary({servesLeasedPremises:true,servesOtherPremises:false}),"clarify");
+  assert.equal(hvacResponsibilityBoundary({}),"clarify");
+});
 
 const field=key=>({key,label:key});
 const rule={anyOf:["multiplePremises","commonAreas","sharedInfrastructure"].map(field),

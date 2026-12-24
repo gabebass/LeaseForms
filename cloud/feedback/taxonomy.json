@@ -82,7 +82,7 @@
     "name": "Maintenance, Repairs and Services",
     "aliases": ["Maintenance & repairs", "Maintenance and Repairs", "Maintenance", "Janitorial services and pest control"],
     "topics": [
-      {"id": "hvac", "name": "HVAC", "clauses": ["maintenance.hvac-filters", "maintenance.hvac-service-agreement"]},
+      {"id": "hvac", "name": "HVAC", "clauses": ["maintenance.hvac-filters", "maintenance.hvac-service-agreement", "maintenance.hvac-responsibility-boundary"]},
       {"id": "janitorial-services", "name": "Janitorial Services", "clauses": ["janitorial-pest"]},
       {"id": "pest-control", "name": "Pest Control", "clauses": [], "related": ["janitorial-pest"]},
       {"id": "general-duties", "name": "General Duties", "clauses": ["term.maintenance", "maintenance.manufacturer-recommendations", "term.repair", "maintenance.new-components-for-repair", "term.replacement", "maintenance.new-items-for-replacement", "maintenance.heading", "maintenance.landlord-intro", "maintenance.tenant-intro", "maintenance.tenant-residual", "maintenance.all-tenant-no-landlord-items"]},
@@ -91,7 +91,7 @@
       {"id": "interior", "name": "Interior", "clauses": ["maintenance.interior-landlord", "maintenance.interior-tenant", "maintenance.interior-landlord-general", "maintenance.interior-tenant-general", "maintenance.bulbs", "maintenance.smoke-detectors"]},
       {"id": "landscaping", "name": "Landscaping", "clauses": ["maintenance.landscape-landlord", "maintenance.landscape-tenant"]},
       {"id": "structure-and-roof", "name": "Structure and Roof", "clauses": ["maintenance.structure-landlord", "maintenance.structure-tenant"]},
-      {"id": "building-systems", "name": "Building Systems", "clauses": ["term.shared-building-systems", "maintenance.shared-building-systems-maintenance", "maintenance.shared-building-systems-repair", "maintenance.shared-feed-boundary", "maintenance.systems-landlord", "maintenance.systems-tenant-single", "maintenance.systems-tenant-multi"]},
+      {"id": "building-systems", "name": "Building Systems", "clauses": ["term.shared-building-systems", "maintenance.shared-building-systems-maintenance", "maintenance.shared-building-systems-repair", "maintenance.shared-building-systems-replacement", "maintenance.shared-building-systems-initial-payment", "maintenance.shared-building-systems-tenant-damage", "maintenance.shared-building-systems-tenant-damage-priority", "maintenance.shared-feed-boundary", "maintenance.systems-landlord", "maintenance.systems-tenant-single", "maintenance.systems-tenant-multi"]},
       {"id": "notice-and-intervention", "name": "Notice and Intervention", "clauses": ["maintenance.work-notice-and-liability"]}
     ]
   },

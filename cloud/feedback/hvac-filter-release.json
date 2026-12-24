@@ -1,0 +1,9 @@
+[
+  {
+    "id": "leaseforms.maintenance.hvac-filters@2",
+    "baseId": "leaseforms.maintenance.hvac-filters@1",
+    "baseSha256": "c8e1cf0389384b553f1c2805c631a1867865a7190347aa72126b5ffcb7c05948",
+    "text": "Tenant shall inspect, clean or replace HVAC filters in accordance with the applicable manufacturer’s recommendations and more frequently as reasonably necessary in light of actual operating and environmental conditions. In the absence of applicable manufacturer’s recommendations, Tenant shall follow generally accepted commercial HVAC maintenance practices for comparable equipment under similar operating conditions.",
+    "sha256": "5918b3f212db2dc972a39f67e2bed50583d8eb40c44b2c6a5af7892788d72746"
+  }
+]

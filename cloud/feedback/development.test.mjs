@@ -1,5 +1,6 @@
 import { migrate } from "./migrate.mjs";
 import { snapshot } from "./clauses.mjs";
+import { publishHvacFilters } from "./hvac-neglect-release.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -111,6 +112,10 @@ test("owner tracking across the taxonomy is separate from published coverage",as
   const dutyRelease=readFileSync(new URL("./shared-building-systems-maintenance-release.sql",import.meta.url),"utf8");
   const repairDutyRelease=readFileSync(new URL("./shared-building-systems-repair-release.sql",import.meta.url),"utf8");
   await assert.rejects(db.exec(repairDutyRelease),/Release both approved definitions/);
+  const replacementDutyRelease=readFileSync(new URL("./shared-building-systems-replacement-release.sql",import.meta.url),"utf8");
+  await assert.rejects(db.exec(replacementDutyRelease),/Release both approved definitions/);
+  const paymentRelease=readFileSync(new URL("./shared-building-systems-initial-payment-release.sql",import.meta.url),"utf8");
+  await assert.rejects(db.exec(paymentRelease),/Release all four approved definitions/);
   await assert.rejects(db.exec(dutyRelease),/Release both approved definitions/);
   await assert.rejects(db.exec(sharedRelease.replace("or any part","and any part")),/does not match sign-off/);
   await db.exec(sharedRelease);
@@ -142,6 +147,62 @@ test("owner tracking across the taxonomy is separate from published coverage",as
   assert.equal(repairDuties[0].status,"approved");
   assert.equal(repairDuties[0].reviewerId,"owner");
   assert.equal(repairDuties[0].approvalRef,"owner-2026-12-23-shared-building-systems-repair");
+  await assert.rejects(db.exec(replacementDutyRelease.replace("Landlord shall","Tenant shall")),/Approved wording mismatch/);
+  await db.exec(replacementDutyRelease);
+  await db.exec(replacementDutyRelease);
+  const replacementDuties=(await snapshot(db)).libraries["maintenance/shared-building-systems-replacement.json"].versions;
+  assert.equal(replacementDuties.length,1);
+  const [duty]=replacementDuties;
+  assert.equal(duty.text,"Landlord shall perform or cause to be performed all Replacement of the Shared Building Systems.");
+  assert.equal(duty.replace,"landlord");
+  assert.deepEqual(duty.requiresTerms,["leaseforms.term.replacement","leaseforms.term.shared-building-systems"]);
+  assert.equal(duty.status,"approved");
+  assert.equal(duty.reviewerId,"owner");
+  assert.equal(duty.approvalRef,"owner-2026-12-24-shared-building-systems-replacement");
+  assert.equal(duty.invoicePayer,undefined);
+  assert.equal(duty.recovery,undefined);
+  await assert.rejects(db.exec(paymentRelease.replace("only to the extent","to the extent")),/Approved wording mismatch/);
+  const damageRelease=readFileSync(new URL("./shared-building-systems-tenant-damage-release.sql",import.meta.url),"utf8");
+  const priorityRelease=readFileSync(new URL("./shared-building-systems-tenant-damage-priority-release.sql",import.meta.url),"utf8");
+  await assert.rejects(db.exec(damageRelease),/Initial Payment before tenant damage/);
+  await db.exec(paymentRelease);
+  await db.exec(paymentRelease);
+  const payments=(await snapshot(db)).libraries["maintenance/shared-building-systems-initial-payment.json"].versions;
+  assert.equal(payments.length,1);
+  const [payment]=payments;
+  assert.equal(payment.text,"Landlord shall pay all amounts due to contractors, suppliers and other service providers for the Maintenance, Repair and Replacement of the Shared Building Systems. Tenant shall reimburse Landlord only to the extent expressly provided in this Lease.");
+  assert.equal(payment.invoicePayer,"landlord");
+  assert.equal(payment.recovery,undefined);
+  assert.equal(payment.status,"approved");
+  assert.equal(payment.reviewerId,"owner");
+  assert.equal(payment.approvalRef,"owner-2026-12-24-shared-building-systems-initial-payment");
+  for(const phrase of ["only to the extent","thirty (30) days","copies of the applicable invoices",
+    "evidence of Landlord’s payment","an itemized statement"]){
+    await assert.rejects(db.exec(damageRelease.replace(phrase,"changed")),/Approved wording mismatch/);
+  }
+  await assert.rejects(db.exec(priorityRelease),/before its priority clause/);
+  await db.exec(damageRelease);
+  await db.exec(damageRelease);
+  const damageRows=(await snapshot(db)).libraries["maintenance/shared-building-systems-tenant-damage.json"].versions;
+  assert.equal(damageRows.length,1);
+  const [damage]=damageRows;
+  assert.equal(damage.approvedTextSha256,"59b3d195e452f7e75ad5aa99357886dcccb326c435966bad37e0c67d6dd7875f");
+  assert.equal(damage.status,"approved");
+  assert.equal(damage.reviewerId,"owner");
+  assert.equal(damage.approvalRef,"owner-2026-12-24-shared-building-systems-tenant-damage");
+  await assert.rejects(db.exec(priorityRelease.replace("All other costs","Some other costs")),/Approved wording mismatch/);
+  await db.exec(priorityRelease);
+  await db.exec(priorityRelease);
+  const priorityRows=(await snapshot(db)).libraries["maintenance/shared-building-systems-tenant-damage-priority.json"].versions;
+  assert.equal(priorityRows.length,1);
+  const [priority]=priorityRows;
+  assert.equal(priority.text,"No limitation on ordinary expense recovery under this Lease limits Tenant’s reimbursement obligation under the Tenant-Caused Damage to Shared Building Systems provision. This exception applies even if the expense is included in Base Rent, excluded from recovery or subject to a cap, proportionate share or amortization requirement. All other costs remain subject to the ordinary expense recovery provisions of this Lease.");
+  assert.equal(priority.status,"approved");
+  assert.equal(priority.requiresClause,damage.id);
+  assert.equal(priority.reviewerId,"owner");
+  assert.equal(priority.approvalRef,"owner-2026-12-24-shared-building-systems-tenant-damage-priority");
+  assert.equal(damage.requiresClause,payment.id);
+  assert.equal(damage.text.split("\n\n")[2],"Tenant shall pay the amount due within thirty (30) days after receiving copies of the applicable invoices, evidence of Landlord’s payment and an itemized statement identifying the conduct giving rise to Tenant’s responsibility and showing the calculation of the amount due.");
   assert.equal(maintenance.length,2);
   assert.equal(maintenance[0].text,drafts.find(t=>t.name==="Maintenance"&&t.revision===2).text);
   assert.equal(maintenance[1].text,"This provision applies to {coveredItems}. For each covered item, the party responsible for Maintenance shall perform or cause to be performed all Maintenance recommended by the manufacturer in accordance with the manufacturer’s recommended methods and service intervals.");
@@ -153,6 +214,24 @@ test("owner tracking across the taxonomy is separate from published coverage",as
   assert.equal(new Set(topics.map(t=>t.id)).size,topics.length);
   const {classification,elementTopics,ruleSubject,templateFamilies}=await import("./taxonomy.mjs");
   assert.equal(classification(repairDuties[0].id).topicId,"leaseforms.maintenance.building-systems");
+  assert.equal(classification(duty.id).topicId,"leaseforms.maintenance.building-systems");
+  assert.equal(classification(payment.id).topicId,"leaseforms.maintenance.building-systems");
+  assert.equal(classification(damage.id).topicId,"leaseforms.maintenance.building-systems");
+  assert.equal(classification(priority.id).topicId,"leaseforms.maintenance.building-systems");
+  const boundaryRelease=readFileSync(new URL("./hvac-responsibility-boundary-release.sql",import.meta.url),"utf8");
+  await assert.rejects(db.exec(boundaryRelease),/boundary prerequisites/);
+  await db.transaction(tx=>publishHvacFilters(tx,owner));
+  await assert.rejects(db.exec(boundaryRelease.replace("exclusively ","")),/Approved wording mismatch/);
+  await db.exec(boundaryRelease);
+  await db.exec(boundaryRelease);
+  const boundaries=(await snapshot(db)).libraries["maintenance/hvac-responsibility-boundary.json"].versions;
+  assert.equal(boundaries.length,1);
+  const [boundary]=boundaries;
+  assert.equal(boundary.text,"Tenant’s obligations concerning HVAC filters and HVAC Service Agreements shall apply only to HVAC systems, equipment and components serving exclusively the Leased Premises. Landlord shall remain responsible for the Maintenance of all HVAC systems, equipment and components constituting Shared Building Systems, regardless of their physical location.");
+  assert.equal(boundary.status,"approved");
+  assert.equal(boundary.reviewerId,"owner");
+  assert.equal(boundary.approvalRef,"owner-2026-12-24-hvac-responsibility-boundary");
+  assert.equal(classification(boundary.id).topicId,"leaseforms.maintenance.hvac");
   const moved={
     "security-deposit":"rent.deposit-terms",
     "miscellaneous.jury-trial-waiver":"defaults.jury-trial-waiver",
