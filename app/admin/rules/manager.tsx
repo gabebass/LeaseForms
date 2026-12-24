@@ -4,6 +4,7 @@ import {useEffect,useState,useTransition} from "react";
 import {mayLeave,protectDraft} from "../../draft-guard";
 import {manageRules} from "../actions";
 import type {Conditions,Definition,RuleRegistry,Scope,Value,Version} from "./types";
+import Applicability from "./applicability";
 
 const title=(id:string)=>id.split("@")[0].split(".").at(-1)!.replaceAll("-"," ").replace(/^./,s=>s.toUpperCase());
 const label=(key:string)=>/[ ._-]/.test(key)?key:key.replace(/[A-Z]/g,x=>" "+x.toLowerCase()).replace(/^./,s=>s.toUpperCase());
@@ -76,6 +77,8 @@ export default function Manager({initial}:{initial:RuleRegistry}){
   for(const v of data.versions)current.set(v.assemblyRoot,v);
   const draft=data.drafts.find(d=>d.root===root);
   const base=current.get(root);
+  const screens=data.applicability??[];
+  const screening=screens.find(r=>r.id===root);
   const library=root.startsWith("leaseforms.rule.library.");
   const priorScope=draft?.scope??base?.scope;
   // Display current family labels without rewriting signed scope metadata.
@@ -88,17 +91,23 @@ export default function Manager({initial}:{initial:RuleRegistry}){
   const value=edits??saved;
   const dirty=creating||JSON.stringify(value)!==JSON.stringify(saved)||!!location;
   const patch=(next:Partial<Definition>)=>{notify("");edit({...value,...next});};
-  const entries=[...current.keys(),...data.drafts.filter(d=>!current.has(d.root)).map(d=>d.root)].map(id=>{
+  const editable=[...current.keys(),...data.drafts.filter(d=>!current.has(d.root)).map(d=>d.root)].map(id=>{
     const v=current.get(id), d=data.drafts.find(item=>item.root===id);
     const meta=d?.scope??v!.scope;
-    return {id,...meta,family:canonical(id,meta.family),name:meta.name??title(id),v,d,definition:d?.definition??v!.definition};
-  }).sort((a,b)=>a.family.localeCompare(b.family)||a.topic.localeCompare(b.topic)||a.name.localeCompare(b.name));
+    const definition=d?.definition??v!.definition;
+    return {id,...meta,family:canonical(id,meta.family),name:meta.name??title(id),keywords:rows(definition),
+      status:[v?"v"+v.number:"Unpublished",definition.severity==="block"?"Block":"Review",...(d?["Draft"]:[])].join(" · ")};
+  });
+  const entries=[...editable,...screens.map(({id,scope,definition})=>({
+    id,...scope,name:scope.name??title(id),status:"v"+id.split("@")[1]+" · Applicability",
+    keywords:[...definition.anyOf,definition.confirm].map(q=>q.label)
+  }))].sort((a,b)=>a.family.localeCompare(b.family)||a.topic.localeCompare(b.topic)||a.name.localeCompare(b.name));
   const topicsFor=(name:string)=>[...new Set([
     ...(data.topicsByFamily?.[name]??[]),...entries.filter(e=>!name||e.family===name).map(e=>e.topic)
   ])].sort();
   const topics=topicsFor(family);
   const visible=entries.filter(e=>(!family||e.family===family)&&(!topic||e.topic===topic)&&
-    [e.name,e.id,e.family,e.topic,...rows(e.definition)].join(" ").toLowerCase().includes(filter.trim().toLowerCase()));
+    [e.name,e.id,e.family,e.topic,...e.keywords].join(" ").toLowerCase().includes(filter.trim().toLowerCase()));
   const selected=visible.some(e=>e.id===root);
   const firstVisible=visible[0]?.id;
   function open(id:string){
@@ -136,7 +145,7 @@ export default function Manager({initial}:{initial:RuleRegistry}){
   }
   return <main className="shell lf-templates rule-library">
     <h1>Rule Library</h1>
-    <p>{data.families.length} families · {current.size} published rules · {data.drafts.length} drafts</p>
+    <p>{data.families.length} families · {current.size+screens.length} published rules · {data.drafts.length} drafts</p>
     <div className="template-workspace">
       <aside aria-label="Rule browser">
         <button className="primary" disabled={busy||!Object.keys(data.elements).length} onClick={()=>open("")}>+ New rule</button>
@@ -149,12 +158,12 @@ export default function Manager({initial}:{initial:RuleRegistry}){
         <small>{visible.length} of {entries.length} rules</small>
         {!visible.length&&<p>No matching rules. Create a rule or change the filters.</p>}
         <div className="rule-list">{visible.map(e=><button key={e.id} disabled={busy} aria-pressed={root===e.id} onClick={()=>{if(root!==e.id)open(e.id);}}>
-          {e.name}<small>{e.family} · {e.topic}</small><small>{e.v?"v"+e.v.number:"Unpublished"} · {e.definition.severity==="block"?"Block":"Review"}
-          {e.d?" · Draft":""}</small></button>)}</div>
+          {e.name}<small>{e.family} · {e.topic}</small><small>{e.status}</small></button>)}</div>
       </aside>
       {!selected&&!dirty&&!busy&&!visible.length&&<section className="paper"><h2>No matching rules</h2>
         <p>Clear the search or start a rule in the selected family.</p>
         <button onClick={()=>{setFamily("");setTopic("");search("");}}>Reset filters</button></section>}
+      {selected&&screening&&<Applicability key={root} rule={screening}/>}
       {scope&&(selected||dirty||busy)&&<section className="paper" key={root}>
         {!selected&&dirty&&!creating&&<p role="status">You are editing a rule outside the current filters.</p>}
         <small>{scope.family} · {scope.topic||"New topic"}</small>

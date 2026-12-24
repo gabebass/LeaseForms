@@ -83,8 +83,10 @@ async function registry(db) {
       publishedRevision:row.recorded_at,evidence:"publication:"+revision,approver:row.actor});
   }
   const pilot={family:taxonomy.find(f=>f.id==="leaseforms.maintenance").name,topic:"HVAC"};
+  const applicability=(await db.query(`SELECT id,scope,definition,evidence,recorded_at AS "publishedRevision"
+    FROM standard_applicability_rules ORDER BY id`)).rows;
   const subjects=Object.fromEntries([...versions,...pending].map(r=>[r.root??r.assemblyRoot,ruleSubject(r.scope)]));
-  return {status:200,data:{subjects,versions:[...rows.map(v=>({...v,scope:pilot})),...versions.reverse()],
+  return {status:200,data:{subjects,applicability,versions:[...rows.map(v=>({...v,scope:pilot})),...versions.reverse()],
     drafts:[...drafts.rows,...pending],fields,families,elements,topicsByFamily,familyAliases}};
 }
 const deny = status => ({status,data:{error:status}});

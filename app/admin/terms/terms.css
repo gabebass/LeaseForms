@@ -1,0 +1,12 @@
+.term-library{max-width:840px;padding-block:40px 80px;line-height:1.55}
+.term-library nav,.term-library header{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+.term-library nav{margin:24px 0}
+.term-library section{border-top:1px solid var(--line);padding:26px 0;scroll-margin-top:90px}
+.term-library header{justify-content:space-between}
+.term-library h2{margin:0}
+.term-library strong{font-size:14px;color:#765120;background:#fff1d7;padding:4px 12px;border-radius:20px}
+.term-library code,.term-library details p{overflow-wrap:anywhere;white-space:pre-wrap}
+.term-library textarea{display:block;box-sizing:border-box;width:100%;padding:14px;font:inherit;margin:8px 0 16px;resize:vertical;border:1px solid #98a6aa;border-radius:6px}
+.term-library summary{cursor:pointer;margin:18px 0}
+.term-library fieldset{min-width:0;border:1px solid var(--line);padding:16px}
+.term-library :is(input,select){display:block;width:100%;box-sizing:border-box;font:inherit;margin:4px 0 14px;padding:8px}

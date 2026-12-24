@@ -49,6 +49,18 @@ test("titles stay distinct across families and versions share one heading", () =
   assert.equal(groups.find(g => g.slug === "a").versions.length,2);
 });
 
+test("fixed-month pool recovery stays historical even after a newer revision", () => {
+  const base = "leaseforms.maintenance.expense-pool-capital-recovery@";
+  const versions = [1,2,3,4,5].map(n => ({
+    id:base+n, status:"approved", text:"Example", publishedRevision:String(n),
+    assemblyRoot:base+(n===1 || n===5 ? 1 : 2)
+  }));
+  const pool = rows => buildCatalog({"maintenance/test.json":{versions:rows}}, {})[0].versions;
+  assert.deepEqual(pool(versions).filter(v=>v.current).map(v=>v.number), ["4"]);
+  assert.deepEqual(pool(versions).filter(v=>v.retired).map(v=>v.number), ["5","1"]);
+  assert.equal(pool([versions[0]]).some(v=>v.current), false);
+});
+
 test("only direct recovery C can be current, including after a historical branch edit", () => {
   const base = "leaseforms.maintenance.direct-capital-recovery@";
   const versions = [1,2,3,4,5,6].map(n => ({

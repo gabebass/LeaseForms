@@ -35,6 +35,12 @@ test("SQL rule approvals preserve pins and reject unauthorized, stale and change
   assert.equal((await call({op:"list",actor:"account:"+other})).status,403);
   assert.equal((await call({op:"list",grant:"bad"})).status,403);
   const original=await ruleSnapshot(db);
+  const screens=(await call({op:"list"})).data.applicability;
+  assert.equal(screens.length,1);
+  assert.equal(screens[0].definition.term,"leaseforms.term.shared-building-systems@1");
+  assert.deepEqual(screens[0].definition.anyOf.map(q=>q.key),["multiplePremises","commonAreas","sharedInfrastructure"]);
+  assert.equal(screens[0].definition.confirm.key,"confirmedSystems");
+  await assert.rejects(db.query("DELETE FROM standard_applicability_rules"),/cannot be changed/);
   assert.deepEqual(JSON.parse(JSON.stringify(original)),baseline.slice().sort((a,b)=>a.id<b.id?-1:1));
   const base=original[0];
   const definition={...base.definition,message:"Review the tenantÃ¢â‚¬â„¢s HVAC allocation."};
@@ -67,7 +73,7 @@ test("SQL rule approvals preserve pins and reject unauthorized, stale and change
   await assert.rejects(db.query("UPDATE standard_rule_versions SET definition='{}'"),/cannot be changed/);
   await db.query("DELETE FROM standard_clause_owner");
   assert.equal((await call({op:"list"})).status,403);
-  for(const table of ["standard_rule_versions","standard_rule_drafts","standard_library_rules"]){
+  for(const table of ["standard_rule_versions","standard_rule_drafts","standard_library_rules","standard_applicability_rules"]){
     const {rows}=await db.query("SELECT bool_and(has_table_privilege('postgres',$1::text,p)) AS ok FROM unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) p",[table]);
     assert.equal(rows[0].ok,true);
   }

@@ -1,3 +1,5 @@
+import type {Screening} from "@/standard/shared-systems";
+export type ApplicabilityRule={id:string;scope:Scope;definition:Screening;evidence:string;publishedRevision:string};
 export type Value = string | number | boolean | null;
 export type Conditions = Record<string, Value | Value[]>;
 export type Definition = {
@@ -15,6 +17,7 @@ export type Version = {
   publishedRevision:string; definition:Definition; sha256:string; evidence:string; approver:string|null;
 };
 export type RuleRegistry = {
+  applicability?:ApplicabilityRule[];
   versions:Version[];
   drafts:{root:string;revision:string;definition:Definition;savedAt:string;scope?:Scope;bindings?:Bindings}[];
   fields:Record<string,Field>; families:string[]; topicsByFamily?:Record<string,string[]>; subjects?:Record<string,Scope>;familyAliases?:Record<string,string>;elements:Bindings;

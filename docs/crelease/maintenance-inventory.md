@@ -13,11 +13,174 @@ The four former Building services groups belong to Utilities and Telecommunicati
 ## Owner decisions and remaining questions
 
 1. **Direct reimbursement.** Keep three economic choices distinct in the inventory. Direct @1 spreads net cost over the remaining full months of the initial term. @2 uses GAAP useful life with payments limited to the initial term. @3 continues scheduled installments through effective renewals and extensions. **Owner decision.** Offer only C (root @3, current @5) for new selections. Retire A (@1) and B (@2) from active choices. Keep these records accessible as history. Pool recovery is a separate decision.
-2. **Pool recovery.** Pool @1 uses an explicit month count. @2 uses GAAP useful life. Decide separately whether fixed months should be offered for new deals. A pool election needs an eligible pool and a compatible exclusion or exception.
-3. **Service.** The approved service provision says semi-annual. Confirm the interview frequency before mapping conflicting source labels. Keep filter changes separate from the service contract.
-4. **Scope.** Preserve unresolved watering cost, landscape repair and replacement scope, and responsibility for excluded shared feeds. An exclusion alone does not assign the other party a duty.
+2. **Pool recovery · owner decision.** Offer only GAAP useful life (root @2, current @4). Preserve fixed months (@1) as history. A pool election needs an eligible pool and a compatible exclusion or exception.
+3. **Service · owner decision.** Use twice yearly for the elected tenant agreement, consistent with the approved semi-annual provision. Disregard quarterly source guidance. Keep filter changes independent. The original profiles still flag the source conflict. Verify the interview and update the release check when revising profiles.
+4. **Scope.** Allocate maintenance, repair and replacement independently. Responsibility for excluded shared feeds remains open. An exclusion alone does not assign the other party a duty.
+
+### Verification and next review
+
+The authenticated SQL-backed clause snapshot matched the text below for all four pool versions, HVAC service and filters, both landscape choices and the shared-feed boundary. All nine were approved. The service election remains a yes/no decision. No separate frequency election is required.
+
+| Next owner question | Approved scope to preserve |
+|---|---|
+| Where should responsibility and cost for shared feeds be assigned? | The exclusion covers landlord-provided feeder or bus pipes or lines serving multiple tenants. Check other provisions for coverage. |
+
+### Landscaping scope
+
+**Owner decision.** Ask about individual landscaping responsibilities only for confirmed tenant-exclusive landscaping, including only the exclusive portion of a mixed site. Tenancy alone does not determine location or cost recovery.
+
+**Owner decision on irrigation costs.** For exclusive-use landscaping, follow Building Services (`leaseforms.services.building-service-responsibilities@1`) without a separate payment question unless an exception applies. The multi-tenant branch addresses services without separate metering. Flag unclear coverage or overlapping Common Areas charges for review. Both landscape alternatives leave the watering duty with the tenant regardless of who pays.
+
+**Proposed interview and review cases.** Ask “Which landscaped areas, if any, are covered by this lease?” Leave an unanswered question unresolved.
+
+| Answer | Review path |
+|---|---|
+| None | Skip landscaping duties, watering and related cost questions. Preserve unrelated Common Areas provisions. |
+| Common areas only | Check Common Areas duties and applicable expense terms. Skip premises landscaping duties. Confirm whether costs are recoverable and avoid duplicate utility charges. |
+| Exclusive to the premises | Review maintenance and watering duties. Apply Building Services to irrigation charges unless an exception applies. |
+| Both | Identify each area and apply each path separately. Flag overlapping duties or charges for review. |
+
+**Library evidence and gap.** SQL Common Areas @1 and @2 include landscaped areas and refer to utility expenses for landscaping and sprinkler controls. Both maintenance alternatives use broad language and require tenant watering. Review their scope before using either on a mixed site. The legacy profile requires a landlord or tenant selection even when no landscaping exists. Its lead-ins and fallback conditions also depend on that selection. These cases need transaction element, rule and template verification. No wording change is approved.
+
+### Landscaping repair and replacement
+
+**Owner decision on available choices.** For the tenant-exclusive portion only, offer all three alternatives independently for repair and for replacement. Maintenance remains separate. These summaries describe the choices. Exact wording still requires separate approval.
+
+| Alternative | Responsibility for the selected duty |
+|---|---|
+| A | Landlord |
+| B | Tenant |
+| C | Landlord except for damage caused by tenant negligence |
+
+| Library | Implementation and verification still required |
+|---|---|
+| Clause | Draft three alternatives per duty. Check for overlap with broad landscaping language. For C, clarify who arranges and pays for the work when the exception applies before approval. |
+| Defined Terms | Review Maintenance, Repair and Replacement against the identified unit (plant, bed or entire landscaped area). Keep allocation separate from meaning. |
+| Transaction Element | Capture repair and replacement separately from each other, maintenance and watering. Test all nine repair and replacement combinations. Preserve unanswered elections. |
+| Rule | Skip absent and shared-only sites. On mixed sites limit the election to exclusive areas. Flag conflicting selections. Choosing C does not establish negligence. |
+| Template | Associate all three alternatives with eligible templates. Verify that none is preselected. Defer preferences to playbooks. |
+
+## Shared Building Systems
+
+**Owner decision.** Apply the service-based scope below. Separate sole standard provisions assign Maintenance and Repair to Landlord. Replacement and expense recovery remain open.
+
+**Shared Building Systems · approved draft 2 · `leaseforms.term.shared-building-systems@1`**
+
+On 23 December 2026 the owner stated “I approve this definition as written.” The [SQL release](../../cloud/feedback/shared-building-systems-release.sql) records `owner-2026-12-23-shared-building-systems`. Approval covers the definition only.
+
+Shared Building Systems are building systems, equipment and portions thereof that serve two or more individual premises or any part of the Common Areas, regardless of their physical location. They include electrical feeders and distribution equipment, water supply mains, sanitary sewer lines, gas supply lines, HVAC equipment and ductwork, fire suppression systems and other systems that meet either condition. A branch or component serving only a single premises and no part of the Common Areas is excluded, even if connected to a Shared Building System.
+
+| Independent decision per shared portion | Proposed review |
+|---|---|
+| Maintenance | Landlord performs or arranges Maintenance. Check overlapping service agreements and filter duties. |
+| Repair | Landlord restores the system or arranges the work, including replacing failed components. Review cost limits separately. |
+| Replacement | Identify who replaces the entire allocated item and who initially pays the invoice. |
+| Expense recovery | For each cost category determine whether reimbursement is allowed, by which method and in what share. Check pool eligibility, capital exclusions, exceptions and duplicate charges. Do not infer recovery from an allocation or from common use. |
+
+**Review cases.** A shared main inside a suite and the same main outside it receive the same classification. Include a circuit serving only a common parking lot, HVAC serving only a common lobby and a system serving one suite plus a Common Area. Exclude a branch serving only one suite even when routed through a common hallway. If the service boundary is unknown, request clarification. Verify different parties can hold different duties with no recovery, and that a recovery election changes no performance duty.
+
+### Maintenance of Shared Building Systems
+
+**Applicability.** Use the [property and building scope](../architecture.md#property-building-and-leased-premises) for each site. A lease may cover Building A and two suites in Building B. A system serving just those leased spaces can still serve one Leased Premises. Check for other premises or Common Areas before including it.
+
+**Approved sole standard provision · `leaseforms.maintenance.shared-building-systems-maintenance@1`**
+
+Landlord shall perform or cause to be performed all Maintenance of the Shared Building Systems.
+
+The owner approved this exact text as the sole standard provision on 23 December 2026. The [SQL release](../../cloud/feedback/shared-building-systems-maintenance-release.sql) records `owner-2026-12-23-shared-building-systems-maintenance`. Do not offer a party election. A tenant duty requires a negotiated departure. Review the tenant residual obligation, HVAC service agreement, filters, manufacturer recommendations and Common Areas for overlapping duties.
+
+### Repair of Shared Building Systems
+
+**Approved sole standard provision · `leaseforms.maintenance.shared-building-systems-repair@1`**
+
+Landlord shall perform or cause to be performed all Repair of the Shared Building Systems.
+
+On 23 December 2026 the owner stated “I approve this as the sole standard provision for Repair of Shared Building Systems.” The [SQL release](../../cloud/feedback/shared-building-systems-repair-release.sql) records `owner-2026-12-23-shared-building-systems-repair`. Do not offer a party election. Check a failed component in a shared unit, a dedicated branch and a tenant-caused failure. The cause of damage does not change who arranges Repair under this provision. Review recovery of costs separately.
+
+### Replacement of Shared Building Systems
+
+**Next owner decision.** Determine who performs or arranges whole-item Replacement. Keep the initial invoice payer and any subsequent recovery separate. No party has been selected.
+
+### Excluded shared feeds
+
+**Existing approved language.** The approved boundary and both landlord and multi-tenant tenant systems branches exclude feeder or bus pipes or lines provided by the landlord to serve more than one tenant, including lines inside the premises. The exclusion identifies no responsible party. It does not cover every shared duct or conduit. Reconcile the older tenant-based test with the new premises-based scope before replacing any text.
+
+Check the tenant residual and all-tenant fallback provisions. Both are broad enough to raise a conflict for an excluded line inside the premises. Common Areas @2 mentions utility expenses but does not expressly allocate work on shared feeds.
+
+**Proposal for review.** Expressly carve shared portions out of conflicting general duties. Preserve all existing approved clauses and lease pins until superseding wording is reviewed and approved.
+
+## Maintenance and manufacturer recommendations
+
+**Exact wording approval · 23 December 2026.** The owner stated “I approve both drafts as written.” The [SQL release](../../cloud/feedback/maintenance-release.sql) records `owner-2026-12-23-maintenance-and-manufacturer-recommendations` for the two texts below.
+
+**Maintenance · approved draft 2 · `leaseforms.term.maintenance@1`**
+
+Maintenance means routine, periodic or preventive work performed to preserve an item in good working order and condition, including inspection, cleaning, lubrication, adjustment, servicing and the replacement of consumable items ordinarily replaced in the course of such work. Maintenance does not include Repair or Replacement.
+
+**Compliance with Manufacturer’s Recommendations · approved draft 1 · `leaseforms.maintenance.manufacturer-recommendations@1`**
+
+This provision applies to {coveredItems}. For each covered item, the party responsible for Maintenance shall perform or cause to be performed all Maintenance recommended by the manufacturer in accordance with the manufacturer’s recommended methods and service intervals.
+
+**Owner direction and review scope.** Offer this obligation separately from the definition. No selection is preassigned. The provision uses the existing Maintenance allocation for each covered item. It creates no new allocation of Repair or Replacement.
+
+| Library | Review before publication |
+|---|---|
+| Clause | Compare with HVAC Service Agreement @1, which already requires the service contract to include services reasonably suggested by the manufacturer. This draft addresses performance whether or not a service contract applies. |
+| Defined Terms | Check routine consumable changes against Repair. A recommendation to replace a failed compressor does not make that work Maintenance. |
+| Transaction Element | Identify covered items and resolve the maintenance party for each. Flag missing scope or responsibility. |
+| Rule | Check manufacturer schedules against service and filter obligations. Flag incompatible instructions or unavailable recommendations for review. |
+| Template | Keep the provision independently selectable. Do not require an HVAC service agreement as a prerequisite. |
+
+## New Components for Repair
+
+**Exact wording approval · 23 December 2026.** The owner stated “I approve both drafts as written.” The [SQL release](../../cloud/feedback/repair-release.sql) records `owner-2026-12-23-repair-and-new-components` for the following two texts. The optional provision applies only to the specified items when elected.
+
+**Repair · approved draft 3 · `leaseforms.term.repair@1`**
+
+Repair means work necessary to restore a damaged, deteriorated or malfunctioning item to good working order and condition without replacing the entire item. Repair includes repairing or replacing individual components. Each replacement component must be at least comparable in quality, capacity and functionality to the component it replaces, measured against that component’s original specifications when new. A refurbished or reconditioned component qualifies if it meets these requirements. Neither the cost of the work nor its cost relative to Replacement determines whether the work constitutes Repair or Replacement.
+
+**New Components for Repair · approved draft 1 · `leaseforms.maintenance.new-components-for-repair@1`**
+
+Each component replaced in connection with the Repair of {coveredItems} must be new and satisfy all requirements in the definition of Repair. Refurbished or reconditioned components do not qualify.
+
+## New items for Replacement
+
+**Exact wording approval · 23 December 2026.** The owner stated “I approve both drafts as written.” The [SQL release](../../cloud/feedback/replacement-release.sql) records `owner-2026-12-23-replacement-and-new-items` for Replacement draft 4 (`leaseforms.term.replacement@1`) and New Items for Replacement draft 1 (`leaseforms.maintenance.new-items-for-replacement@1`). The approval covers only these two texts.
+
+**Replacement · approved draft 4**
+
+Replacement means substituting another item for the entire item identified in the applicable allocation of responsibility. The substitute must be at least comparable in quality, capacity and functionality to the item being replaced, measured against that item’s original specifications when new. A refurbished or reconditioned item qualifies if it meets these requirements, unless an applicable provision of this Lease requires a new item.
+
+**Owner decision.** A refurbished or reconditioned item meeting the Replacement minimums qualifies unless a separate provision requires a new item. No election is preselected.
+
+**New Items for Replacement · approved draft 1**
+
+Each Replacement of {coveredItems} must use a new item that meets all requirements in the definition of Replacement. Refurbished or reconditioned items do not qualify for these Replacements.
+
+Bind the election to identified items. Check that the applicable definition is present. Flag missing scope for review. A requirement for HVAC units leaves other items unaffected. Replacing a component as part of a Repair does not itself trigger this provision.
+
+| Review case | Expected result |
+|---|---|
+| Qualifying refurbished or reconditioned unit without a new-item requirement | Eligible |
+| Same unit with a new-item requirement covering it | Ineligible |
+| New unit below the original capacity requirement | Ineligible even when new |
 
 ## Trace one HVAC decision at a time
+
+**Owner decision on classification.** When the allocated item is the HVAC unit, replacing a failed compressor to restore the unit is a repair regardless of price. Replacing the entire unit is a replacement. Check all three approved definitions together.
+
+| Review case | Expected result |
+|---|---|
+| Restore the unit by changing the compressor at less than, equal to or more than the price of a new unit | Repair in all three cases |
+| Substitute an entire unit under warranty at no charge | Replacement |
+| Substitute a whole unit of comparable quality and functionality but materially lower capacity | Replacement that fails the minimum capacity requirement in the proposed definition |
+| Substitute a unit that matches only the worn unit’s reduced output | Compare against the original specifications when new. Matching degraded performance alone is insufficient. |
+| Repair exceeds a negotiated repair cost limit | Retain the repair classification and evaluate the limit separately |
+| Restore an HVAC unit with a reconditioned compressor meeting all three minimums, even where whole-unit Replacement must use a new unit | Eligible component for Repair |
+| Refurbished compressor matches worn output but falls below the original capacity requirement | Repair remains the classification. The component fails the minimum. |
+| Compressor has a separate allocation | Resolve which allocation governs before classifying the work |
+
+Routine filter changes qualify as Maintenance. No repair cost limit or allocation of excess costs has been selected.
 
 Example for review only. Confirm equipment presence first. All paths below use `maintenance.features.hvac.` unless written in full.
 

@@ -6,12 +6,39 @@ const subjects = new Set(taxonomy.flatMap(f=>f.topics.map(t=>f.id+"."+t.id)));
 const stages=["Not reviewed","Inventoried","Proposed","Owner review","Approved","Validated","Complete","Not applicable"];
 const fail=status=>({status,data:{error:status}});
 
+// Only invoked after the clause owner and editor grant have been verified.
+export async function definedTerms(db,body,owner){
+  if(body.op==="create"){
+    const {name,text,topic}=body;
+    if(typeof name!=="string"||name.length>100||!subjects.has(topic)||
+      typeof text!=="string"||!text.trim()||text.length>4000||text.includes("\0"))return fail(422);
+    const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    if(!slug||name.includes("\0"))return fail(422);
+    const inserted=await db.query(`INSERT INTO standard_term_drafts(term_id,revision,name,wording,topics,editor)
+      VALUES($1,1,$2,$3,ARRAY[$4::text],$5) ON CONFLICT DO NOTHING RETURNING term_id`,
+      ["leaseforms.term."+slug,name.trim(),text.trim(),topic,owner]);
+    if(!inserted.rows.length)return fail(409);
+  }else if(body.op==="save"){
+    const {id,revision,text}=body;
+    if(typeof id!=="string"||!Number.isSafeInteger(revision)||revision<1||
+      typeof text!=="string"||!text.trim()||text.length>4000||text.includes("\0"))return fail(422);
+    const saved=await db.query(`INSERT INTO standard_term_drafts(term_id,revision,name,wording,topics,editor)
+      SELECT term_id,revision+1,name,$3,topics,$4 FROM standard_term_drafts
+      WHERE term_id=$1 AND revision=$2 ON CONFLICT DO NOTHING RETURNING revision`,
+      [id,revision,text.trim(),owner]);
+    if(!saved.rows.length)return fail(409);
+  }else if(body.op!=="list")return fail(400);
+  const {rows}=await db.query(`SELECT term_id AS id,name,revision,wording AS text,topics,saved_at AS saved
+    FROM standard_term_drafts ORDER BY name,revision DESC`);
+  return {status:200,data:rows};
+}
+
 // The caller verifies the owner session and opens the transaction.
 export async function development(db,body,owner){
   if(body.op==="save"){
     const {topic,revision,progress,evidence,decision}=body;
     if(!subjects.has(topic)||!Number.isSafeInteger(revision)||revision<0||
-      !Array.isArray(progress)||progress.length!==4||progress.some(s=>!stages.includes(s))||
+      !Array.isArray(progress)||progress.length!==5||progress.some(s=>!stages.includes(s))||
       typeof evidence!=="string"||evidence.length>3000||typeof decision!=="string"||decision.length>1000||
       (progress.some(s=>stages.indexOf(s)>=5)&&!evidence.trim())||
       (decision.trim()&&progress.every(s=>stages.indexOf(s)>=6)))return fail(422);
@@ -30,12 +57,21 @@ export async function development(db,body,owner){
   const topics=new Map();
   const families=taxonomy.map(f=>({id:f.id,name:f.name,topics:f.topics.map(t=>{
     const id=f.id+"."+t.id;
-    const item={id,name:t.name,records:[[],[],[],[]],related:[],revision:0,
-      progress:Array(4).fill(stages[0]),evidence:"",decision:"",...saved.get(id)};
+    const item={id,name:t.name,records:[[],[],[],[],[]],related:[],revision:0,
+      progress:Array(5).fill(stages[0]),evidence:"",decision:"",...saved.get(id)};
+    // Preserve the original four positions for saved and migrated reviews.
+    if(item.progress.length===4)item.progress.push(stages[0]);
     topics.set(id,item);
     return item;
   })}));
   const gaps=[];
+  const terms=await db.query(`SELECT DISTINCT ON (term_id) term_id,name,topics
+    FROM standard_term_drafts ORDER BY term_id,revision DESC`);
+  for(const term of terms.rows)for(const id of term.topics){
+    const topic=topics.get(id);
+    if(topic)topic.records[4].push({name:term.name+" · Draft",href:"/admin/terms#"+term.term_id});
+    else gaps.push("Defined term · "+term.name);
+  }
   for(const group of await clauseResponse(db,"/catalog")){
     const t=topics.get(group.topicId);
     const entry={name:group.title,href:"/admin?clause="+encodeURIComponent(group.slug)};
@@ -54,7 +90,8 @@ export async function development(db,body,owner){
     for(const link of links)topics.get(link.topicId).records[1].push({name:field.field_id});
   }
   const registry=(await ruleAdmin(db,{op:"list"},owner)).data;
-  for(const rule of new Map(registry.versions.map(r=>[r.assemblyRoot,r])).values()){
+  const currentRules=new Map(registry.versions.map(r=>[r.assemblyRoot,r]));
+  for(const rule of [...currentRules.values(),...registry.applicability]){
     const {family,topic,name}=rule.scope;
     const f=families.find(f=>f.name===ruleSubject({family,topic}).family);
     const t=f?.topics.find(t=>t.name===topic);

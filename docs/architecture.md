@@ -6,7 +6,41 @@ This is the master planning document. Use the [development roadmap](distribution
 
 ## Library completion and selection policy
 
-Complete library items for all families before document generation. For direct capital reimbursement, offer only C (GAAP useful life through effective renewals and extensions, root `direct-capital-recovery@3`). Retire A and B (roots @1 and @2) from active selection while retaining their publication evidence. Expense pool decisions remain independent. See the [maintenance inventory](crelease/maintenance-inventory.md).
+**No provision defaults during library buildout.** Across all families, define available alternatives, eligibility and requirements. Leave choices unselected until confirmed. Defer default selection to later playbook work. Treat earlier form preferences, including R108 settings, as historical context during this phase.
+
+Complete library items for all families before document generation. For direct capital reimbursement, offer only C (GAAP useful life through effective renewals and extensions, root `direct-capital-recovery@3`). Retire A and B (roots @1 and @2) from active selection while retaining their publication evidence.
+
+For eligible expense pools, offer only GAAP useful life (root `expense-pool-capital-recovery@2`). Keep fixed months (@1) available for history and existing pins. When the tenant HVAC service agreement applies, describe service in the interview as twice yearly. Evaluate filter duties separately. See the [maintenance inventory](crelease/maintenance-inventory.md).
+
+Ask about individual landscaping responsibilities only for areas confirmed to be for the tenant’s exclusive use. On mixed sites, limit those questions to the exclusive portion. Review shared landscaping under Common Areas. Multi-tenant status alone does not establish scope. See the [landscaping review](crelease/maintenance-inventory.md#landscaping-scope).
+
+Classify repair and replacement by the work performed on the item identified in the allocation. Neither the amount spent nor its ratio to replacement cost affects that classification. Evaluate any limits on repair costs separately, after classification.
+
+The definition of Replacement itself requires at least comparable quality, capacity and functionality. Measure each against the original specifications of the item being replaced when new. Deterioration, failure and price do not lower these minimums.
+
+Refurbished and reconditioned items meeting those minimums qualify. Offer a separate [new-item provision](crelease/maintenance-inventory.md#new-items-for-replacement) scoped to the specified items. When selected, it adds a condition without relaxing the minimums or changing responsibility.
+
+For tenant-exclusive landscaping, use the Building Services allocation for irrigation water charges. Ask separately only when an exception applies. Keep the duty to water distinct from responsibility for the bill.
+
+Across families, treat maintenance, repair and replacement as distinct, independently allocable duties wherever applicable. Never infer one allocation from another. For tenant-exclusive landscaping, offer the same three alternatives separately for repair and replacement. A assigns the duty to the landlord, B to the tenant, and C to the landlord except for damage caused by tenant negligence. See the [landscaping decisions](crelease/maintenance-inventory.md#landscaping-repair-and-replacement).
+
+**Defined Terms Library.** Give each contractual defined term a stable identity, scope, approved alternatives, revision history and usage index. Use the Clause Library’s approval and publication infrastructure for legal wording. Link each meaning to its approved SQL provision version, whether standalone or embedded. Pin the applicable meaning and check for missing or conflicting definitions within scope. Pilot Maintenance, Repair and Replacement. Keep interview help separate from contractual wording.
+
+For Repair, compare each replacement component with the original specifications of the component being replaced when new. Require at least comparable quality, capacity and functionality. Refurbished or reconditioned components qualify on the same terms. A new-item requirement for the whole item does not extend to its components during Repair. The separate optional New Components for Repair provision requires new components for the specified items when elected.
+
+Offer [compliance with manufacturer recommendations](crelease/maintenance-inventory.md#maintenance-and-manufacturer-recommendations) as a separate provision for specified items. When selected, it binds the party responsible for Maintenance without changing who handles Repair or Replacement.
+
+Classify [Shared Building Systems](crelease/maintenance-inventory.md#shared-building-systems) by service to two or more individual premises or any part of the Common Areas, regardless of location. Service to a Common Area alone qualifies. Identify branches serving only one individual premises separately. Determine Maintenance, Repair, Replacement and expense recovery independently. Shared status alone establishes no duty or right to recover expenses.
+
+For confirmed Shared Building Systems, Landlord handles both [Maintenance](crelease/maintenance-inventory.md#maintenance-of-shared-building-systems) and [Repair](crelease/maintenance-inventory.md#repair-of-shared-building-systems) under separate sole standard provisions. Omit both party elections. Treat any different allocation as a negotiated deviation. Decide Replacement and recovery of costs independently.
+
+### Property, Building and Leased Premises
+
+Treat the Property, each Building and the Leased Premises as distinct concepts. The Defined Terms Library records their meanings. Preserve the approved legal description and exhibit references in the Clause Library. The draft definitions do not supersede that language.
+
+Record the facts in the Transaction Element Library. The [transaction schema](../leaseforms/schemas/crelease.schema.json) groups leased spaces by property and building under `premises.propertyScopes`. One Leased Premises may include whole buildings, portions of multiple buildings and separately leased outdoor areas. Keep building occupancy distinct from property occupancy. A single-tenant building can be on a multi-tenant property. The number of buildings, spaces or tenants alone does not establish the number of separate premises. Preserve legacy `premises.multiTenant` values without copying them to every building.
+
+The Rule Library screens each property for multiple tenant premises, Common Areas or systems shared across buildings or properties. If all three are absent, omit Shared Building Systems questions and provisions. If any are present, inventory systems and apply the approved service test before asking about allocations. A system crossing two buildings exclusively serving one Leased Premises and no Common Areas does not qualify on that basis alone. Resolve unknown or contradictory evidence. Keep Maintenance, Repair, Replacement and expense recovery independent.
 
 ### Family classification
 
@@ -15,6 +49,7 @@ The [shared taxonomy](../cloud/feedback/taxonomy.json) defines 22 families and 1
 | Library | Association |
 |---|---|
 | Clause | Resolve the existing clause stem, including legacy R107 identifiers. All revisions retain the same subject. Search also covers related topics. |
+| Defined Terms | Associate a meaning with each applicable topic. Distinguish editorial review links from confirmed uses in approved provisions. |
 | Transaction Element | Derive subjects from each field revision’s clause uses. Preserve interview order and existing field keys. Unbound elements need review. |
 | Rule | Use the shared family and topic choices for new rules. Preserve stored scopes and approvals. Legacy aliases support discovery, but review ambiguous old scopes individually. |
 | Template | Display associated subject coverage independently of inclusion and document order. Keep legal descriptions, parking, work and other exhibits attached to their substantive topics. |
@@ -37,7 +72,7 @@ Preserve published IDs and scope metadata. Map legacy rule names for discovery. 
 
 ### Library Development
 
-Use one review cycle per family across all four libraries. Within a topic identify each provision, its distinct commercial alternatives, revisions of each alternative, variable parameters and deal elections. Preserve the original source anchors and approval evidence. Review fixed obligations even when no interview question is needed. Identify each obligation's actor, scope, trigger, timing and exceptions.
+Use one review cycle per family across all five libraries. Within a topic identify each provision, its distinct commercial alternatives, revisions of each alternative, variable parameters and deal elections. Preserve the original source anchors and approval evidence. Review fixed obligations even when no interview question is needed. Identify each obligation's actor, scope, trigger, timing and exceptions.
 
 The [owner dashboard](../app/admin/development/page.tsx) reads the common taxonomy and stores one independent stage per topic and library. Roll up topics into families. A topic closes only when each library is complete or explicitly excluded with evidence and no decision remains open. Show exclusions separately in topic detail. Link counts measure discovery, never approval, applicability or testing. Keep primary clause assignments distinct from related references. Count progress once per topic, regardless of how many versions exist.
 
@@ -105,7 +140,7 @@ A recipient should be able to open a lease and answer four questions quickly.
 | LeaseForms strategic framework | Required. A generally neutral standard, identifiable property configurations, broker participation, drafting from deal documents, and transparent deviations from day one. The owner endorsed the Standard, Draft and Compare proposal. |
 | Evaluate Legal Offering Feasibility | Required. The December 5 plan update, four linked models, provenance, independent schema, adapters, multiple channels and education as discovery. Provider and renderer choices remain open. |
 | Version history architecture | Required. Preserve free recipient access to published history, versioned logic and eventual personal update reports. The provision-level decision below governs how a document is reconstructed. |
-| Provision-level standardization | Required. Four shared libraries support independent provision verification. A private assembly manifest records each document revision. Publishing a particular combination of clauses is optional. |
+| Provision-level standardization | Required. Five shared libraries support independent provision verification. A private assembly manifest records each document revision. Publishing a particular combination of clauses is optional. |
 | Software Primitive Definition | Direction confirmed by the adopted distribution plan. Offer independently callable capabilities through the direct product, other software and model providers. |
 | Branch · Review Lease Provisions | Scope-specific decisions for the outdoor storage lease are retained below. Earlier converter and branded interview plans are migration context. Individual client terms are excluded. |
 | Evaluate ConsensusDocs Model | Open. Industry participation, association partnerships and an advisory group are possibilities. No ownership structure, endorsement or external veto was adopted. |
@@ -119,14 +154,15 @@ The review used available conversation text. Some long responses were clipped, a
 
 ### Platform definitions and transaction values
 
-LeaseForms uses four shared libraries. Each transaction records the versions it uses and keeps its own private data and history.
+LeaseForms uses five shared libraries. Each transaction records the versions it uses and keeps its own private data and history.
 
 | Platform component | Shared definition | Use in a particular deal |
 | --- | --- | --- |
 | Clause Library | Authoritative approved wording, alternatives, version history and approval evidence | Selected versions, rendered occurrences and negotiated edits |
+| Defined Terms Library | Stable terms, scoped meanings and references to approved clause versions | Applicable definition versions, occurrences and negotiated changes |
 | Transaction Element Library | Stable element IDs, revisions, meaning, data types, units, scope, permitted choices and collection guidance | Values, elections, calculation results and evidence for each applicable occurrence |
 | Rule Library | Versioned applicability, compatibility, dependencies and calculations | Evaluated results, unresolved conflicts and documented exceptions |
-| Template Library | Document types, composition, requirements, optional defaults and separate reusable formatting profiles | Selected composition and profile revisions, applicable requirements and resulting documents |
+| Template Library | Document types, composition, requirements and separate reusable formatting profiles | Selected composition and profile revisions, applicable requirements and resulting documents |
 
 A **Transaction Element** is a reusable definition. Identify a value by transaction, element and occurrence, with its definition revision and change history. A single lessee name definition can supply separate answers for two lessees in one lease. A question is one way to collect a value. Multiple prompts, documents or profiles can refer to the same element.
 
@@ -138,18 +174,19 @@ A **Transaction Element** is a reusable definition. Identify a value by transact
 
 Keep the element kind independent of its data type and answer source. The [initial classification inventory](transaction-elements.md) documents the migration of existing SQL definitions. Version classification changes with the published layout, independently of question or wording revisions. An **election** is a deal term selected from predefined alternatives. Define the choices on the element and reference them from rules and clauses. A decision to accept, reject or revise a value is a transaction event. There is no separate Decision Library.
 
-For example, the platform defines who can be responsible for HVAC replacement. A template may recommend an eligible default. A private landlord playbook may prefer tenant responsibility across many deals. An LOI may propose landlord responsibility. Preserve each source and show any conflict. Only the confirmed election governs the deal. Changing a playbook or publishing a new definition leaves the existing election intact. Keep reusable profiles and playbooks scoped to their authorized users.
+For example, the platform defines who can be responsible for HVAC replacement. A private landlord playbook may prefer tenant responsibility across many deals. An LOI may propose landlord responsibility. Preserve each source and show any conflict. Only the confirmed election governs the deal. Changing a playbook or publishing a new definition leaves the existing election intact. Keep reusable profiles and playbooks scoped to their authorized users.
 
 ### Template Library and governing principles
 
-The Template Library maintains reusable document structures that identify, organize and format applicable provisions from the Clause Library. Templates may establish document-specific requirements and recommended defaults while allowing the parties to select approved alternatives and negotiate transaction-specific departures.
+The Template Library maintains reusable document structures that identify, organize and format applicable provisions from the Clause Library. Templates may establish document-specific requirements while allowing the parties to select approved alternatives and negotiate transaction-specific departures.
 
-Four principles govern how the libraries work together.
+Five principles govern how the libraries work together.
 
 1. **Clause Library** owns approved legal wording, alternatives and revision history. Templates reference provisions by ID.
 2. **Transaction Element Library** defines the facts, deal terms, elections and derived values a transaction can record. Each transaction keeps its own values and evidence private.
 3. **Rule Library** owns applicability and compatibility logic. Templates reference these rules when a document requirement depends on transaction circumstances.
 4. **Template Library** owns document composition and presentation. It manages reusable structures and independently versioned formatting profiles.
+5. **Defined Terms Library** manages contractual meanings and their uses. It references approved wording in the Clause Library and preserves the distinction between meanings and transaction values.
 
 A user may retrieve, negotiate or verify an individual provision through the website or MCP without selecting a template or creating a complete document. Compare proposed edits against the identified approved version. Limit verification claims to the provision and available evidence. Document completeness requires a separate assessment.
 
@@ -174,7 +211,7 @@ Use the same `leaseforms.` clause version IDs in PostgreSQL, assembly, the websi
 
 ### R2. Publish provisions and preserve independent histories
 
-Each approved clause version fixes the exact wording and its digest. Version rules, transaction element definitions, template compositions and formatting profiles independently. A rule change can affect applicability or calculations while the wording stays the same. Record that change in the rule history. A template may recommend a composition, but its defaults do not determine whether an alternative is standard.
+Each approved clause version fixes the exact wording and its digest. Version rules, transaction element definitions, template compositions and formatting profiles independently. A rule change can affect applicability or calculations while the wording stays the same. Record that change in the rule history. A template may recommend a composition, but playbook preferences do not determine whether an alternative is standard.
 
 Anyone, including a nonsubscriber receiving a document, must be able to inspect published provision histories, approval and publication dates, lineage, redlines between versions, related rule changes and references from public template revisions. Include change category, summary, rationale, substantive consequences and editorial approval. Keep withdrawn history identifiable and reproducible. Keep unpublished work and private transaction usage confidential. Eventually provide a personal report of changes since a user's last reviewed version, filterable to substantive changes.
 
@@ -244,7 +281,7 @@ Produce an editable Word document preserving the selected formatting profile's s
 
 Maintain three comparison modes. **Library history** compares published provision versions and relevant rule changes. **Transaction verification** compares the actual artifact with the expected wording after applying confirmed elections and parameters to pinned versions. **Negotiation history** compares two transaction revisions. A clean negotiation diff cannot establish conformity to the standard.
 
-Report an eligible approved alternative that differs from a template default as a standard election. Identify modified wording, bespoke additions and unverified text separately. Flag incompatibilities against applicable rules. Report an omission only when an applicable rule or selected template requires the provision. Cite the requirement and the facts that triggered it. If evidence is insufficient, disclose the uncertainty. A missing optional renewal clause alone is no exception.
+Report an eligible approved alternative that differs from a playbook preference as a standard election. Identify modified wording, bespoke additions and unverified text separately. Flag incompatibilities against applicable rules. Report an omission only when an applicable rule or selected template requires the provision. Cite the requirement and the facts that triggered it. If evidence is insufficient, disclose the uncertainty. A missing optional renewal clause alone is no exception.
 
 Reconcile returned Word files, including edits made outside LeaseForms. Verify identifiers, order, occurrences, expected language and actual text. Detect additions, deletions, replacements, moves and uncertain matches. Preserve unmapped material for review. Deterministic checks establish what changed. AI can explain significance. If a section cannot be reconciled, report incomplete coverage and never assert a clean comparison.
 

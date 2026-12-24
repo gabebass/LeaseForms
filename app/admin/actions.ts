@@ -51,11 +51,15 @@ export async function manageRules(command:RuleCommand){
 }
 
 import type {DevelopmentCommand,Dashboard} from "./development/model";
+import type {TermCommand,TermDraft} from "./terms/model";
+export async function manageTerms(command:TermCommand){
+  return ownerAction<TermDraft[]>({...command,action:"terms"});
+}
 export async function manageDevelopment(command:DevelopmentCommand){
   return ownerAction<Dashboard>({...command,action:"development"});
 }
 
-async function ownerAction<T>(command:DevelopmentCommand|Command|AICommand|TemplateCommand|RuleCommand):Promise<{error:string}|{data:T}>{
+async function ownerAction<T>(command:TermCommand|DevelopmentCommand|Command|AICommand|TemplateCommand|RuleCommand):Promise<{error:string}|{data:T}>{
   const secret = process.env.AUTH_SECRET;
   if (!secret) return { error: "Sign in with the owner account." };
   const requestHeaders = await headers();
@@ -70,6 +74,8 @@ async function ownerAction<T>(command:DevelopmentCommand|Command|AICommand|Templ
   } catch (error) {
     const status = error instanceof BackendError ? error.status : 503;
     if (status === 403) return { error: "Editor access expired or was revoked. Sign in again." };
+    if(command.action==="terms"&&status===409)return {error:command.op==="create"?"This term already exists.":"A newer draft exists. Copy your edits and reload to compare."};
+    if(command.action==="terms"&&status===422)return {error:"Check the term, review topic and definition (up to 4,000 characters)."};
     if(command.action==="development"&&status===422)return {error:"Check the topic, evidence and outstanding decision before completing a review."};
     if(command.action==="ai"&&status===409)return {error:"Settings changed. Reload this page before saving."};
     if(command.action==="ai"&&status===422)return {error:"Check rates, plan and account. Model IDs must be unique. Reassign any tasks before disabling a model."};

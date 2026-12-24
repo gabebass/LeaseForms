@@ -4,8 +4,8 @@ import {manageDevelopment} from "../actions";
 import {protectDraft,mayLeave} from "../../draft-guard";
 import type {Dashboard,Topic,Review} from "./model";
 
-const names=["Clauses","Transaction elements","Rules","Templates"];
-const links=["/admin","/admin/fields","/admin/rules","/admin/templates"];
+const libraryNames=["Clauses","Transaction elements","Rules","Templates","Defined terms"];
+const links=["/admin","/admin/fields","/admin/rules","/admin/templates","/admin/terms"];
 const done=(s:string)=>s==="Complete"||s==="Not applicable";
 const finished=(t:Topic)=>!t.decision&&t.progress.every(done);
 const pick=(t:Topic)=>({progress:t.progress,evidence:t.evidence,decision:t.decision});
@@ -19,6 +19,8 @@ export default function Tracker({initial}:{initial:Dashboard}){
   const [busy,wait]=useState(false);
   const [status,tell]=useState("");
   const topics=data.families.flatMap(f=>f.topics);
+  // During rollout the previous backend still serves four review columns.
+  const names=libraryNames.slice(0,topics[0]?.records.length);
   const item=topics.find(t=>t.id===active);
   const dirty=item&&JSON.stringify(pick(item))!==JSON.stringify(form);
   useEffect(()=>{if(dirty||busy)return protectDraft(e=>{e.preventDefault();e.returnValue=true;});},[dirty,busy]);

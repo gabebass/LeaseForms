@@ -1,4 +1,4 @@
-import {development} from "./development.mjs";
+import {development,definedTerms} from "./development.mjs";
 import {ruleAdmin} from "./rules.mjs";
 import {templateAdmin} from "./templates.mjs";
 import {aiAdmin} from "./ai-admin.mjs";
@@ -36,6 +36,7 @@ export async function administer(db, body) {
   const owner = auth.rows[0]?.account_id;
   if (!owner) return deny(403);
   if(body.action==="development")return development(db,body,owner);
+  if(body.action==="terms")return definedTerms(db,body,owner);
   if(body.action==="rules")return ruleAdmin(db,body,owner);
   if(body.action==="templates")return templateAdmin(db,body,owner);
   if(body.action==="ai")return aiAdmin(db,body,owner);

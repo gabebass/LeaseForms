@@ -431,6 +431,38 @@ CREATE OR REPLACE FUNCTION protect_rule_publications() RETURNS trigger LANGUAGE 
 BEGIN
   RAISE EXCEPTION 'Published rule revisions cannot be changed';
 END $$;
+-- Screening rules have an any-of test followed by a separate inventory check.
+-- Keep them outside the pinned HVAC rule set and the all-conditions editor.
+CREATE TABLE IF NOT EXISTS standard_applicability_rules (
+  id text PRIMARY KEY,
+  scope jsonb NOT NULL,
+  definition jsonb NOT NULL,
+  evidence text NOT NULL,
+  recorded_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT FROM pg_trigger WHERE tgrelid='standard_applicability_rules'::regclass
+                 AND tgname='immutable_applicability_rule') THEN
+    CREATE TRIGGER immutable_applicability_rule BEFORE UPDATE OR DELETE ON standard_applicability_rules
+      FOR EACH ROW EXECUTE FUNCTION protect_rule_publications();
+  END IF;
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname='postgres') THEN
+    GRANT ALL PRIVILEGES ON TABLE standard_applicability_rules TO postgres;
+  END IF;
+END $$;
+INSERT INTO standard_applicability_rules(id,scope,definition,evidence) VALUES (
+  'leaseforms.rule.applicability.shared-building-systems@1',
+  '{"family":"Maintenance, Repairs and Services","topic":"Building Systems","name":"Shared Building Systems applicability"}',
+  '{"anyOf":[
+    {"key":"multiplePremises","label":"Does the property contain multiple tenant premises?"},
+    {"key":"commonAreas","label":"Does the property have Common Areas?"},
+    {"key":"sharedInfrastructure","label":"Are systems shared across buildings or properties?"}],
+    "confirm":{"key":"confirmedSystems","label":"Has the inventory identified any systems serving multiple premises or Common Areas?"},
+    "term":"leaseforms.term.shared-building-systems@1"}',
+  'owner-2026-12-23-shared-building-systems-applicability'
+) ON CONFLICT DO NOTHING;
+
 -- Owner-authored catalog rules are separate from the executable HVAC snapshot.
 -- Revision zero is the working draft. Positive revisions are immutable.
 CREATE TABLE IF NOT EXISTS standard_library_rules (
@@ -504,6 +536,127 @@ BEGIN
 END $$;
 
 -- Editorial progress is independent of legal approvals and publication.
+-- Private editorial history. No draft enters the published clause snapshot.
+CREATE TABLE IF NOT EXISTS standard_term_drafts (
+  term_id text NOT NULL,
+  revision integer NOT NULL CHECK (revision > 0),
+  name text NOT NULL,
+  wording text NOT NULL CHECK (length(trim(wording)) BETWEEN 1 AND 4000),
+  topics text[] NOT NULL,
+  editor uuid REFERENCES standard_accounts(id),
+  saved_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  PRIMARY KEY (term_id, revision),
+  CHECK (editor IS NOT NULL OR revision = 1)
+);
+INSERT INTO standard_term_drafts(term_id,revision,name,wording,topics)
+SELECT 'leaseforms.term.' || lower(name),1,name,wording,
+  ARRAY['leaseforms.maintenance.general-duties','leaseforms.maintenance.equipment',
+        'leaseforms.maintenance.hvac','leaseforms.maintenance.landscaping']
+FROM (VALUES
+  ('Maintenance','Routine or preventive work performed to preserve the condition or function of an item, including inspection, cleaning, servicing and scheduled changes of consumables.'),
+  ('Repair','Work that restores a damaged or malfunctioning item to working condition, including replacement of a component when the item as a whole remains in service.'),
+  ('Replacement','Substitution of another item for the entire item identified in the applicable allocation of responsibility. The substitute must serve substantially the same function.')
+) AS initial(name,wording)
+ON CONFLICT DO NOTHING;
+
+-- Review links identify relevant subjects, never duty or payment elections.
+INSERT INTO standard_term_drafts(term_id,revision,name,wording,topics)
+SELECT 'leaseforms.term.' || slug,1,name,wording,
+  ARRAY['leaseforms.premises.description-and-boundaries','leaseforms.maintenance.building-systems']
+FROM (VALUES
+  ('property','Property','The land and improvements identified as the Property in this Lease, which may include multiple buildings, outdoor areas and Common Areas.'),
+  ('building','Building','An individual structure on the Property. A Building may contain all, part or none of the Leased Premises.'),
+  ('leased-premises','Leased Premises','The space and areas leased to Tenant as described in this Lease or its exhibits. The Leased Premises may include part or all of one or more Buildings and any separately identified outdoor areas leased to Tenant.')
+) AS spaces(slug,name,wording)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO standard_term_drafts(term_id,revision,name,wording,topics)
+VALUES ('leaseforms.term.shared-building-systems',1,'Shared Building Systems',
+  'Shared Building Systems means building systems, equipment and portions thereof that serve two or more premises, regardless of their physical location. These include electrical feeders and distribution equipment, water supply mains, sanitary sewer lines, gas supply lines, HVAC equipment and ductwork, fire suppression systems and other building systems to the extent they serve two or more premises. A branch or component serving a single premises is excluded, even if connected to a Shared Building System.',
+  ARRAY['leaseforms.maintenance.building-systems','leaseforms.maintenance.general-duties',
+        'leaseforms.maintenance.equipment','leaseforms.maintenance.hvac',
+        'leaseforms.maintenance.cost-recovery','leaseforms.expenses.common-area-maintenance',
+        'leaseforms.expenses.capital-expenditures','leaseforms.expenses.allocation-and-proportionate-share'])
+ON CONFLICT DO NOTHING;
+
+-- Append editorial revisions only to the matching unedited seed drafts.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid='standard_term_drafts'::regclass
+                 AND conname='term_draft_editor_v7') THEN
+    ALTER TABLE standard_term_drafts DROP CONSTRAINT IF EXISTS standard_term_drafts_check;
+    ALTER TABLE standard_term_drafts DROP CONSTRAINT IF EXISTS term_draft_editor;
+    ALTER TABLE standard_term_drafts DROP CONSTRAINT IF EXISTS term_draft_editor_v3;
+    ALTER TABLE standard_term_drafts DROP CONSTRAINT IF EXISTS term_draft_editor_v4;
+    ALTER TABLE standard_term_drafts DROP CONSTRAINT IF EXISTS term_draft_editor_v5;
+    ALTER TABLE standard_term_drafts DROP CONSTRAINT IF EXISTS term_draft_editor_v6;
+    ALTER TABLE standard_term_drafts ADD CONSTRAINT term_draft_editor_v7 CHECK (
+      (term_id='leaseforms.term.shared-building-systems' AND revision=2) OR
+      (term_id='leaseforms.term.maintenance' AND revision=2) OR
+      editor IS NOT NULL OR revision=1 OR (term_id='leaseforms.term.replacement' AND revision IN (2,3,4))
+      OR (term_id='leaseforms.term.repair' AND revision IN (2,3))
+    );
+  END IF;
+END $$;
+INSERT INTO standard_term_drafts(term_id,revision,name,wording,topics)
+SELECT term_id,2,name,
+  'Replacement means substituting another item for the entire item identified in the applicable allocation of responsibility. The substitute must be at least comparable in quality, capacity and functionality to the item being replaced.',
+  topics
+FROM standard_term_drafts
+WHERE term_id='leaseforms.term.replacement' AND revision=1 AND editor IS NULL
+  AND wording='Substitution of another item for the entire item identified in the applicable allocation of responsibility. The substitute must serve substantially the same function.'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO standard_term_drafts(term_id,revision,name,wording,topics)
+SELECT term_id,3,name,
+  'Replacement means substituting another item for the entire item identified in the applicable allocation of responsibility. The substitute must be at least comparable in quality, capacity and functionality to the item being replaced, measured against that item’s original specifications when new.',
+  topics
+FROM standard_term_drafts
+WHERE term_id='leaseforms.term.replacement' AND revision=2 AND editor IS NULL
+  AND wording='Replacement means substituting another item for the entire item identified in the applicable allocation of responsibility. The substitute must be at least comparable in quality, capacity and functionality to the item being replaced.'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO standard_term_drafts(term_id,revision,name,wording,topics)
+SELECT term_id,4,name,
+  wording || ' A refurbished or reconditioned item qualifies if it meets these requirements, unless an applicable provision of this Lease requires a new item.',
+  topics
+FROM standard_term_drafts
+WHERE term_id='leaseforms.term.replacement' AND revision=3 AND editor IS NULL
+  AND wording='Replacement means substituting another item for the entire item identified in the applicable allocation of responsibility. The substitute must be at least comparable in quality, capacity and functionality to the item being replaced, measured against that item’s original specifications when new.'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO standard_term_drafts(term_id,revision,name,wording,topics)
+SELECT term_id,2,name,
+  'Repair means the work necessary to restore a damaged, deteriorated or malfunctioning item to good working order and condition, including the repair or replacement of its individual components, without replacing the item in its entirety. The cost of such work relative to the cost of Replacement shall not determine whether the work constitutes Repair or Replacement.',
+  topics
+FROM standard_term_drafts
+WHERE term_id='leaseforms.term.repair' AND revision=1 AND editor IS NULL
+  AND wording='Work that restores a damaged or malfunctioning item to working condition, including replacement of a component when the item as a whole remains in service.'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO standard_term_drafts(term_id,revision,name,wording,topics)
+SELECT term_id,3,name,
+  'Repair means work necessary to restore a damaged, deteriorated or malfunctioning item to good working order and condition without replacing the entire item. Repair includes repairing or replacing individual components. Each replacement component must be at least comparable in quality, capacity and functionality to the component it replaces, measured against that component’s original specifications when new. A refurbished or reconditioned component qualifies if it meets these requirements. Neither the cost of the work nor its cost relative to Replacement determines whether the work constitutes Repair or Replacement.',
+  topics
+FROM standard_term_drafts
+WHERE term_id='leaseforms.term.repair' AND revision=2 AND editor IS NULL
+  AND wording='Repair means the work necessary to restore a damaged, deteriorated or malfunctioning item to good working order and condition, including the repair or replacement of its individual components, without replacing the item in its entirety. The cost of such work relative to the cost of Replacement shall not determine whether the work constitutes Repair or Replacement.'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO standard_term_drafts(term_id,revision,name,wording,topics)
+SELECT term_id,2,name,'Maintenance means routine, periodic or preventive work performed to preserve an item in good working order and condition, including inspection, cleaning, lubrication, adjustment, servicing and the replacement of consumable items ordinarily replaced in the course of such work. Maintenance does not include Repair or Replacement.',topics
+FROM standard_term_drafts
+WHERE term_id='leaseforms.term.maintenance' AND revision=1 AND editor IS NULL
+  AND wording='Routine or preventive work performed to preserve the condition or function of an item, including inspection, cleaning, servicing and scheduled changes of consumables.'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO standard_term_drafts(term_id,revision,name,wording,topics)
+SELECT term_id,2,name,'Shared Building Systems are building systems, equipment and portions thereof that serve two or more individual premises or any part of the Common Areas, regardless of their physical location. They include electrical feeders and distribution equipment, water supply mains, sanitary sewer lines, gas supply lines, HVAC equipment and ductwork, fire suppression systems and other systems that meet either condition. A branch or component serving only a single premises and no part of the Common Areas is excluded, even if connected to a Shared Building System.',array_append(topics,'leaseforms.premises.common-areas')
+FROM standard_term_drafts
+WHERE term_id='leaseforms.term.shared-building-systems' AND revision=1 AND editor IS NULL
+  AND wording='Shared Building Systems means building systems, equipment and portions thereof that serve two or more premises, regardless of their physical location. These include electrical feeders and distribution equipment, water supply mains, sanitary sewer lines, gas supply lines, HVAC equipment and ductwork, fire suppression systems and other building systems to the extent they serve two or more premises. A branch or component serving a single premises is excluded, even if connected to a Shared Building System.'
+ON CONFLICT DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS standard_topic_progress (
   topic text PRIMARY KEY,
   revision integer NOT NULL CHECK(revision>0),
@@ -517,6 +670,7 @@ DO $$
 BEGIN
   IF EXISTS (SELECT FROM pg_roles WHERE rolname='postgres') THEN
     GRANT ALL PRIVILEGES ON TABLE standard_topic_progress TO postgres;
+    GRANT ALL PRIVILEGES ON TABLE standard_term_drafts TO postgres;
   END IF;
 END $$;
 

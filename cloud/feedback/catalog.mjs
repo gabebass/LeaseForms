@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import {classification} from "./taxonomy.mjs";
 
-// Direct reimbursement A and B remain approved history, including any child revisions.
+// Retain historical recovery formulas and their descendants for existing leases.
 const retiredRoots = new Set([
+  "leaseforms.maintenance.expense-pool-capital-recovery@1",
   "leaseforms.maintenance.direct-capital-recovery@1",
   "leaseforms.maintenance.direct-capital-recovery@2",
 ]);

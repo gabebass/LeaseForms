@@ -6,7 +6,7 @@
 
 **LeaseForms is a published commercial leasing standard with software that enables people to use, negotiate and verify that standard.**
 
-**The individual approved provision is the unit of standardization.** The [Clause Library](architecture.md#guiding-principle) defines the standard. Different documents can combine different approved alternatives. Named templates and private playbooks can suggest starting points. No milestone requires publishing a whole-lease standard.
+**The individual approved provision is the unit of standardization.** The [Clause Library](architecture.md#guiding-principle) defines the standard. Different documents can combine different approved alternatives. Templates organize documents. Defer all provision defaults to later playbook work. No milestone requires publishing a whole-lease standard.
 
 When prioritizing work, ask which part of the [guiding principle](architecture.md#guiding-principle) it advances. Can participants more easily use approved language, negotiate a specific choice or verify what changed? State how a user can demonstrate that benefit in the milestone's acceptance tests.
 
@@ -14,25 +14,47 @@ When prioritizing work, ask which part of the [guiding principle](architecture.m
 
 **Next milestone is to map Maintenance, Repairs and Services.** Start with a reviewable inventory of legal issues, approved wording, alternatives and revisions. Resolve ambiguities with the owner before migrating identities or changing legal text. Use this family to prove the complete sequence below before expanding coverage.
 
-**Library first.** Complete the Clause, Transaction Element, Rule and Template Library items across all families before resuming document generation. Apply steps 1-4 across families now, including template composition and coverage checks. Defer steps 5-6, document rendering, existing-document migration and replay work. Keep each provision independently reviewable.
+**Library first.** Complete the Clause, Transaction Element, Rule, Template and Defined Terms Library items across all families before resuming document generation. Apply steps 1-4 across families now, including template composition and coverage checks. Defer steps 5-6, document rendering, existing-document migration and replay work. Keep each provision independently reviewable.
 
 **Rule Library coverage — HVAC, cross-family editor and shared taxonomy deployed.** The [editor](../app/admin/rules/manager.tsx) supports family and topic filters, search and new named rules using published transaction elements. [SQL tests](../cloud/feedback/rules.test.mjs) cover approvals, history, changes across families and isolation from the 13 HVAC checks. An isolated browser test reached draft review for Rent / Renewals at 1280 and 375 pixels with simulated saves. New library rules support equality checks on individual fields. Scope-specific runtime evaluation, repeating records and signed-in production verification remain open.
 
 ## Library Development work plan
 
-**First milestone.** Use [Library Development](../app/admin/development/page.tsx) to inventory Maintenance, Repairs and Services. Start with HVAC and finish outstanding recovery and service decisions. Review the remaining topics with shared expense and equipment dependencies. Record unresolved questions in the owner queue and clear them with a decision reference.
+**Shared Building Systems applicability · local.** [Rule Library preview](../app/admin/rules/applicability.tsx) uses the SQL-backed rule under Maintenance, Repairs and Services → Building Systems. The [scope model](architecture.md#property-building-and-leased-premises) distinguishes each building from its property and the lease footprint. Property, Building and Leased Premises are private definition drafts. Twelve targeted Node tests, two schema tests and TypeScript passed, including preexisting HVAC pins, dashboard associations, property screening and mixed whole and partial buildings. Next connect the scoped records to the transaction editor and interview, verify production permissions and test final document suppression when generation resumes. The preview identifies Landlord as responsible for Maintenance and Repair of confirmed Shared Building Systems.
 
-**Per topic.** Inventory source text and fixed obligations. Separate independent provisions, alternatives and revisions. Propose balanced wording and meaningful alternatives. Map typed transaction elements, choices and evidence. Specify applicability, dependencies, exclusions, priority, calculations, triggers and review severity. Associate templates, placement, defaults and optional exhibits. Test allowed, conflicting, incomplete and exceptional scenarios independently of document generation. Obtain explicit substantive approvals before publication.
+**Shared Building Systems.** The owner approved [draft 2](crelease/maintenance-inventory.md#shared-building-systems) as written. The [SQL release](../cloud/feedback/shared-building-systems-release.sql) passed local checks for exact text, rejection of altered wording and repeated execution. The owner approved separate sole standard provisions for [Maintenance](crelease/maintenance-inventory.md#maintenance-of-shared-building-systems) and [Repair](crelease/maintenance-inventory.md#repair-of-shared-building-systems). Both assign the duty to Landlord. Review [Replacement](crelease/maintenance-inventory.md#replacement-of-shared-building-systems) next, then expense recovery. Production publication, allocation choices, expense eligibility, transaction elements, rules and template integration remain open. Preserve existing shared-feed exclusions until approved revisions are available.
+
+**Maintenance.** The owner approved the [definition and manufacturer compliance provision](crelease/maintenance-inventory.md#maintenance-and-manufacturer-recommendations) as written. The [SQL release](../cloud/feedback/maintenance-release.sql) records both exact wording hashes. Production publication and integration with HVAC service and filter rules remain open.
+
+**Repair definition.** Local draft 3 applies the owner-confirmed quality, capacity and functionality minimums to replacement components, including refurbished and reconditioned components. The benchmark is the component’s original specifications when new. The owner approved [Repair and New Components for Repair](crelease/maintenance-inventory.md#new-components-for-repair) as written. The [SQL release](../cloud/feedback/repair-release.sql) records both approval hashes. Production publication and rule integration remain open.
+
+**Replacement definition.** Local draft 4 permits refurbished or reconditioned items meeting the original specifications standard for quality, capacity and functionality. The owner approved draft 4 and [New Items for Replacement draft 1](crelease/maintenance-inventory.md#new-items-for-replacement). The [SQL release](../cloud/feedback/replacement-release.sql) records both exact wording hashes. Production publication, scope selection and rule integration remain open.
+
+**Defined Terms Library · local draft stage.** The [owner workspace](../app/admin/terms/page.tsx) supports creating terms and saving private revisions with stable IDs, topic links and history. The [SQL schema](../cloud/feedback/schema.sql) seeds Maintenance, Repair and Replacement for review under General Duties, Equipment, HVAC and Landscaping. The fifth review starts at Not reviewed for existing topics. Eight targeted admin, development and catalog tests passed along with TypeScript. Deployment and signed-in browser verification remain open.
+
+**Next checks.** The owner confirmed that repair and replacement classifications are independent of cost. Verify the [HVAC cases](crelease/maintenance-inventory.md#trace-one-hvac-decision-at-a-time) with varying prices and a separate repair cost limit. Confirm how to classify a compressor listed separately. Then connect exact wording to clause approval and publication, support alternative meanings and scoped references, pin versions and check missing or conflicting definitions. Topic links alone do not establish legal usage.
+
+**First milestone.** Use [Library Development](../app/admin/development/page.tsx) to inventory Maintenance, Repairs and Services. Verify the HVAC recovery and service decisions across the five libraries. Review the remaining topics with shared expense and equipment dependencies. Record unresolved questions in the owner queue and clear them with a decision reference.
+
+**Per topic.** Inventory source text and fixed obligations. Separate independent provisions, alternatives and revisions. Propose balanced wording and meaningful alternatives. Map typed transaction elements, choices and evidence. Specify applicability, dependencies, exclusions, priority, calculations, triggers and review severity. Associate templates, placement and optional exhibits. Test allowed, conflicting, incomplete and exceptional scenarios independently of document generation. Obtain explicit substantive approvals before publication.
 
 **Completion gate.** Move each library through inventory, proposal, owner review, approval, validation and completion. Document exclusions. Check every provision for identity, approved text, revision lineage, questions, rules, template associations, scenario evidence and independent retrieval. Distinguish catalog-only rules from executable checks. No unresolved owner question may remain. Review all families for unmapped records and conflicting obligations before resuming assembly work.
 
+### Shared Building Systems release order
+
+**Local verification · 23 December 2026.** All 72 Node tests, two premises schema tests and TypeScript passed. The SQL tests reject altered wording and missing definitions, repeat both duty releases safely and verify the approved Landlord obligations. The five-library dashboard and Rule Library preview still need signed-in production verification. No topic was marked complete by these tests.
+
+1. Apply [schema updates](../cloud/feedback/schema.sql) and check privileges. Verify the backend before enabling the fifth review column.
+2. Publish the approved [Replacement](../cloud/feedback/replacement-release.sql), [Repair](../cloud/feedback/repair-release.sql), [Maintenance](../cloud/feedback/maintenance-release.sql) and [Shared Building Systems](../cloud/feedback/shared-building-systems-release.sql) definitions and their approved companion clauses.
+3. Apply [shared Maintenance](../cloud/feedback/shared-building-systems-maintenance-release.sql) and [shared Repair](../cloud/feedback/shared-building-systems-repair-release.sql) after their definitions. Verify all nine approved versions, exact text hashes and catalog associations. Check the tenant residual clause, existing shared-feed exclusions and overlapping service obligations before enabling interview selection.
+
 ### Approved 22-family plan
 
-Use the [eight delivery waves](#7-extend-across-the-remaining-families) below as the single work order. The dashboard tracks 22 families, 108 topics and 432 topic-library reviews. Prioritize shared dependencies early.
+Use the [eight delivery waves](#7-extend-across-the-remaining-families) below as the single work order. The dashboard tracks 22 families, 108 topics and 540 topic-library reviews. Prioritize shared dependencies early.
 
 Review deposits under Rent, Payments and Deposits and jury trial waiver under Defaults, Remedies and Dispute Resolution. Keep Surrender and Holding Over independent. In wave 3 review each party’s signature separately. In wave 8 review document preparation, representation and conflicts, and counterparts separately. Confirm any split review records before marking the new topics complete.
 
-**Local verification.** [SQL integration tests](../cloud/feedback/development.test.mjs) check 22 families, 108 topics, four library associations, owner access, evidence, concurrent edits and persistent progress. The service and owner page are deployed. The production postgres privilege check for standard_topic_progress and the signed-in dashboard walkthrough remain unconfirmed. Provision-level metrics and automatic re-review on library revision are future work.
+**Local verification.** [SQL integration tests](../cloud/feedback/development.test.mjs) check 22 families, 108 topics, five library associations, owner access, evidence, concurrent edits and persistent progress. The four-library service and owner page were deployed. The fifth library is local. The production postgres privilege check for standard_topic_progress and the signed-in dashboard walkthrough remain unconfirmed. Provision-level metrics and automatic re-review on library revision are future work.
 
 ## Current implementation
 
@@ -67,11 +89,17 @@ The earlier baseline review at `a945350` used local PostgreSQL, 65 Python tests,
 
 **Utilities and Telecommunications** remains a separate family for supply and charges, telecommunications, interruptions and sewerage. Map its four existing groups independently. Check the boundary with maintenance using electrical repairs versus utility charges. The former Building services and standalone Janitorial services and pest control labels are historical references only.
 
-**Owner review pending.** The [decision inventory](crelease/maintenance-inventory.md) maps the profiles and SQL publication chains. Verified 43 approved template digests and 13 released rule digests against published snapshots. Seven HVAC linker tests passed. Direct recovery C is the sole active alternative. A and B are historical in the deployed catalog. The local MCP client filters retired alternatives. No hosted MCP release was verified. Resolve pool recovery, service frequency and remaining scope questions before migrating identities.
+**HVAC decisions recorded, verification in progress.** The [decision inventory](crelease/maintenance-inventory.md) maps the profiles and SQL publication chains. Verified 43 approved template digests and 13 released rule digests against published snapshots. Seven HVAC linker tests passed. Direct recovery C is the sole active alternative. A and B are historical in the deployed catalog. The local MCP client filters retired alternatives. No hosted MCP release was verified.
 
-Inventory each provision, alternative, revision, current SQL ID, transaction element, applicable rule and existing code dependency. Reuse the [worked example](crelease/maintenance-worked-example.md) and [native profiles](../leaseforms/profiles). Mark imported wording, eligibility, potential defaults, gaps and unresolved editorial questions.
+The owner selected GAAP useful life only for expense pools and twice-yearly tenant service independent of filters. The local catalog retires fixed months and its descendants. Six catalog and seven Standard tests passed. Verify deployment, interview guidance and template coverage. Resolve shared feeds before migrating identities.
+
+Inventory each provision, alternative, revision, current SQL ID, transaction element, applicable rule and existing code dependency. Reuse the [worked example](crelease/maintenance-worked-example.md) and [native profiles](../leaseforms/profiles). Mark imported wording, eligibility, gaps and unresolved editorial questions.
 
 **Exit** The owner can trace HVAC maintenance, repair, replacement and reimbursement separately and identify which numbered records are alternatives and which are wording revisions.
+
+The owner approved [individual landscaping questions](crelease/maintenance-inventory.md#landscaping-scope) only for confirmed tenant-exclusive areas. Irrigation charges follow Building Services. Verify that only exceptions trigger a separate payment question. Implementation and testing remain open. Test absent, shared, exclusive, mixed and unresolved cases against Common Areas and utility terms.
+
+The owner selected all three [landscaping alternatives](crelease/maintenance-inventory.md#landscaping-repair-and-replacement) independently for repair and replacement. Verify that maintenance, repair and replacement can differ across all applicable families. Exact wording, approval, implementation and verification across the five libraries remain open.
 
 ### 2. Formalize the Clause Library hierarchy
 
@@ -81,17 +109,17 @@ Give each family, provision, alternative and version a stable identity. Preserve
 
 ### 3. Complete the corresponding transaction elements
 
-Adopt the [four shared libraries](architecture.md#platform-definitions-and-transaction-values) across intake and verification. **Implemented.** The [editor](../app/admin/fields/manager.tsx) and [classification inventory](transaction-elements.md) cover all 128 existing definitions. The [SQL migration](../cloud/feedback/schema.sql) supplies the baseline and subsequent layouts publish complete classification maps. [Admin tests](../cloud/feedback/admin.test.mjs) and the [128-element test](../cloud/feedback/tenant-healthcare.test.mjs) check approval, preserved bindings, counts and snapshot isolation. Local browser checks cover filtering, reloading a draft, approval and responsive layouts.
+Adopt the [five shared libraries](architecture.md#platform-definitions-and-transaction-values) across intake and verification. **Implemented.** The [editor](../app/admin/fields/manager.tsx) and [classification inventory](transaction-elements.md) cover all 128 existing definitions. The [SQL migration](../cloud/feedback/schema.sql) supplies the baseline and subsequent layouts publish complete classification maps. [Admin tests](../cloud/feedback/admin.test.mjs) and the [128-element test](../cloud/feedback/tenant-healthcare.test.mjs) check approval, preserved bindings, counts and snapshot isolation. Local browser checks cover filtering, reloading a draft, approval and responsive layouts.
 
 1. Extend the inventory to equipment choices and expense configurations outside the current SQL field definitions. Map each to a fact, deal term or derived value. Record type, unit, occurrence scope and permitted alternatives separately. Preserve existing identifiers, bindings, approvals and saved answers.
 2. Manage elections as choices on deal terms. Keep their eligibility, dependencies and calculations in versioned rules. Retain review events as transaction history. No separate Decision Library is planned.
 3. Use the same definitions in guided and AI intake, playbooks, assembly, comparison and MCP. Record the applicable definition revision, source, confirmation and occurrence for each transaction value. Pin the relevant elements, rules, clauses and template in each document revision's assembly manifest.
 
-**Exit check** — Use the same HVAC replacement element in two leases. Apply a private playbook preference in one and confirm a different LOI election in the other. Verify the appropriate wording in each, preserve both histories after a definition revision and confirm that neither deal changes a template default. Check that two lessees retain distinct names and that changing a stop rate recalculates only the affected deal's annual stop.
+**Exit check** — Use the same HVAC replacement element in two leases. Apply a private playbook preference in one and confirm a different LOI election in the other. Verify the appropriate wording in each, preserve both histories after a definition revision and confirm that neither deal changes the shared definition. Check that two lessees retain distinct names and that changing a stop rate recalculates only the affected deal's annual stop.
 
 ### 4. Implement the Rule Library
 
-Move applicability, dependencies, eligibility, precedence, incompatibilities, suppression and calculations into approved, versioned rules. Record each result with its inputs and rule version. Keep optional template defaults and private preferences distinct from requirements.
+Move applicability, dependencies, eligibility, precedence, incompatibilities, suppression and calculations into approved, versioned rules. Record each result with its inputs and rule version. Keep future playbook preferences distinct from requirements.
 
 #### Contract linker pilot in Maintenance, Repairs and Services
 
@@ -121,7 +149,7 @@ Implement the [assembly manifest](architecture.md#r3-preserve-the-deal-across-li
 
 ### 6. Verify provisions and review exceptions
 
-Compare two different valid compositions. Distinguish library history, transaction verification and negotiation history. Test a changed amount, an approved election differing from a template default, edited wording, a bespoke recovery cap, an optional omission, a required omission, a conflict and a damaged anchor.
+Compare two different valid compositions. Distinguish library history, transaction verification and negotiation history. Test a changed amount, an approved election differing from a playbook preference, edited wording, a bespoke recovery cap, an optional omission, a required omission, a conflict and a damaged anchor.
 
 **Exit** A checked-in fixture suite puts each change in the correct report. An approved election retains standard status. Only an applicable rule or template requirement supports an omission finding. Unknown text remains unverified. Report wording coverage, completeness and compatibility separately.
 
@@ -192,13 +220,13 @@ Generate an editable questionnaire for unresolved issues within a participant's 
 
 #### 5. Complete Word assembly and verification · R1–R6
 
-Build reusable document structures that reference approved provisions, transaction elements and rules by ID. Let the owner specify document requirements and recommended defaults. Test that a drafter can select an eligible alternative or negotiate a private edit without changing the template or the shared provision.
+Build reusable document structures that reference approved provisions, transaction elements and rules by ID. Let the owner specify document requirements. Test that a drafter can select an eligible alternative or negotiate a private edit without changing the template or the shared provision.
 
 Implement [separate composition and formatting profiles](architecture.md#document-composition-and-formatting-profiles) in the Template Library. Let a drafter preview and switch compatible profiles for the same assembled content. Keep the original render and its pinned profile revision available.
 
 **Acceptance test** Render one confirmed lease twice, once with the LeaseForms profile and once with a fictional law firm's profile. Reopen both Word files. Verify different styles and numbering, identical provision IDs, order, approved versions, wording, negotiated edits, values, elections, signers and cross-reference targets. Confirm that the exception report identifies no substantive change. Reject a profile that hides a required paragraph. Revise the firm profile and reproduce its earlier rendering from the saved manifest.
 
-Extend provision mapping and manifest coverage across the supported R107 scope. Exercise Word formatting early with numbering, conditional sections, schedules, repeating parties, signatures and exhibits. Preserve native decision evidence through formatting. Resolve or visibly block annual rent without source wording, the landlord-only broker spelling discrepancy, HVAC service frequency ambiguity, incomplete schedules and exhibit references. Require owner approval for substantive changes.
+Extend provision mapping and manifest coverage across the supported R107 scope. Exercise Word formatting early with numbering, conditional sections, schedules, repeating parties, signatures and exhibits. Preserve native decision evidence through formatting. Reconcile legacy HVAC profile checks with the twice-yearly service decision. Resolve or visibly block annual rent without source wording, the landlord-only broker spelling discrepancy, incomplete schedules and exhibit references. Require owner approval for substantive changes.
 
 **Exit** — generate, reopen and inspect representative Word leases with their assembly manifests and recipient package. Return a document edited outside the platform and detect changed, inserted, missing, reordered and unmapped content. Check text and layout separately. Verify historical reconstruction after an upgrade. Never mark an incomplete draft final.
 
