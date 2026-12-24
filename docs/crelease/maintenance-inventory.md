@@ -15,7 +15,7 @@ The four former Building services groups belong to Utilities and Telecommunicati
 1. **Direct reimbursement.** Keep three economic choices distinct in the inventory. Direct @1 spreads net cost over the remaining full months of the initial term. @2 uses GAAP useful life with payments limited to the initial term. @3 continues scheduled installments through effective renewals and extensions. **Owner decision.** Offer only C (root @3, current @5) for new selections. Retire A (@1) and B (@2) from active choices. Keep these records accessible as history. Pool recovery is a separate decision.
 2. **Pool recovery · owner decision.** Offer only GAAP useful life (root @2, current @4). Preserve fixed months (@1) as history. A pool election needs an eligible pool and a compatible exclusion or exception.
 3. **Service · owner decision.** Use twice yearly for the elected tenant agreement, consistent with the approved semi-annual provision. Disregard quarterly source guidance. Keep filter changes independent. The original profiles still flag the source conflict. Verify the interview and update the release check when revising profiles.
-4. **Scope.** Allocate Maintenance, Repair and Replacement independently. Landlord performs all three for Shared Building Systems. Review existing shared-feed exclusions and general tenant duties for conflicts.
+4. **Scope.** Allocate Maintenance, Repair and Replacement independently. Landlord performs all three for Shared Building Systems. Use the approved Building Systems Exclusion for applicable allocations.
 
 ### Verification and next review
 
@@ -123,13 +123,119 @@ On 24 December 2026 the owner approved the exact text above as the sole standard
 
 All three expense records matched their approved SQL hashes on 24 December 2026. Shared status alone does not establish CAM eligibility. The building Operating Expenses provision excludes common-area costs and requires a documented allocation for mixed invoices before applying the tenant share. Block duplicate recovery of the same cost. Review Repair and Replacement separately, including capital exclusions, exceptions, GAAP useful life and tenant-caused damage.
 
+### Notice of Required Maintenance, Repair and Replacement
+
+**Approved as written · 24 December 2026.** [Sole standard notice provision](../../cloud/feedback/landlord-work-notice-release.sql) for all Landlord work, including Shared Building Systems.
+
+Tenant shall promptly notify Landlord in writing of any condition of which Tenant becomes aware that requires Maintenance, Repair or Replacement by Landlord under this Lease.
+
+Landlord shall perform or cause to be performed all Maintenance, Repair and Replacement for which Landlord is responsible under this Lease with reasonable diligence after receiving notice from Tenant or otherwise obtaining actual knowledge of the condition requiring such work, whichever occurs first.
+
+Landlord’s obligation to perform scheduled, routine or preventive Maintenance shall not be conditioned upon notice from Tenant. Tenant’s failure to provide notice shall not relieve Landlord of any obligation concerning a condition of which Landlord has actual knowledge.
+
+Preserve existing pins to `work-notice-and-liability@1`. Do not combine its notice condition with the approved provision in new templates. Review limits on liability separately.
+
+### Failure to Notify
+
+**Approved as written · 24 December 2026.** [Sole standard provision](../../cloud/feedback/failure-to-notify-release.sql) for ordinary and emergency work notices.
+
+If Tenant fails to provide any notice required under the provisions of this Lease concerning Maintenance, Repair or Replacement, Tenant shall be responsible for any additional damage and reasonable expenses to the extent caused by Tenant’s failure to provide timely notice.
+
+Tenant shall not be responsible under this provision for the original condition requiring Maintenance, Repair or Replacement or for any damage or expense that would have occurred or been incurred had Tenant provided timely notice.
+
+Tenant’s failure to provide notice shall not relieve Landlord of its obligations under this Lease or transfer responsibility for the performance of any Maintenance, Repair or Replacement from Landlord to Tenant.
+
+### Reimbursement of Tenant-Caused Damage
+
+**Approved as written · 24 December 2026.** [Sole standard reimbursement procedure](../../cloud/feedback/tenant-damage-reimbursement-release.sql). Address Additional Rent separately through a generally applicable provision.
+
+Except as otherwise expressly provided in this Lease, whenever Tenant is responsible under this Lease for damage or expenses for which Landlord has paid, Tenant shall reimburse Landlord for the reasonable and necessary costs actually paid by Landlord to the extent attributable to Tenant’s responsibility.
+
+Landlord shall deduct insurance proceeds, warranty payments, rebates and other credits or reimbursements attributable to the same costs and shall credit Tenant for any amounts previously paid by Tenant. Landlord shall make any corresponding adjustments necessary to prevent duplicate recovery.
+
+Landlord shall provide Tenant with copies of applicable invoices, evidence of Landlord’s payment and an itemized statement identifying the basis for Tenant’s responsibility and showing the calculation of the amount due.
+
+Tenant shall reimburse Landlord within thirty (30) days after receiving such documentation.
+
+Shared systems damage revision 2 uses this procedure. Preserve the distinct liability triggers and avoid duplicate claims under Failure to Notify, tenant damage and expense pools. Review the legacy neglect remedy separately.
+
+### Emergency Notification
+
+**Approved as written · 24 December 2026.** [Sole standard emergency notification provision](../../cloud/feedback/emergency-notification-release.sql), supplementing the standard Landlord work notice.
+
+If Tenant becomes aware of a condition requiring immediate attention to prevent or mitigate injury to persons, damage to property or a material interruption of essential services, Tenant shall immediately notify Landlord or Landlord’s designated emergency contact by telephone or other reasonably available means of communication.
+
+Notwithstanding any contrary notice provision of this Lease, such notification shall constitute sufficient notice to Landlord for purposes of responding to the emergency. Tenant shall confirm the notification in writing as soon as reasonably practicable thereafter. Failure to provide written confirmation shall not relieve Landlord of its obligations concerning an emergency of which Landlord has actual knowledge.
+
+Nothing in this provision shall require Tenant to delay contacting emergency services or taking reasonable measures to protect persons or property.
+
+Track the designated emergency contact as a transaction element.
+
+### Emergency Work Authorization
+
+**Approved as written · 24 December 2026.** [Sole standard provision](../../cloud/feedback/emergency-work-authorization-release.sql), including for Shared Building Systems. Reserve broader authority for negotiation.
+
+Tenant may take reasonable measures necessary to protect persons or property from imminent harm arising from an emergency. Except for such protective measures, Tenant shall not perform or arrange for the performance of any Maintenance, Repair or Replacement that is Landlord’s responsibility under this Lease without Landlord’s prior authorization.
+
+Landlord may provide such authorization orally in an emergency, subject to subsequent written confirmation. Any work authorized by Landlord shall be performed by appropriately qualified persons in accordance with applicable laws and the scope of Landlord’s authorization.
+
+Nothing in this provision shall obligate Tenant to perform or arrange for any work that is Landlord’s responsibility under this Lease.
+
+Coordinate template placement with alteration consent and emergency access.
+
+### Reimbursement of Authorized Emergency Expenses
+
+**Approved as written · 24 December 2026.** [Sole standard provision for authorized emergency work](../../cloud/feedback/authorized-emergency-expenses-release.sql).
+
+Landlord shall reimburse Tenant for all reasonable and necessary expenses actually paid by Tenant for emergency work performed or arranged by Tenant within the scope of Landlord’s authorization.
+
+Tenant shall provide Landlord with copies of applicable invoices, evidence of payment and a description of the work performed. Landlord shall reimburse Tenant within thirty (30) days after receiving such documentation.
+
+Tenant shall credit Landlord for any insurance proceeds, warranty payments, rebates or other reimbursements received by Tenant for the same expenses. Neither party shall be entitled to duplicate recovery of any expense.
+
+Landlord’s reimbursement of Tenant shall not relieve Tenant of any independent obligation under this Lease to reimburse Landlord for expenses otherwise recoverable from Tenant.
+
+### Emergency protective expenses
+
+**Approved as written · 24 December 2026.** [Sole standard reimbursement provision for emergency protective measures without prior authorization](../../cloud/feedback/emergency-protective-expenses-release.sql).
+
+Landlord shall reimburse Tenant for reasonable and necessary expenses actually paid by Tenant in taking immediate protective measures to prevent or mitigate imminent injury to persons or damage to property arising from a condition for which Landlord is responsible under this Lease, provided that obtaining Landlord’s prior authorization was not reasonably practicable under the circumstances.
+
+Such protective measures shall be limited to those reasonably necessary to address the immediate threat and shall not include permanent repairs or replacements unless separately authorized by Landlord.
+
+Tenant shall notify Landlord of the protective measures taken as soon as reasonably practicable. Reimbursement shall be subject to the same documentation, payment, credit and recovery provisions applicable to authorized emergency work.
+
+Check immediate water extraction separately from permanent pipe replacement on a mixed invoice. Verify the cross-reference to authorized emergency reimbursement for documentation, the 30-day payment period, credits and independent recovery. Keep emergency notification and notice of measures taken distinct.
+
 ### Excluded shared feeds
 
-**Existing approved language.** The approved boundary and both landlord and multi-tenant tenant systems branches exclude feeder or bus pipes or lines provided by the landlord to serve more than one tenant, including lines inside the premises. The exclusion identifies no responsible party. It does not cover every shared duct or conduit. Reconcile the older tenant-based test with the new premises-based scope before replacing any text.
+**Legacy language.** The approved boundary and both landlord and multi-tenant tenant systems branches exclude feeder or bus pipes or lines provided by the landlord to serve more than one tenant, including lines inside the premises. The exclusion identifies no responsible party. It does not cover every shared duct or conduit. Use the approved exclusion below for new allocations.
 
-Check the tenant residual and all-tenant fallback provisions. Both are broad enough to raise a conflict for an excluded line inside the premises. Common Areas @2 mentions utility expenses but does not expressly allocate work on shared feeds.
+**Conflict review · 24 December 2026.** Compared the approved shared provisions with the [base profile](../../leaseforms/profiles/maintenance/maintenance-profile.json), [action selection](../../leaseforms/assembly/maintenance_actions.py) and legacy wording below. Text and approval status matched the authenticated SQL snapshot across 20 base, six feature, five action and one bespoke support records. This comparison does not establish publication of the new shared provisions.
 
-**Proposal for review.** Expressly carve shared portions out of conflicting general duties. Preserve all existing approved clauses and lease pins until superseding wording is reviewed and approved.
+| Provision | Finding | Proposed treatment for new leases |
+|---|---|---|
+| Tenant introduction and residual duty (P0154) | The residual already excepts items expressly assigned to Landlord. With all three shared duties present, the catchall yields. An exclusion alone leaves a gap. The introduction puts assigned work at Tenant’s cost. | Require all three Landlord duties on confirmed shared portions. Preserve independent allocations for other portions. |
+| All-tenant summary (P0133) | The summary declares no Landlord items and gives Tenant all work. The four legacy tenant elections do not check shared systems. | Suppress the summary whenever Landlord retains any of these duties. |
+| Systems branches, shared-feed boundary and equipment priority | The multi-tenant exclusion misses shared ducts, systems serving only Common Areas and lines serving two premises occupied by one tenant. The single-tenant branch lacks the exclusion. Specific equipment allocations can override the residual and require Tenant to perform and pay. | Apply the service test per component before assigning general, interior or equipment duties. Keep shared portions outside conflicting allocations for either party. Do not rely on the multi-tenant flag. Preserve separate recovery terms. |
+| Neglect and cost recovery (P0166) | Its override can shift performance to Tenant and permit full repair cost as Additional Rent after a statement. The approved shared damage provision keeps work with Landlord and requires documented, attributable net costs. The priority companion addresses ordinary recovery limits only. | Exclude shared work from the conflicting performance and self-help charges. Use only the approved shared damage process for fault-based reimbursement. Preserve unrelated workmanship duties. |
+| Notice and specific duties | Written notice conditions Landlord’s duties. Smoke detector checks, batteries and bulbs may overlap shared equipment. The HVAC boundary resolves filters and service agreements only. | Use the approved notice provision and distinguish reporting from servicing shared equipment before final selection. |
+
+**[Building Systems Exclusion](../../cloud/feedback/building-systems-exclusion-release.sql) · approved as written on 24 December 2026**
+
+The foregoing allocation excludes Shared Building Systems. A branch or component otherwise covered by this allocation is not excluded solely because it is connected to a Shared Building System.
+
+Replace the narrow exception in both versions of `systems-landlord` and `systems-tenant-multi`, and in `shared-feed-boundary@1`. Preserve the positive scope of each allocation. Apply the same exclusion to both single-tenant variants where shared systems exist. Check for multiple individual premises within one lease before treating any branch as dedicated. Preserve historical pins. All seven source IDs were verified against the authenticated clause service. Place the approved paragraph immediately after the allocation it qualifies, without repeating the legacy exception. Template integration is pending.
+
+### Shared Building Systems Responsibility Boundary
+
+**Approved as written · 24 December 2026.** [Version 1 SQL release](../../cloud/feedback/shared-building-systems-responsibility-boundary-release.sql). The boundary preserves express reimbursement obligations and creates none. Suppress the all-tenant summary when Landlord retains duties. Interview and template integration remain pending.
+
+Notwithstanding any contrary provision of this Lease, Tenant shall have no obligation to perform or arrange for the Maintenance, Repair or Replacement of Shared Building Systems. Landlord’s responsibility for such work shall remain unaffected by the location of any Shared Building System or by any general or specific allocation of maintenance, repair or replacement responsibilities to Tenant.
+
+Nothing in this provision shall relieve Tenant of any obligation expressly imposed under this Lease to reimburse Landlord for expenses relating to Shared Building Systems.
+
+Test a common corridor supply duct inside one suite, a main serving two individual premises leased by the same tenant, and a dedicated branch off that main. Only the first two qualify as shared. Clarify unknown service areas. For tenant damage to the main, keep Landlord in charge and test credits, supporting documentation, the 30-day deadline and duplicate charges.
 
 ### Repair expense recovery
 
@@ -168,7 +274,15 @@ The approved pool formula (`leaseforms.maintenance.expense-pool-capital-recovery
 
 **Owner decision · 24 December 2026.** Offer fault-based responsibility only. Causation alone does not trigger direct reimbursement.
 
-**Approved provision · `leaseforms.maintenance.shared-building-systems-tenant-damage@1`**
+**Approved revision 2 · `leaseforms.maintenance.shared-building-systems-tenant-damage@2`**
+
+Landlord shall remain responsible for arranging and paying for all Maintenance, Repair and Replacement of Shared Building Systems. Tenant shall reimburse Landlord in accordance with the Reimbursement of Tenant-Caused Damage provision only to the extent the damage was caused by Tenant’s breach of this Lease or by the negligence or willful misconduct of Tenant or Tenant’s agents, employees, invitees, licensees or visitors.
+
+Landlord shall identify the conduct giving rise to Tenant’s responsibility in its itemized statement and adjust charges to all affected tenants to prevent duplicate recovery.
+
+Approved as written on 24 December 2026. The [revision record](../../cloud/feedback/shared-building-systems-tenant-damage-v2.json) references the original wording hash. Use Initial Payment and [Reimbursement of Tenant-Caused Damage](#reimbursement-of-tenant-caused-damage) for reasonable and necessary costs actually paid, documentation, credits and the 30-day deadline. Preserve the specific conduct statement and adjustments for all affected tenants.
+
+**Historical version · `leaseforms.maintenance.shared-building-systems-tenant-damage@1`**
 
 Landlord shall remain responsible for arranging and paying for all Maintenance, Repair and Replacement of Shared Building Systems. Tenant shall reimburse Landlord for the documented net costs of that work only to the extent the damage was caused by Tenant’s breach of this Lease or by the negligence or willful misconduct of Tenant or Tenant’s agents, employees, invitees, licensees or visitors.
 
@@ -182,9 +296,9 @@ Tenant shall pay the amount due within thirty (30) days after receiving copies o
 
 ### Priority of tenant-caused damage
 
-**Owner decision · 24 December 2026.** The fault-based reimbursement obligation takes precedence over all ordinary expense recovery limitations for Shared Building Systems. This applies to Maintenance, Repair (including capitalized Repair) and Replacement. Keep the approved three-paragraph provision unchanged.
+**Owner decision · 24 December 2026.** The fault-based reimbursement obligation takes precedence over all ordinary expense recovery limitations for Shared Building Systems. This applies to Maintenance, Repair (including capitalized Repair) and Replacement. The priority wording remains unchanged. Match each priority revision to the corresponding damage revision.
 
-**Approved companion provision · `leaseforms.maintenance.shared-building-systems-tenant-damage-priority@1`**
+**Approved companion provision · `leaseforms.maintenance.shared-building-systems-tenant-damage-priority@2`** (same wording as @1, updated reference to damage @2)
 
 On 24 December 2026 the owner approved the following exact wording. The [SQL release](../../cloud/feedback/shared-building-systems-tenant-damage-priority-release.sql) records `owner-2026-12-24-shared-building-systems-tenant-damage-priority` and requires the approved tenant damage provision.
 

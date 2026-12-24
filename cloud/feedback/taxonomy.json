@@ -38,13 +38,13 @@
     "name": "Rent, Payments and Deposits",
     "aliases": ["Rent", "Dishonored checks", "Rent and Payment Terms", "Security Deposits", "Security deposit", "Security Deposit"],
     "topics": [
-      {"id": "base-rent", "name": "Base Rent", "clauses": ["rent.fixed-monthly", "rent.scheduled"]},
-      {"id": "additional-rent", "name": "Additional Rent", "clauses": ["rent.additional-real-estate-taxes", "rent.additional-property-insurance", "rent.additional-common-area-maintenance"]},
-      {"id": "payment-and-acceptance", "name": "Payment and Acceptance", "clauses": ["rent.payment-method", "miscellaneous.acceptance-of-rent"]},
-      {"id": "returned-payments", "name": "Returned Payments", "clauses": ["dishonored-checks"]},
+      {"id": "base-rent", "name": "Base Rent", "clauses": ["term.rent", "rent.fixed-monthly", "rent.scheduled"]},
+      {"id": "additional-rent", "name": "Additional Rent", "clauses": ["term.additional-rent", "rent.additional-rent-exclusions", "rent.additional-real-estate-taxes", "rent.additional-property-insurance", "rent.additional-common-area-maintenance"]},
+      {"id": "payment-and-acceptance", "name": "Payment and Acceptance", "clauses": ["rent.payment-of-rent", "rent.payment-methods", "rent.payment-instruction-changes", "rent.receipt-of-payment", "rent.deductions-and-offsets", "rent.payment-method", "miscellaneous.acceptance-of-rent"]},
+      {"id": "returned-payments", "name": "Returned Payments", "clauses": ["rent.replacement-of-dishonored-payments", "rent.dishonored-payment-no-charge", "rent.dishonored-payment-fixed", "rent.dishonored-payment-actual-cost", "rent.dishonored-payment-limitations", "rent.repeated-dishonored-payments", "dishonored-checks"]},
       {"id": "interest-on-late-payments", "name": "Interest on Late Payments", "clauses": ["miscellaneous.interest"]},
       {"id": "taxes-on-rent", "name": "Taxes on Rent", "clauses": ["miscellaneous.rent-tax"]},
-      {"id": "late-charges", "name": "Late Charges", "clauses": ["rent.late-fee"]},
+      {"id": "late-charges", "name": "Late Charges", "clauses": ["rent.late-fee-none", "rent.late-fee-fixed", "rent.late-fee-percentage", "rent.late-fee-greater-of", "rent.late-fee-lesser-of", "rent.late-fee-limitations", "rent.late-fee-grace-none", "rent.late-fee-grace-calendar-days", "rent.late-fee-grace-business-days", "rent.late-fee-grace-effect", "rent.late-fee"]},
       {"id": "proration", "name": "Proration", "clauses": ["rent.partial-months"]},
       {"id": "deposit-terms", "name": "Deposit Terms", "clauses": ["security-deposit"]}
     ]
@@ -87,12 +87,12 @@
       {"id": "pest-control", "name": "Pest Control", "clauses": [], "related": ["janitorial-pest"]},
       {"id": "general-duties", "name": "General Duties", "clauses": ["term.maintenance", "maintenance.manufacturer-recommendations", "term.repair", "maintenance.new-components-for-repair", "term.replacement", "maintenance.new-items-for-replacement", "maintenance.heading", "maintenance.landlord-intro", "maintenance.tenant-intro", "maintenance.tenant-residual", "maintenance.all-tenant-no-landlord-items"]},
       {"id": "equipment", "name": "Equipment", "clauses": ["maintenance.feature-priority", "maintenance.feature-allocation", "maintenance.feature-maintenance-and-repair"]},
-      {"id": "cost-recovery", "name": "Cost Recovery", "clauses": ["maintenance.direct-capital-recovery", "maintenance.expense-pool-capital-recovery", "maintenance.neglect-and-cost-recovery"]},
+      {"id": "cost-recovery", "name": "Cost Recovery", "clauses": ["maintenance.direct-capital-recovery", "maintenance.expense-pool-capital-recovery", "maintenance.neglect-and-cost-recovery", "maintenance.tenant-damage-reimbursement"]},
       {"id": "interior", "name": "Interior", "clauses": ["maintenance.interior-landlord", "maintenance.interior-tenant", "maintenance.interior-landlord-general", "maintenance.interior-tenant-general", "maintenance.bulbs", "maintenance.smoke-detectors"]},
       {"id": "landscaping", "name": "Landscaping", "clauses": ["maintenance.landscape-landlord", "maintenance.landscape-tenant"]},
       {"id": "structure-and-roof", "name": "Structure and Roof", "clauses": ["maintenance.structure-landlord", "maintenance.structure-tenant"]},
-      {"id": "building-systems", "name": "Building Systems", "clauses": ["term.shared-building-systems", "maintenance.shared-building-systems-maintenance", "maintenance.shared-building-systems-repair", "maintenance.shared-building-systems-replacement", "maintenance.shared-building-systems-initial-payment", "maintenance.shared-building-systems-tenant-damage", "maintenance.shared-building-systems-tenant-damage-priority", "maintenance.shared-feed-boundary", "maintenance.systems-landlord", "maintenance.systems-tenant-single", "maintenance.systems-tenant-multi"]},
-      {"id": "notice-and-intervention", "name": "Notice and Intervention", "clauses": ["maintenance.work-notice-and-liability"]}
+      {"id": "building-systems", "name": "Building Systems", "clauses": ["term.shared-building-systems", "maintenance.shared-building-systems-maintenance", "maintenance.shared-building-systems-repair", "maintenance.shared-building-systems-replacement", "maintenance.shared-building-systems-initial-payment", "maintenance.shared-building-systems-tenant-damage", "maintenance.shared-building-systems-tenant-damage-priority", "maintenance.shared-building-systems-responsibility-boundary", "maintenance.building-systems-exclusion", "maintenance.shared-feed-boundary", "maintenance.systems-landlord", "maintenance.systems-tenant-single", "maintenance.systems-tenant-multi"]},
+      {"id": "notice-and-intervention", "name": "Notice and Intervention", "clauses": ["maintenance.landlord-work-notice", "maintenance.emergency-notification", "maintenance.emergency-work-authorization", "maintenance.authorized-emergency-expenses", "maintenance.emergency-protective-expenses", "maintenance.failure-to-notify", "maintenance.work-notice-and-liability"]}
     ]
   },
   {
@@ -250,7 +250,7 @@
       {"id": "interpretation", "name": "Interpretation", "clauses": ["miscellaneous.captions-gender-and-number"]},
       {"id": "governing-law", "name": "Governing Law", "clauses": ["miscellaneous.applicable-law"]},
       {"id": "severability", "name": "Severability", "clauses": ["miscellaneous.severability"]},
-      {"id": "deadlines", "name": "Deadlines", "clauses": ["miscellaneous.deadlines"]},
+      {"id": "deadlines", "name": "Deadlines", "clauses": ["term.business-day", "term.calendar-day", "general.references-to-days", "general.computation-of-time", "miscellaneous.deadlines"]},
       {"id": "successors", "name": "Successors", "clauses": ["miscellaneous.successors"]},
       {"id": "force-majeure", "name": "Force Majeure", "clauses": ["miscellaneous.force-majeure"]},
       {"id": "entire-agreement", "name": "Entire Agreement", "clauses": ["miscellaneous.complete-agreement"]},

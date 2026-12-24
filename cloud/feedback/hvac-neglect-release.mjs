@@ -5,19 +5,48 @@ import { digest } from "./clauses.mjs";
 const load = name => JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"));
 
 export function publishHvacNeglect(db, owner) {
-  return publishHvacRevisions(db, owner, load("./hvac-neglect-release.json"), "owner-hvac-neglect-recovery-exact-wording");
+  return publishRevisions(db, owner, load("./hvac-neglect-release.json"), "owner-hvac-neglect-recovery-exact-wording");
 }
 
 export function publishHvacDeadline(db, owner) {
-  return publishHvacRevisions(db, owner, load("./hvac-deadline-release.json"), "owner-hvac-recovery-deadline-exact-wording");
+  return publishRevisions(db, owner, load("./hvac-deadline-release.json"), "owner-hvac-recovery-deadline-exact-wording");
 }
 
 export function publishHvacFilters(db, owner) {
-  return publishHvacRevisions(db, owner, load("./hvac-filter-release.json"), "owner-2026-12-24-hvac-filters");
+  return publishRevisions(db, owner, load("./hvac-filter-release.json"), "owner-2026-12-24-hvac-filters");
+}
+
+// Both revisions share one operator transaction. The priority text is unchanged.
+export async function publishSharedDamage(db, owner) {
+  const damage = load("./shared-building-systems-tenant-damage-v2.json");
+  const priorityBase = "leaseforms.maintenance.shared-building-systems-tenant-damage-priority@1";
+  const priorityHash = "1faa0e2f00ba5db8b3cb99aeba77245cde76e618993a21950a8a5214361f409f";
+  const payment = "leaseforms.maintenance.shared-building-systems-initial-payment@1";
+  const procedure = "leaseforms.maintenance.tenant-damage-reimbursement@1";
+  const prerequisites = [
+    [procedure, "49218c571180137997caceb5900cb0ff5d099fdbeffd11577874bba4609b170a"],
+    [payment, "2b187f97ba41b8fd5db62f218cf773dad35294835eca822c4c3093bfbd7fdc32"],
+    [damage.baseId, damage.baseSha256], [priorityBase, priorityHash],
+  ];
+  const wording = new Map();
+  for (const [id, hash] of prerequisites) {
+    const { rows: [row] } = await db.query(`
+      SELECT v.wording FROM standard_clause_versions v
+      JOIN standard_clause_approvals a ON a.version_id=v.id
+      WHERE v.id=$1 AND a.text_sha256=$2 FOR SHARE`, [id, hash]);
+    if (!row || digest(row.wording) !== hash) throw Error("Missing approved prerequisite: " + id);
+    wording.set(id, row.wording);
+  }
+  return publishRevisions(db, owner, [
+    { ...damage, dependencies: { requiresClauses: [payment, procedure] } },
+    { id: "leaseforms.maintenance.shared-building-systems-tenant-damage-priority@2",
+      baseId: priorityBase, baseSha256: priorityHash, text: wording.get(priorityBase), sha256: priorityHash,
+      dependencies: { requiresClause: damage.id } },
+  ], "owner-2026-12-24-shared-building-systems-tenant-damage-v2");
 }
 
 // Operator release. The caller supplies one transaction and the approving owner.
-async function publishHvacRevisions(db, owner, revisions, evidence) {
+async function publishRevisions(db, owner, revisions, evidence) {
   await db.query("SELECT pg_advisory_xact_lock(721649)");
   if (!(await db.query("SELECT 1 FROM standard_clause_owner WHERE account_id=$1", [owner])).rows.length)
     throw Error("Clause owner required");
@@ -31,12 +60,18 @@ async function publishHvacRevisions(db, owner, revisions, evidence) {
     if (!base || digest(base.wording) !== baseSha256 || digest(text) !== sha256)
       throw Error("Clause wording failed verification: " + id);
     const { rows: [existing] } = await db.query(`
-      SELECT v.wording, a.text_sha256, a.evidence, p.base_id, p.approver
+      SELECT v.wording, v.metadata, a.text_sha256, a.evidence, p.base_id, p.approver
       FROM standard_clause_versions v
       LEFT JOIN standard_clause_approvals a ON a.version_id=v.id
       LEFT JOIN standard_clause_publications p ON p.version_id=v.id
       WHERE v.id=$1`, [id]);
     if (existing) {
+      if (revision.dependencies) {
+        const { requiresClause, requiresClauses } = existing.metadata;
+        if (requiresClause !== revision.dependencies.requiresClause ||
+            JSON.stringify(requiresClauses) !== JSON.stringify(revision.dependencies.requiresClauses))
+          throw Error("Existing dependencies differ: " + id);
+      }
       if (existing.wording !== text || existing.text_sha256 !== sha256 || existing.evidence !== evidence ||
           existing.base_id !== baseId || existing.approver !== owner)
         throw Error("Existing publication differs: " + id);
@@ -54,6 +89,11 @@ async function publishHvacRevisions(db, owner, revisions, evidence) {
       const metadata = {
         ...base.metadata, variantId: variant, parentVersionId: baseId, publishedRevision: publishedAt, sourceRefs: [],
       };
+      if (revision.dependencies) {
+        delete metadata.requiresClause;
+        delete metadata.requiresClauses;
+        Object.assign(metadata, revision.dependencies);
+      }
       delete metadata.source;
       await db.query(`INSERT INTO standard_clause_versions(id,library_path,position,family_id,wording,metadata)
         VALUES ($1,$2,$3,$4,$5,$6)`, [id, base.library_path, position, base.family_id, text, JSON.stringify(metadata)]);

@@ -4,14 +4,16 @@ Updated 24 December 2026 · [GitHub main](https://github.com/gabebass/LeaseForms
 
 ## Resume here
 
-Complete the commercial leasing standard family by family before resuming document generation or existing-document migration. Resume at **Maintenance, Repairs and Services → Building Systems** in the [owner dashboard](https://leaseforms.vercel.app/admin/development). Read the [decision inventory](docs/crelease/maintenance-inventory.md) alongside the approved SQL records.
+Resume at **General Provisions → Deadlines**. The next decision is **Time Is of the Essence**. Read the [roadmap](docs/distribution.md#computation-of-time) alongside the approved SQL records. Complete the libraries family by family before resuming generation or existing-document migration.
 
-1. Review the general tenant residual duty and narrow shared-feed exclusions against the approved Shared Building Systems definition and Landlord duties. Identify conflicts before proposing changes. The [HVAC Responsibility Boundary](docs/crelease/maintenance-inventory.md#shared-and-dedicated-hvac-duties) is approved as written. It limits tenant filter and service agreement duties to dedicated portions. Landlord maintains shared portions wherever located.
+1. Review the existing Time Is of the Essence sentence in `leaseforms.miscellaneous.deadlines@1` as a standalone provision. [Computation of Time draft 2](cloud/feedback/computation-of-time-release.sql) is approved as the sole standard provision. Preserve historical pins and keep day definitions, computation, grace periods and cure distinct. Production publication and assembly integration remain pending.
 2. Offer [three landscaping alternatives](docs/crelease/maintenance-inventory.md#landscaping-repair-and-replacement) separately for repair and replacement. Exact wording and implementation remain pending. Individual questions apply only to tenant-exclusive areas. Irrigation charges follow Building Services unless an exception applies.
 3. Verify twice-yearly HVAC interview guidance and template coverage. Legacy generation profiles still flag the quarterly source conflict. Keep generation deferred.
 4. Record decisions and evidence for each of the five libraries. Verify normal, conflicting, incomplete and exceptional cases before closing a topic. Obtain explicit approval for substantive wording changes under the [approval policy](docs/crelease/approval-policy.md).
 
 ## Decisions and constraints
+
+The [three lease offerings](docs/architecture.md#commercial-lease-offerings) share one structured agreement. Apply the [library requirements](docs/architecture.md#library-requirements-for-all-offerings) now across all families, starting with a retrospective Maintenance review. Capture permanent elections, scoped allocations, classification, publication eligibility, dependencies, placement and gaps. Design departures now. The [phased roadmap](docs/distribution.md#phased-milestones-and-acceptance-checks) defers assembly, operative tables, playbooks, the full Agreement Review and Validation Engine, edition approval and archive publication. No defaults or new legal wording approved by this planning decision.
 
 The owner approved [HVAC filter revision 2](docs/crelease/maintenance-inventory.md#hvac-filter-duty) as written. No standard or default fixed interval applies. Fixed intervals require separate negotiation. Fourteen targeted tests passed locally. The [operator release](cloud/feedback/hvac-neglect-release.mjs) is pending production publication. The separate twice-yearly service agreement remains unchanged.
 

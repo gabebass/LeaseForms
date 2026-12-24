@@ -4,6 +4,58 @@ Planning baseline • 19 December 2026 • Intake implementation reviewed at `eb
 
 This is the master planning document. Use the [development roadmap](distribution.md) for delivery order and acceptance tests, [Standard operations](leaseforms-standard.md) for the deployed library, and [crelease](crelease/README.md) for source evidence and the early schema. This document records product decisions. It grants no approval to publish legal language.
 
+## Commercial lease offerings
+
+**Owner decision · 24 December 2026.** Support three offerings.
+
+| Offering | What the parties sign |
+|---|---|
+| Short-form commercial lease | An agreement identifying the parties, economics, premises, elections and exceptions. It incorporates a specific, permanently archived edition of LeaseForms Standard Terms by reference. This keeps detailed protections practical for routine and lower-dollar transactions. |
+| Fully integrated standard lease | A single document containing the same transaction terms and the same edition of Standard Terms. For identical inputs, the two standard formats must have equivalent substantive effect. |
+| Fully customized lease | A lease assembled from the approved libraries to reflect the negotiated transaction. |
+
+**Required · 24 December 2026.** Use one structured representation of the parties’ legal and economic arrangement across all three offerings. Equivalent facts, elections and departures must produce equivalent obligations, including in a customized lease built from equivalent terms. Preserve substantive detail when simplifying execution. All formats use the same five libraries and authoritative SQL versions. Standards Publication and Archive is a publishing capability. Later playbooks govern edition composition and defaults.
+
+Keep the transaction agreement, published terms, supplements and deviations, and exhibits separately identifiable. Distinguish fixed provisions, transaction facts, elections, conditional terms and negotiated or specialized additions. Use one resolved set of terms for both standard formats, preserving precedence and version pins. Support an abbreviated interview and responsibility schedules. Expose the same review by exception on the website, API and MCP.
+
+Archive immutable editions with permanent identifiers, versions and dates, stable public URLs, downloadable PDFs, machine-readable content, fingerprints, exact clause and definition manifests, change logs and comparisons. Issue corrections as new editions. Existing transactions retain their original edition and modifications. Deliver the exact edition before signature, record delivery and acknowledgment, and retain an independent copy in the transaction package. See the [phased acceptance checks](distribution.md#commercial-lease-offerings-and-archive).
+
+**Open decisions.** Consider starting with one broadly applicable edition and adding specialized supplements as justified. Consider permanent free access without a subscription, with fees for preparation, validation, comparison and enterprise services. Licensing, pricing, edition composition and access policy remain open. This decision approves no legal wording, defaults or deployment.
+
+### Library requirements for all offerings
+
+Apply these requirements during current library review, including retrospective review of every family beginning with Maintenance, Repairs and Services. Record metadata, publication suitability, missing dependencies, placement constraints and drafting gaps. Preserve approved wording and historical pins. Bring only substantive changes back for explicit wording approval.
+
+| Library | Required information |
+|---|---|
+| Transaction Elements | Give each business election a permanent ID independent of clause wording and templates. For each item and portion or scope, record Maintenance, Repair and Replacement separately, with initial payer, recovery by duty and exceptions. Reuse those facts in interviews, operative schedules, prose, legal review, obligation summaries and property management integrations. |
+| Clause | Classify operation as unconditional, fact-dependent, election-dependent, allocation-dependent, parameter-dependent, supplemental or bespoke. Record publication eligibility independently of legal approval and activation. Capture required facts, elections, definitions, companions, conflicts, allowed modifications and parameters, context and placement. Support direct and allocation-dependent wording for the same substantive rule. |
+| Defined Terms | Distinguish standard substantive, transaction-specific, calculated, conditional and negotiated definitions. Identify any designated value in another document component by stable reference and verify its source. |
+| Rule | Determine applicability, required elections, effective obligations, existing incorporation, required disclosures or overrides and rendering separately. An edition may contain alternatives activated by schedule or inactive conditional terms. Customized assembly can include only the elected alternative. |
+| Template | Resolve stable semantic references to actual components, occurrences and locations at assembly. The [Building Systems Exclusion](crelease/maintenance-inventory.md#excluded-shared-feeds) must follow the allocation identified by “foregoing allocation”. Flag a missing or ambiguous target. |
+
+### Operative schedules and informational summaries
+
+Use tables across all three offerings when they improve clarity or review. Generate reusable Template Library tables from structured Transaction Elements. A table can be operative contract language. State each allocation once in its controlling schedule and explain its operation in related prose. Identify informational summaries separately and check them against the controlling terms. Validate completeness, consistency, dependent references and equivalent meaning across formats.
+
+Cover basic terms, rent, responsibilities, expense recovery, utilities and services, insurance, renewals, notices and emergency contacts, and modifications to Standard Terms.
+
+### Departures and approvals
+
+Design the departure record now and implement it with assembly. Tie additions, replacements, deletions, partial modifications, election overrides, definition changes and limited exceptions to affected provision IDs and exact versions. Record scope, precedence and cumulative effect, preserving earlier revisions. Distinguish an ordinary permitted election from a departure.
+
+Keep separate approvals for exact clause, definition, rule and template versions, complete standard editions and specific transactions. Require whole-edition review and approval of provisions, definitions, elections and their interactions before publication. Approval of individual components cannot authorize publication of an edition.
+
+### Agreement Review and Validation Engine
+
+Share one engine across all five libraries and three offerings. Evaluate the complete effective agreement so people can review by exception. Include incorporated versions, elections, exhibits, supplements and cumulative departures. Review editions before publication, transactions before execution and substantive changes to drafts and executed agreements, including Word redlines, amendments, extensions, renewals and restatements.
+
+Combine deterministic checks, AI-assisted substantive analysis and human disposition. Check consistency, completeness, omissions, unintended interactions, interpretive ambiguity, economic consequences, cross-references and jurisdiction-specific issues requiring legal review. AI supports professional judgment and cannot guarantee legal sufficiency.
+
+Each finding identifies the issue, significance, affected provisions with citations and suggested resolutions. Record a human disposition for every material finding as resolved by revision, accepted intentional departure, inapplicable, referred for legal review or unresolved. Bind review evidence to exact versions. Each substantive change triggers revalidation of direct and indirect effects. Invalidate affected prior findings and approvals for current use while retaining their history.
+
+Keep the executed Schedule of Modifications separate from the internal Modification Impact Report. The report tracks affected provisions, findings, dispositions and status. Keep internal review material out of the execution package.
+
 ## Library completion and selection policy
 
 **No provision defaults during library buildout.** Across all families, define available alternatives, eligibility and requirements. Leave choices unselected until confirmed. Defer default selection to later playbook work. Treat earlier form preferences, including R108 settings, as historical context during this phase.
@@ -32,7 +84,113 @@ Offer [compliance with manufacturer recommendations](crelease/maintenance-invent
 
 Classify [Shared Building Systems](crelease/maintenance-inventory.md#shared-building-systems) by service to two or more individual premises or any part of the Common Areas, regardless of location. Service to a Common Area alone qualifies. Identify branches serving only one individual premises separately. Determine Maintenance, Repair, Replacement and expense recovery independently. Shared status alone establishes no duty or right to recover expenses.
 
-For confirmed Shared Building Systems, Landlord handles [Maintenance](crelease/maintenance-inventory.md#maintenance-of-shared-building-systems), [Repair](crelease/maintenance-inventory.md#repair-of-shared-building-systems) and [Replacement](crelease/maintenance-inventory.md#replacement-of-shared-building-systems) under separate sole standard provisions. Omit all three party elections. Treat any different allocation as a negotiated deviation. Under the sole standard [Initial Payment provision](crelease/maintenance-inventory.md#payment-and-expense-recovery), Landlord pays providers. Omit the payer election. Tenant reimbursement requires express lease language. Review each type of recovery independently.
+For confirmed Shared Building Systems, Landlord handles [Maintenance](crelease/maintenance-inventory.md#maintenance-of-shared-building-systems), [Repair](crelease/maintenance-inventory.md#repair-of-shared-building-systems) and [Replacement](crelease/maintenance-inventory.md#replacement-of-shared-building-systems) under separate sole standard provisions. Omit all three party elections. Treat any different allocation as a negotiated deviation. Under the sole standard [Initial Payment provision](crelease/maintenance-inventory.md#payment-and-expense-recovery), Landlord pays providers. Omit the payer election. Tenant reimbursement requires express lease language. Review each type of recovery independently. The [responsibility boundary](crelease/maintenance-inventory.md#shared-building-systems-responsibility-boundary) preserves Landlord’s work obligations despite contrary allocations and preserves express reimbursement terms. Suppress the all-tenant summary whenever Landlord retains work obligations. Apply the [Building Systems Exclusion](crelease/maintenance-inventory.md#excluded-shared-feeds) to all applicable Landlord and Tenant allocations, including single-tenant variants.
+
+Apply the [sole standard work notice](crelease/maintenance-inventory.md#notice-of-required-maintenance-repair-and-replacement) to all Landlord Maintenance, Repair and Replacement obligations, including Shared Building Systems. Notice or actual knowledge triggers reasonable diligence, whichever comes first. Scheduled, routine and preventive Maintenance proceeds independently of notice.
+
+Apply the [sole standard Failure to Notify provision](crelease/maintenance-inventory.md#failure-to-notify) to ordinary and emergency work notices. Isolate incremental damage and reasonable expenses caused by the missed notice. Preserve Landlord’s performance duties and any independent basis for liability. Keep reimbursement procedures separate.
+
+The [sole standard tenant damage reimbursement procedure](crelease/maintenance-inventory.md#reimbursement-of-tenant-caused-damage) relies on a separate basis for responsibility and respects express exceptions. Trace each claim to the governing liability provision and prevent duplicate recovery across claims.
+
+**Additional Rent · approved as written on 24 December 2026.** The [Defined Terms Library release](../cloud/feedback/additional-rent-release.sql) records `leaseforms.term.additional-rent@1` as a standard substantive definition. Keep express exclusions, payment rules and remedies separate.
+
+“Additional Rent” means all amounts, other than Base Rent, that Tenant is obligated to pay to Landlord under this Lease, whether or not expressly designated as Additional Rent, except to the extent expressly excluded from Additional Rent under this Lease.
+
+**Rent · approved as written on 24 December 2026.** The [Rent release](../cloud/feedback/rent-release.sql) records `leaseforms.term.rent@1`. Resolve Base Rent from the applicable fixed or scheduled provision. Preserve existing pins and review duplicate inline definitions before new assembly.
+
+“Rent” means Base Rent and Additional Rent, collectively.
+
+**Exclusions from Additional Rent · approved as written on 24 December 2026.** [Sole standard provision](../cloud/feedback/additional-rent-exclusions-release.sql). Distinguish the classification of funds held as security from that of an obligation paid from those funds. Keep enforcement separate.
+
+Additional Rent shall not include any security deposit, any amount required to replenish a security deposit or any other refundable deposit or amount held by Landlord as security for Tenant’s performance of its obligations under this Lease.
+
+The application of any such amount to the payment of an obligation under this Lease shall not alter the classification of the underlying obligation.
+
+**Payment of Rent · approved as written on 24 December 2026.** The [sole standard timing provision](../cloud/feedback/payment-of-rent-release.sql) relies on the Base Rent schedule and any express deadlines for Additional Rent. Keep payment methods, receipt and remedies separate.
+
+Tenant shall pay Base Rent in accordance with the payment schedule set forth in this Lease.
+
+Tenant shall pay Additional Rent when due under the applicable provisions of this Lease. If no payment deadline is expressly provided, Tenant shall pay such Additional Rent within thirty (30) days after receiving a written statement from Landlord identifying the amount due and the basis for the charge, together with reasonable supporting documentation.
+
+**Payment Methods · approved as written on 24 December 2026.** [Sole standard provision](../cloud/feedback/payment-methods-release.sql). The operative Payment Schedule (`leaseforms.rent.payment-schedule`) designates one or more methods. Keep selections independent of delivery instructions, receipt and enforcement. Support check, ACH, wire, electronic portal, certified funds, cash and negotiated alternatives without preselection. Communicate banking credentials separately from the executed Lease.
+
+Tenant shall pay Rent using one or more of the payment methods designated in the Payment Schedule and in accordance with the applicable payment instructions provided by Landlord.
+
+If more than one payment method is designated, Tenant may elect among the designated methods, subject to any contrary provision of this Lease.
+
+Landlord shall provide Tenant with the information reasonably necessary to make payments using each designated payment method.
+
+**Changes to Payment Instructions · approved as written on 24 December 2026.** [Sole standard provision](../cloud/feedback/payment-instruction-changes-release.sql). Resolve the applicable notice terms separately from the operative Payment Schedule. Distinguish protection against default from the date of receipt and any charge for late payment.
+
+Landlord may change the payment address, account information or other payment instructions applicable to any designated payment method by providing Tenant with at least ten (10) days’ prior written notice in accordance with the notice provisions of this Lease.
+
+Tenant shall be entitled to independently verify any change in payment instructions using previously established contact information for Landlord. Landlord shall reasonably cooperate with such verification.
+
+Tenant shall not be in default for making payment in accordance with previously effective payment instructions before the effective date of the change or while awaiting verification of the revised instructions, provided Tenant has promptly requested and diligently pursued such verification.
+
+No change in payment instructions shall add, eliminate or require a change in any designated payment method without the written agreement of Landlord and Tenant, except as otherwise expressly provided in this Lease.
+
+**Receipt of Payment · approved as written on 24 December 2026.** [Sole standard provision](../cloud/feedback/receipt-of-payment-release.sql). Match the operative rows to methods designated in the Payment Schedule. A combined row does not authorize another method. Preserve the distinction between portal acceptance and successful processing.
+
+Except as otherwise expressly provided in this Lease, payment shall be deemed received as follows:
+
+| Payment method | Date of receipt |
+|---|---|
+| Cash | When delivered to Landlord or its authorized representative. |
+| Check or certified funds | When delivered to Landlord or its authorized representative, subject to collection. |
+| ACH or wire transfer | When funds are credited to Landlord’s designated account. |
+| Electronic payment portal | When the designated portal confirms acceptance of the payment, subject to successful processing. |
+| Other authorized method | As specified in the Payment Schedule. |
+
+The mailing or initiation of a payment shall not, by itself, constitute receipt of payment.
+
+Any payment subsequently dishonored, rejected, reversed or otherwise not successfully collected shall be deemed not to have been received, except to the extent such failure results from Landlord’s acts or omissions.
+
+**Replacement of Dishonored Payments · approved as written on 24 December 2026.** [Sole standard replacement provision](../cloud/feedback/replacement-of-dishonored-payments-release.sql). Apply across payment methods. Keep charges and restrictions for repeated failures separate.
+
+If any payment made by Tenant is dishonored, rejected, reversed or otherwise not successfully collected, Tenant shall replace the payment with certified or immediately available funds within three (3) business days after receiving notice from Landlord of the unsuccessful payment.
+
+Landlord shall not resubmit or redeposit the unsuccessful payment without Tenant’s consent.
+
+Tenant’s obligation to replace an unsuccessful payment shall not apply to the extent the payment failure results from Landlord’s acts or omissions. Tenant shall reasonably cooperate with Landlord in correcting any such payment failure.
+
+Replacement of an unsuccessful payment shall not extend the original payment deadline or relieve Tenant of any otherwise applicable obligation under this Lease.
+
+**Dishonored payment charges · approved as written on 24 December 2026.** Offer three mutually exclusive alternatives across methods with no preselection. Use the Transaction Element `rent.dishonoredPaymentCharge.treatment` for no charge, fixed charge or documented bank and processing costs. Require `rent.dishonoredPaymentCharge.amount` only for the fixed charge and show it in the operative Payment Schedule. For both charge alternatives, exclude the portion caused by Landlord, prevent duplicate charges on retries and apply applicable legal limits. Keep late charges and interest separate. The [SQL release](../cloud/feedback/dishonored-payment-charges-release.sql) associates the limitations with the fixed and actual cost alternatives only.
+
+**Restrictions Following Repeated Dishonored Payments · approved as written on 24 December 2026.** [Sole standard provision](../cloud/feedback/repeated-dishonored-payments-release.sql). The restriction depends on Landlord’s written election and applies independently of any dishonored payment charge.
+
+If two (2) or more payments made by Tenant are dishonored, rejected, reversed or otherwise not successfully collected within any consecutive twelve (12) month period, Landlord may, upon written notice to Tenant, require that all subsequent payments of Rent be made in certified or immediately available funds for a period of twelve (12) months following such notice.
+
+Multiple unsuccessful attempts to collect the same payment shall constitute a single unsuccessful payment for purposes of this provision. Any unsuccessful payment attributable to Landlord’s acts or omissions shall be disregarded.
+
+Upon expiration of the restriction, Tenant may resume using any payment method otherwise permitted under this Lease.
+
+**Deductions and Offsets · approved as written on 24 December 2026.** [Sole standard provision](../cloud/feedback/deductions-and-offsets-release.sql). Account for express adjustments and permitted deductions when determining unpaid Rent. Preserve independent claims and reserve additional negotiated offset rights for separate provisions.
+
+Except as expressly provided in this Lease, authorized in writing by Landlord or otherwise required by applicable law, Tenant shall pay Rent without deduction, offset or withholding.
+
+Tenant’s obligation to pay Rent shall be independent of any claim Tenant may have against Landlord. Nothing in this provision shall limit Tenant’s right to pursue any claim or remedy otherwise available to Tenant.
+
+**Late fees and interest · approved scope.** Determine eligibility separately for each unpaid obligation. Only overdue Base Rent qualifies for a late fee. All overdue monetary obligations of Tenant to Landlord qualify for interest except accrued interest. This includes overdue late fees, dishonored payment charges and security deposit obligations. Preserve the distinction between classification as Rent and eligibility for either charge.
+
+**Late fee calculation · approved as written on 24 December 2026.** Offer five mutually exclusive choices with no default. Record the election in `rent.lateFee.method` and show it in the Payment Schedule. An explicit no-fee election requires neither input. A fixed fee requires `rent.lateFee.amount`, a percentage requires `rent.lateFee.percentage`, and the greater or lesser of those calculations requires both. Apply the percentage to the unpaid balance of the individual Base Rent installment when the fee first applies, accounting for partial payments. Assess at most one fee per installment and observe applicable legal limits. The [SQL release](../cloud/feedback/late-fee-calculation-release.sql) links the common calculation and limitations provision to the four fee-bearing alternatives only. Preserve historical pins to the combined late fee clause.
+
+**Late fee timing · approved as written on 24 December 2026.** The [timing release](../cloud/feedback/late-fee-timing-release.sql) links all three alternatives to fee-bearing methods only. Omit timing for no fee. Otherwise require an explicit `rent.lateFee.gracePeriod` choice without a default. No grace uses the end of the due date. Calendar days start the following day. Business days start the first business day after the due date. Only the two grace options require a positive whole number of days (`rent.lateFee.graceDays`) in the Payment Schedule and the Effect of Grace Period companion. The grace period affects only late fee assessment. Keep the due date, interest, default and cure independent.
+
+**Business Day · approved as written on 24 December 2026.** [Defined Terms Library release](../cloud/feedback/business-day-release.sql) under General Provisions → Deadlines. Resolve `leaseforms.term.business-day` consistently for grace periods, replacement of dishonored payments, extensions, rights of first refusal, estoppel certificates and further instruments. Review deadline extensions separately from day classification.
+
+“Business Day” means any day other than a Saturday, Sunday or legal holiday on which national banking institutions are generally closed for business in the state in which the Leased Premises are located.
+
+**Calendar Day and References to Days · approved as written.** The [Calendar Day definition](../cloud/feedback/calendar-day-release.sql) includes weekends and legal holidays. The [interpretation provision](../cloud/feedback/references-to-days-release.sql) applies Calendar Days to unqualified references to days.
+
+**Computation of Time · draft 2 approved as written on 24 December 2026.** Use the [sole standard provision](../cloud/feedback/computation-of-time-release.sql) across families. Respect express exceptions. Exclude the triggering day and include the final day. Move forward deadlines and specified due dates, including Base Rent, to the next Business Day when necessary. Count advance requirements backward, moving a nonbusiness deadline to the preceding Business Day. Apply the 11:59 p.m. cutoff in the local time of the Leased Premises. Calculate any late fee grace period from the adjusted due date. Review Time Is of the Essence separately.
+
+The [sole standard emergency notification provision](crelease/maintenance-inventory.md#emergency-notification) permits immediate telephone or other reasonably available notice for emergency response despite general delivery requirements. Written confirmation follows as soon as reasonably practicable. Keep work authorization and reimbursement separate.
+
+The [sole standard Emergency Work Authorization](crelease/maintenance-inventory.md#emergency-work-authorization) applies to Landlord work including Shared Building Systems. Tenant may take immediate protective measures. Other Landlord work requires prior authorization, which may be oral in an emergency with subsequent written confirmation. Authorization creates no duty for Tenant to undertake the work. Reserve broader authority for negotiation.
+
+Use the [sole standard reimbursement provision](crelease/maintenance-inventory.md#reimbursement-of-authorized-emergency-expenses) for reasonable and necessary expenses actually paid by Tenant within Landlord’s authorization. Landlord reimburses within 30 days after receiving the required documentation. Apply credits, prevent duplicate recovery and preserve independent Tenant payment obligations. The [separate protective measures provision](crelease/maintenance-inventory.md#emergency-protective-expenses) applies to immediate threats of injury or property damage from a condition for which Landlord is responsible when prior authorization was not reasonably practicable. It incorporates the same documentation, payment, credit and recovery terms. Permanent repairs and replacements require separate authorization.
 
 For Maintenance and ordinary Repair of Shared Building Systems, offer inclusion in Base Rent, recovery through Common Area Maintenance or recovery through Operating Expenses where eligible. Make the elections independent and leave both unselected. A system's shared status does not establish CAM eligibility. Allocate mixed costs before applying the applicable share and prevent duplicate recovery. Address capitalized Repair expenses separately without reclassifying the work as Replacement or inferring recovery from either election.
 
@@ -107,6 +265,10 @@ We want to become the legal infrastructure that property management platforms ca
 **Scope.** LeaseForms connects contractual terms to their source provisions. For example, a property manager could use LeaseForms to identify who must maintain an HVAC unit and which amendment changed that duty. The property management platform would schedule the work and handle accounting, collections and day-to-day operations.
 
 ## Guiding principle
+
+**Core drafting principle · state common rules once.** Across every family, place a recurring substantive rule or procedure in one generally applicable provision. Reference it by stable identity wherever it applies. Keep only the distinct trigger, scope, exception or additional protection in the specific provision. Make precedence explicit. Check that each reference resolves to the intended version, including through incorporated terms, without requiring duplicate wording.
+
+During library review, identify duplication and compare substantive differences before consolidation. Preserve approved wording and historical pins until revisions are expressly approved. When a common provision changes, revalidate every dependent provision, schedule and effective agreement. [Shared systems damage](crelease/maintenance-inventory.md#tenant-caused-damage) illustrates how a specific fault test uses the general reimbursement procedure.
 
 **LeaseForms is a published commercial leasing standard with software that enables people to use, negotiate and verify that standard.**
 

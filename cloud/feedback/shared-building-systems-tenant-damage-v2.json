@@ -1,0 +1,7 @@
+{
+  "id": "leaseforms.maintenance.shared-building-systems-tenant-damage@2",
+  "baseId": "leaseforms.maintenance.shared-building-systems-tenant-damage@1",
+  "baseSha256": "59b3d195e452f7e75ad5aa99357886dcccb326c435966bad37e0c67d6dd7875f",
+  "text": "Landlord shall remain responsible for arranging and paying for all Maintenance, Repair and Replacement of Shared Building Systems. Tenant shall reimburse Landlord in accordance with the Reimbursement of Tenant-Caused Damage provision only to the extent the damage was caused by Tenant’s breach of this Lease or by the negligence or willful misconduct of Tenant or Tenant’s agents, employees, invitees, licensees or visitors.\n\nLandlord shall identify the conduct giving rise to Tenant’s responsibility in its itemized statement and adjust charges to all affected tenants to prevent duplicate recovery.",
+  "sha256": "9927902cb70136fa08cd1f686ee6a4ead0025b557f57d58eb3db6c9eed7c5dcd"
+}

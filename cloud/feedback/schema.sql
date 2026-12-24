@@ -579,6 +579,37 @@ VALUES ('leaseforms.term.shared-building-systems',1,'Shared Building Systems',
         'leaseforms.expenses.capital-expenditures','leaseforms.expenses.allocation-and-proportionate-share'])
 ON CONFLICT DO NOTHING;
 
+INSERT INTO standard_term_drafts(term_id,revision,name,wording,topics)
+VALUES ('leaseforms.term.additional-rent',1,'Additional Rent',
+  '“Additional Rent” means all amounts, other than Base Rent, that Tenant is obligated to pay to Landlord under this Lease, whether or not expressly designated as Additional Rent, except to the extent expressly excluded from Additional Rent under this Lease.',
+  ARRAY['leaseforms.rent.additional-rent','leaseforms.rent.base-rent','leaseforms.rent.payment-and-acceptance'])
+ON CONFLICT DO NOTHING;
+
+INSERT INTO standard_term_drafts(term_id,revision,name,wording,topics)
+VALUES ('leaseforms.term.rent',1,'Rent',
+  '“Rent” means Base Rent and Additional Rent, collectively.',
+  ARRAY['leaseforms.rent.base-rent','leaseforms.rent.additional-rent','leaseforms.rent.payment-and-acceptance'])
+ON CONFLICT DO NOTHING;
+
+INSERT INTO standard_term_drafts(term_id,revision,name,wording,topics)
+VALUES ('leaseforms.term.business-day',1,'Business Day',
+  '“Business Day” means any day other than a Saturday, Sunday or legal holiday on which national banking institutions are generally closed for business in the state in which the Leased Premises are located.',
+  ARRAY['leaseforms.general.deadlines',
+        'leaseforms.rent.late-charges',
+        'leaseforms.rent.returned-payments',
+        'leaseforms.options-and-preferential-rights.renewal-and-extension',
+        'leaseforms.options-and-preferential-rights.first-refusal',
+        'leaseforms.financing.estoppel-certificates',
+        'leaseforms.financing.financing-documentation'])
+ON CONFLICT DO NOTHING;
+
+INSERT INTO standard_term_drafts(term_id,revision,name,wording,topics)
+VALUES ('leaseforms.term.calendar-day',1,'Calendar Day',
+  '“Calendar Day” means any day of the calendar year, including Saturdays, Sundays and legal holidays.',
+  ARRAY['leaseforms.general.deadlines','leaseforms.rent.late-charges',
+        'leaseforms.rent.payment-and-acceptance','leaseforms.notices.delivery'])
+ON CONFLICT DO NOTHING;
+
 -- Append editorial revisions only to the matching unedited seed drafts.
 DO $$
 BEGIN
