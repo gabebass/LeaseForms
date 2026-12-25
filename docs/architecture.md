@@ -46,6 +46,16 @@ Design the departure record now and implement it with assembly. Tie additions, r
 
 Keep separate approvals for exact clause, definition, rule and template versions, complete standard editions and specific transactions. Require whole-edition review and approval of provisions, definitions, elections and their interactions before publication. Approval of individual components cannot authorize publication of an edition.
 
+### Library drafting and review
+
+**Adopted lifecycle requirement.** Every proposed addition, revision, retirement or replacement of library content shall undergo a documented review for consistency, completeness, dependencies and unintended consequences across all affected libraries before approval. The review shall identify affected versions, disclose limitations in coverage, preserve historical approvals and distinguish automated findings from matters requiring professional judgment.
+
+Use the repository-managed [LeaseForms Library Drafting and Review skill](../.agents/skills/leaseforms-library-review/SKILL.md) in Draft, Review, Revise and Audit modes. Maintain the [drafting standards](crelease/drafting-standards.md) as decisions accumulate. Apply them across families and offerings. Record cited findings, significance, resolutions, disposition and evidence in the family record. Revalidate direct and indirect effects on substantive change. Require explicit exact-wording approval. No defaults during buildout.
+
+Keep authoritative SQL retrieval read-only. Separate the reusable deterministic checks from the skill and CLI so the Agreement Review and Validation Engine can consume the same checks and regression cases. Trace both dependencies and consumers. Verify references, compatible selections, typed parameters, cycles, effective obligations, rule conflicts, version integrity and approved hashes. Use substantive analysis for ambiguity, omissions, unintended legal and economic effects, duplication and drafting recommendations. Preserve a human decision for material issues. Report unavailable sources, unmodeled dependencies and incomplete scenarios explicitly. Neither the skill nor a passing test grants approval or establishes legal sufficiency.
+
+Library review concerns candidate and existing content. Whole-edition, transaction and modification review remain separate product workflows. Continue the deferred assembly and publication sequence.
+
 ### Agreement Review and Validation Engine
 
 Share one engine across all five libraries and three offerings. Evaluate the complete effective agreement so people can review by exception. Include incorporated versions, elections, exhibits, supplements and cumulative departures. Review editions before publication, transactions before execution and substantive changes to drafts and executed agreements, including Word redlines, amendments, extensions, renewals and restatements.

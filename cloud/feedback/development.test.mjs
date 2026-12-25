@@ -1,4 +1,5 @@
 import { migrate } from "./migrate.mjs";
+import { readLibrary, review } from "./library-review.mjs";
 import { snapshot } from "./clauses.mjs";
 import { publishHvacFilters, publishSharedDamage } from "./hvac-neglect-release.mjs";
 import { test } from "node:test";
@@ -545,6 +546,11 @@ test("owner tracking across the taxonomy is separate from published coverage",as
   const computationVersions=(await snapshot(db)).libraries["general/computation-of-time.json"].versions;
   assert.equal(computationVersions.length,1);
   const [computation]=computationVersions;
+  const inventory = await readLibrary(db);
+  const timing = review(inventory.rows,{selected:[computation.id,
+    "leaseforms.general.references-to-days@1","leaseforms.term.business-day@1","leaseforms.term.calendar-day@1"]});
+  assert.deepEqual(timing.findings,[]);
+  assert.ok(inventory.counts.binding > 0);
   assert.equal(computation.text,"Unless otherwise expressly provided in this Lease, the following rules shall apply to the computation of time and the performance of obligations under this Lease.\n\nComputation of Periods. In computing any period of time expressed in days, the day on which the event giving rise to the period occurs shall be excluded and the last day of the period shall be included.\n\nExtension of Deadlines. If the last day of any period or the date on which any obligation is due to be performed, including the payment of Base Rent, falls on a day other than a Business Day, the deadline for performance shall be extended through the next succeeding Business Day.\n\nAdvance Notice and Other Advance Requirements. If an act is required to be performed a specified number of days before an event or date, the period shall be computed backward from that event or date, excluding the day of the event or date. If the resulting deadline falls on a day other than a Business Day, the deadline shall be the immediately preceding Business Day.\n\nTime of Expiration. All deadlines shall expire at 11:59 p.m. local time at the location of the Leased Premises.");
   assert.equal(computation.sourceDraft,2);
   assert.equal(computation.status,"approved");
@@ -716,6 +722,17 @@ test("owner tracking across the taxonomy is separate from published coverage",as
   await db.exec(failureRelease);
   await db.exec(failureRelease);
   const failures=(await snapshot(db)).libraries["maintenance/failure-to-notify.json"].versions;
+  // Every topic's declared clause roots must resolve after the local releases.
+  // Pest Control shares the janitorial wording and has no separate clause root.
+  const family = JSON.parse(readFileSync(new URL("./taxonomy.json",import.meta.url),"utf8"))
+    .find(f=>f.id==="leaseforms.maintenance");
+  const roots = new Set(family.topics.flatMap(t=>t.clauses.map(c=>"leaseforms."+c)));
+  const released = await readLibrary(db);
+  const familyRows = released.rows.filter(r=>r.kind==="wording" && roots.has(r.id.split("@")[0]));
+  assert.deepEqual(new Set(familyRows.map(r=>r.id.split("@")[0])),roots);
+  const audit = review(released.rows);
+  const affected = new Set(familyRows.map(r=>r.id));
+  assert.deepEqual(audit.findings.filter(f=>affected.has(f.ids[0]) && f.code!=="possible-duplicate"),[]);
   assert.equal(failures.length,1);
   const [failure]=failures;
   assert.equal(failure.text,"If Tenant fails to provide any notice required under the provisions of this Lease concerning Maintenance, Repair or Replacement, Tenant shall be responsible for any additional damage and reasonable expenses to the extent caused by Tenant’s failure to provide timely notice.\n\nTenant shall not be responsible under this provision for the original condition requiring Maintenance, Repair or Replacement or for any damage or expense that would have occurred or been incurred had Tenant provided timely notice.\n\nTenant’s failure to provide notice shall not relieve Landlord of its obligations under this Lease or transfer responsibility for the performance of any Maintenance, Repair or Replacement from Landlord to Tenant.");

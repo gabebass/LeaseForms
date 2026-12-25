@@ -30,3 +30,5 @@ Use these documents over older plans and chat summaries. When the owner changes 
 When adding a PostgreSQL role or schema, changing the table creator, or moving application tables, follow the [table privilege checklist](docs/leaseforms-standard.md#postgresql-table-privileges). Configure and verify full table privileges for `postgres` for each application table creator and schema pair.
 
 Planning decisions do not authorize changes to approved legal wording. Follow the [clause approval policy](docs/crelease/approval-policy.md) and preserve SQL as the authoritative clause library.
+
+For LeaseForms library drafting, additions, review, revision, retirement, replacement or audit, use the [LeaseForms Library Drafting and Review skill](.agents/skills/leaseforms-library-review/SKILL.md). Document cross-library effects and limits before approval. Apply the [drafting standards](docs/crelease/drafting-standards.md). Continue with explicitly partial local evidence if authoritative access is unavailable.

@@ -21,9 +21,9 @@ The four former Building services groups belong to Utilities and Telecommunicati
 
 The authenticated SQL-backed clause snapshot matched the text below for all four pool versions, HVAC service and filters, both landscape choices and the shared-feed boundary. All nine were approved. The service election remains a yes/no decision. No separate frequency election is required.
 
-| Next owner question | Approved scope to preserve |
+| Retrospective review | Disposition |
 |---|---|
-| Where should responsibility and cost for shared feeds be assigned? | The exclusion covers landlord-provided feeder or bus pipes or lines serving multiple tenants. Check other provisions for coverage. |
+| [All 11 Maintenance topics](maintenance-retrospective.md) | Shared duties and initial payment are assigned to Landlord. Recovery remains separate. Resolve the legacy notice liability cap before replacing the combined clause. |
 
 ### Landscaping scope
 

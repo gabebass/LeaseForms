@@ -30,7 +30,18 @@ When prioritizing work, ask which part of the [guiding principle](architecture.m
 
 ## Delivery priorities
 
-**Next milestone is to map Maintenance, Repairs and Services.** Start with a reviewable inventory of legal issues, approved wording, alternatives and revisions. Resolve ambiguities with the owner before migrating identities or changing legal text. Use this family to prove the complete sequence below before expanding coverage.
+**Library drafting and review is in use.** The [Maintenance retrospective](crelease/maintenance-retrospective.md) covers all 11 topics. Track open items separately from drafting approval. Resolve the legacy notice clause’s liability cap with the owner before replacing the combined clause. Time Is of the Essence remains the next planned General Provisions decision.
+
+### Library drafting and review milestones
+
+Apply the [lifecycle requirement](architecture.md#library-drafting-and-review) now. Preserve the later whole-agreement review milestone.
+
+1. **Standards · local.** [Drafting standards](crelease/drafting-standards.md) consolidate common rules, independent responsibilities, exceptions, elections, presentation and approval evidence. Maintain alongside new decisions.
+2. **Skill · local.** [Draft, Review, Revise and Audit](../.agents/skills/leaseforms-library-review/SKILL.md) apply to all five libraries. Verify discovery from a fresh checkout and exercise each mode with a documented decision and coverage statement.
+3. **Access · live read verified 25 December 2026.** The [runner](../.agents/skills/leaseforms-library-review/references/runner.md) and a second read agreed on 162 versions. Inspected prompts, layouts and progress separately. Missing definition draft and applicability tables yield explicit partial coverage. Reverify after authorized rollout. No deployment performed.
+4. **Validation · initial checks local.** [Shared checks](../cloud/feedback/library-review.mjs) and [regressions](../cloud/feedback/library-review.test.mjs) cover hashes, references, cycles, scenarios and rule conflicts. Exercise incomplete, exceptional and inapplicable cases. Extend parameter bounds, effective-version selection, placement and scoped rule evaluation. Preserve reproducible cases for the later engine.
+5. **Retrospective audit · Maintenance reviewed.** [Evidence and disposition](crelease/maintenance-retrospective.md) cover all five libraries, 44 live versions, 27 required slots, six contextual pairs and 13 rules. Local releases resolve all 52 roots. 18 Node and 30 Python tests passed. Verify current selections, scope, recovery and placement after implementation. Continue remaining families, including Rent and Deadlines. Preserve historical pins.
+6. **Ongoing review · required now.** For each change retain cited evidence and limitations before approval. Recheck affected versions after edits. Add regression cases for confirmed conflicts. Keep approval, publication and deployment separate.
 
 **Library first.** Complete the Clause, Transaction Element, Rule, Template and Defined Terms Library items across all families before resuming document generation. Apply steps 1-4 across families now, including template composition and coverage checks. Defer steps 5-6, document rendering, existing-document migration and replay work. Keep each provision independently reviewable.
 

@@ -1,10 +1,14 @@
 # LeaseForms project handoff
 
-Updated 24 December 2026 · [GitHub main](https://github.com/gabebass/LeaseForms/tree/main)
+Updated 25 December 2026 · [GitHub main](https://github.com/gabebass/LeaseForms/tree/main)
 
 ## Resume here
 
-Resume at **General Provisions → Deadlines**. The next decision is **Time Is of the Essence**. Read the [roadmap](docs/distribution.md#computation-of-time) alongside the approved SQL records. Complete the libraries family by family before resuming generation or existing-document migration.
+Use the [LeaseForms Library Drafting and Review skill](.agents/skills/leaseforms-library-review/SKILL.md) for every library change. The [review requirement](docs/architecture.md#library-drafting-and-review) and [six milestones](docs/distribution.md#library-drafting-and-review-milestones) are adopted.
+
+**Maintenance retrospective complete, implementation open.** [Findings](docs/crelease/maintenance-retrospective.md) cover 11 topics across five libraries. Verified live SQL read-only twice. Production has 44 relevant versions covering 29 of 52 mapped roots and 13 HVAC rules. Definition draft and applicability tables are missing, so the runner reports partial live coverage. Local releases cover all 52 roots. 18 Node and 30 Python tests passed. No production change or legal edit. Resolve the old notice clause’s liability cap separately with the owner before replacing the combined clause. Existing pins remain intact.
+
+The next drafting decision is **Time Is of the Essence** under General Provisions → Deadlines. Apply the skill to the [roadmap](docs/distribution.md#computation-of-time) and approved SQL records. Complete the libraries family by family before resuming generation or existing-document migration.
 
 1. Review the existing Time Is of the Essence sentence in `leaseforms.miscellaneous.deadlines@1` as a standalone provision. [Computation of Time draft 2](cloud/feedback/computation-of-time-release.sql) is approved as the sole standard provision. Preserve historical pins and keep day definitions, computation, grace periods and cure distinct. Production publication and assembly integration remain pending.
 2. Offer [three landscaping alternatives](docs/crelease/maintenance-inventory.md#landscaping-repair-and-replacement) separately for repair and replacement. Exact wording and implementation remain pending. Individual questions apply only to tenant-exclusive areas. Irrigation charges follow Building Services unless an exception applies.
