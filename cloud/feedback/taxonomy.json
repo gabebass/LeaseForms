@@ -199,9 +199,9 @@
     "name": "Defaults, Remedies and Dispute Resolution",
     "aliases": ["Default and remedies", "Defaults and Remedies", "Dispute Resolution"],
     "topics": [
-      {"id": "tenant-default", "name": "Tenant Default", "clauses": ["default-remedies.tenant-default"]},
-      {"id": "landlord-default", "name": "Landlord Default", "clauses": ["default-remedies.landlord-default"]},
-      {"id": "remedies", "name": "Remedies", "clauses": ["default-remedies.remedies"], "related": ["miscellaneous.acceptance-of-rent"]},
+      {"id": "tenant-default", "name": "Tenant Default", "clauses": ["default-remedies.tenant-default"], "related": ["term.breach"]},
+      {"id": "landlord-default", "name": "Landlord Default", "clauses": ["default-remedies.landlord-default"], "related": ["term.breach"]},
+      {"id": "remedies", "name": "Remedies", "clauses": ["default-remedies.remedies", "term.breach"], "related": ["miscellaneous.acceptance-of-rent"]},
       {"id": "enforcement-costs", "name": "Enforcement Costs", "clauses": ["miscellaneous.enforcement-expenses"]},
       {"id": "jury-trial-waiver", "name": "Jury Trial Waiver", "clauses": ["miscellaneous.jury-trial-waiver"]}
     ]
@@ -252,7 +252,7 @@
       {"id": "severability", "name": "Severability", "clauses": ["miscellaneous.severability"]},
       {"id": "deadlines", "name": "Deadlines", "clauses": ["term.business-day", "term.calendar-day", "general.references-to-days", "general.computation-of-time", "miscellaneous.deadlines"]},
       {"id": "successors", "name": "Successors", "clauses": ["miscellaneous.successors"]},
-      {"id": "force-majeure", "name": "Force Majeure", "clauses": ["miscellaneous.force-majeure"]},
+      {"id": "force-majeure", "name": "Force Majeure", "clauses": ["miscellaneous.force-majeure"], "related": ["term.breach"]},
       {"id": "entire-agreement", "name": "Entire Agreement", "clauses": ["miscellaneous.complete-agreement"]},
       {"id": "survival", "name": "Survival", "clauses": ["miscellaneous.survival"]},
       {"id": "amendments", "name": "Amendments", "clauses": ["miscellaneous.amendments"]},

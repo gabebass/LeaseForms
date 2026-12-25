@@ -16,6 +16,12 @@ Work from the LeaseForms repository root. Follow AGENTS.md, PROJECT_STATUS.md, d
 
 ## Gather evidence
 
+Apply the breach and cure principle across all families. Check the actual due date and excuses, then Breach, then any Event of Default and remedy prerequisites. Unless expressly varied, timely cure bars remedies requiring an uncured default while preserving liability for otherwise recoverable damages already caused. Flag conflicting cure language for review.
+
+Across all families, trace each party’s share of loss caused by negligence, willful misconduct or breach through express risk allocations, insurance requirements, releases, waivers and liability limits. Ordinary negligence is the sole standard for general Landlord liability. Flag conflicting waivers and any negotiated exemption for legal review. Compare breach without negligence, negligence without breach, concurrent causes, cure and surviving losses.
+
+Compare outcomes across single-tenant, multi-tenant and mixed configurations. Use common wording, defined terms and factual conditions where rights and obligations match. Require a substantive reason for each configuration-specific alternative. Preserve prior pins and flag unexplained differences for owner review.
+
 Use [the review runner](references/runner.md) to search SQL and check explicit scenarios. Check the connection target and access scope before use. Prefer current authoritative versions. Distinguish draft, approved, historical and deployed records. Compare pending release files and saved owner decisions separately. When SQL is unavailable, continue with local evidence, label review incomplete and identify exactly what is missing. Never certify a clean review from a sample or search.
 
 Search by stable ID, topic, synonyms and related consequences. Read matched text, rules, definitions and metadata. Follow dependencies and consumers beyond the initial family. Check bindings, placement, calculations, precedence and inactive terms manually where necessary. Record scenario inputs and before/after outcomes. Convert verified conflicts into regression tests when implementing fixes.

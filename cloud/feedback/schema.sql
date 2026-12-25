@@ -610,6 +610,18 @@ VALUES ('leaseforms.term.calendar-day',1,'Calendar Day',
         'leaseforms.rent.payment-and-acceptance','leaseforms.notices.delivery'])
 ON CONFLICT DO NOTHING;
 
+-- Separate draft definitions. Remedy and cure consequences belong in operative clauses.
+INSERT INTO standard_term_drafts(term_id,revision,name,wording,topics) VALUES
+('leaseforms.term.breach',1,'Breach',
+ '“Breach” means a party’s failure to perform any obligation under this Lease when and as required, including any obligation to refrain from a prohibited act. A failure is not a Breach to the extent excused by this Lease or applicable law.',
+ ARRAY['leaseforms.defaults.tenant-default','leaseforms.defaults.landlord-default',
+       'leaseforms.defaults.remedies','leaseforms.general.force-majeure']),
+('leaseforms.term.event-of-default',1,'Event of Default',
+ '“Event of Default” means a Breach or other event that this Lease designates as an event of default once all applicable conditions, including any notice and opportunity to cure required by this Lease, have been satisfied.',
+ ARRAY['leaseforms.defaults.tenant-default','leaseforms.defaults.landlord-default',
+       'leaseforms.defaults.remedies'])
+ON CONFLICT DO NOTHING;
+
 -- Append editorial revisions only to the matching unedited seed drafts.
 DO $$
 BEGIN

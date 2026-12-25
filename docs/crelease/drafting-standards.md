@@ -4,6 +4,12 @@ Use the [architecture](../architecture.md), [roadmap](../distribution.md) and [a
 
 ## Draft from the deal
 
+- Apply the [breach and cure principle](../architecture.md#guiding-principle) to both parties across all families. Establish when performance was required after extensions and excuses. Test Breach, Event of Default and remedy prerequisites separately. Unless expressly varied, timely cure bars remedies requiring an uncured default while preserving otherwise recoverable losses already caused. Keep these effects in operative clauses.
+
+- Apply the [causation principle](../architecture.md#guiding-principle) to both parties across all families. Distinguish negligence, willful misconduct and breach. Trace each loss to the responsible party and identify any express risk allocation, insurance requirement, release, waiver or limitation affecting recovery. Check shared causation and duplicate recovery. Use ordinary negligence as the sole standard for general Landlord liability. Do not offer a gross-negligence-only election. Refer negotiated exemptions for jurisdictional review.
+
+- Use common wording across property configurations whenever rights and obligations are the same. Use defined terms and factual conditions to describe the affected Property, Building, Leased Premises, Common Areas and portions. Before branching, identify the specific right or obligation that changes. Compare single-tenant, multi-tenant and mixed building configurations with other facts held constant. Flag unexplained changes and preserve historical pins.
+
 - State each general rule once. Search for a reusable definition, procedure or rule before drafting. State any difference narrowly, identify what it overrides, its trigger and its limits. Preserve protections when consolidating. Distinguish exceptions from cumulative rights.
 - Define a concept separately from who acts, who pays and how to enforce it. Use one consistent term and one authoritative place for facts. Minimum quality standards can be intrinsic to a definition. Avoid hiding unrelated obligations there.
 - Identify the actor, object and portion, trigger, performance standard, timing, evidence and exceptions. Separate substantive duties from notices, documentation, payment, cure, remedies and enforcement. Check both parties and any interval where no one is responsible.

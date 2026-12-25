@@ -36,7 +36,16 @@ test("owner tracking across the taxonomy is separate from published coverage",as
   const terms=payload=>call({action:"terms",op:"list",...payload});
   assert.equal((await terms({grant:"bad"})).status,403);
   const drafts=(await terms()).data;
-  assert.deepEqual([...new Set(drafts.map(d=>d.name))],["Additional Rent","Building","Business Day","Calendar Day","Leased Premises","Maintenance","Property","Rent","Repair","Replacement","Shared Building Systems"]);
+  assert.deepEqual([...new Set(drafts.map(d=>d.name))],["Additional Rent","Breach","Building","Business Day","Calendar Day","Event of Default","Leased Premises","Maintenance","Property","Rent","Repair","Replacement","Shared Building Systems"]);
+  for(const id of ["leaseforms.term.breach","leaseforms.term.event-of-default"]){
+    assert.deepEqual(drafts.filter(d=>d.id===id).map(d=>d.revision),[1]);
+    for(const topicId of ["leaseforms.defaults.tenant-default","leaseforms.defaults.landlord-default","leaseforms.defaults.remedies"]){
+      assert.ok(topics.find(t=>t.id===topicId).records[4].some(r=>r.href==="/admin/terms#"+id));
+    }
+    assert.equal((await db.query("SELECT id FROM standard_clause_versions WHERE id LIKE $1",[id+"@%"])).rows.length,0);
+  }
+  assert.ok(topics.find(t=>t.id==="leaseforms.general.force-majeure").records[4]
+    .some(r=>r.href==="/admin/terms#leaseforms.term.breach"));
   const calendarDraft=drafts.find(d=>d.id==="leaseforms.term.calendar-day");
   assert.equal(calendarDraft.text,"“Calendar Day” means any day of the calendar year, including Saturdays, Sundays and legal holidays.");
   for(const topicId of ["leaseforms.general.deadlines","leaseforms.rent.late-charges","leaseforms.rent.payment-and-acceptance","leaseforms.notices.delivery"]){
@@ -522,6 +531,23 @@ test("owner tracking across the taxonomy is separate from published coverage",as
     await db.exec(releaseText);
   }
   const dayRecords=(await snapshot(db)).libraries;
+  const breachRelease=readFileSync(new URL("./breach-release.sql",import.meta.url),"utf8");
+  await assert.rejects(db.exec(breachRelease.replace("any obligation","any material obligation")),/does not match sign-off/);
+  await db.exec(breachRelease);
+  await db.exec(breachRelease);
+  const afterBreach=(await snapshot(db)).libraries;
+  const breachVersions=afterBreach["defaults/breach.json"].versions;
+  assert.equal(breachVersions.length,1);
+  const [breach]=breachVersions;
+  assert.equal(breach.id,"leaseforms.term.breach@1");
+  assert.equal(breach.text,drafts.find(d=>d.id==="leaseforms.term.breach").text);
+  assert.equal(breach.status,"approved");
+  assert.equal(breach.reviewerId,"owner");
+  assert.equal(breach.approvalRef,"owner-2026-12-25-breach");
+  assert.equal(classification(breach.id).topicId,"leaseforms.defaults.remedies");
+  assert.deepEqual(new Set(classification(breach.id).relatedTopics.map(t=>t.topicId)),
+    new Set(["leaseforms.defaults.tenant-default","leaseforms.defaults.landlord-default","leaseforms.general.force-majeure"]));
+  assert.equal((await db.query("SELECT id FROM standard_clause_versions WHERE id LIKE 'leaseforms.term.event-of-default@%'")).rows.length,0);
   for(const name of ["calendar-day","references-to-days"]){
     const versions=dayRecords["general/"+name+".json"].versions;
     assert.equal(versions.length,1);

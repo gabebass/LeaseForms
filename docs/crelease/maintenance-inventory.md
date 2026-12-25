@@ -23,7 +23,7 @@ The authenticated SQL-backed clause snapshot matched the text below for all four
 
 | Retrospective review | Disposition |
 |---|---|
-| [All 11 Maintenance topics](maintenance-retrospective.md) | Shared duties and initial payment are assigned to Landlord. Recovery remains separate. Resolve the legacy notice liability cap before replacing the combined clause. |
+| [All 11 Maintenance topics](maintenance-retrospective.md) | Shared duties and initial payment are assigned to Landlord. Recovery remains separate. The owner directed separate general treatment of the liability cap. Wording remains pending. |
 
 ### Landscaping scope
 
