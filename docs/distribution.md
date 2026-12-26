@@ -1,6 +1,6 @@
 # LeaseForms development roadmap
 
-[Production Synchronization](production.md) deployed. All 40 approved SQL files and three companion revisions verified on 26 December 2026. Future releases require owner authorization of the manifest. Continue cross-library work before assembly.
+[Production Synchronization](production.md) deployed. All 40 approved SQL files and three companion revisions verified on 26 December 2026. Exact Standard clause approval authorizes the corresponding production release and SQL verification unless held. Check each manifest change against its authorization. Continue cross-library work before assembly.
 
 [Owner Decision Register](owner-decisions.md) deployed 26 December 2026 with documented history, owner-only recording, revision tracking and drafting skill integration. The read-only SQL review matched all 79 seeded entries after promotion. The production sign-in redirect passed. Authenticated owner UI verification remains open.
 

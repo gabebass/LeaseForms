@@ -1,5 +1,7 @@
 # LeaseForms project handoff
 
+Standing owner instruction · On explicit approval of exact Standard clause wording, follow the [drafting skill publication procedure](.agents/skills/leaseforms-library-review/references/publication.md) through deployment and fresh live SQL verification in the same session unless the owner limits or defers release.
+
 Local test setup · [Python tests](README.md#python-tests) now run with `npm run test:python` using a dedicated virtual environment and disposable SQL with the approved expense and CAM release. All 79 Python and 53 Node tests passed in the [first automated production run](https://github.com/gabebass/LeaseForms/actions/runs/52004022115). Cloud Run and Vercel both verified commit 166c7fd.
 
 Production · 26 December 2026 · [Library Development](https://leaseforms.vercel.app/admin/development) includes Production Synchronization. Independent SQL readback verified all 40 release files (54 versions) and three companion revisions. All 162 earlier rows retained, 219 total. [Owner Decision Register](https://leaseforms.vercel.app/admin/decisions) contains 80 records including DEC-PUBLISH-2026-12-26. See the [deployment runbook](docs/production.md) and the [latest production runs](https://github.com/gabebass/LeaseForms/actions/workflows/production.yml) for current rollout status. No assembly migration.

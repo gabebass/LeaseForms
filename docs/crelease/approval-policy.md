@@ -8,6 +8,10 @@ Verify each version against the original R107 Word paragraph and applicable HotD
 
 Filling declared fields with confirmed transaction facts and selecting original alternatives use the existing approval. New obligations, changes to responsibility, exclusions, deadlines, remedies, or other substantive edits require the owner's explicit approval. When uncertain, leave the wording pending. Returned text differences block release for comparison. A confirmed formatting-only difference may be resolved by restoring the approved text.
 
+## Production release of approved Standard clauses
+
+Explicit approval of an identifiable exact Standard clause version authorizes the drafting agent to publish that version and verify it in production SQL in the same session unless the owner limits or defers release. Follow the [publication procedure](../../.agents/skills/leaseforms-library-review/references/publication.md). Record approval and verified publication separately. No additional wording, assembly, edition or transaction approval follows from this instruction.
+
 ## Recording an owner decision
 
 Keep new versions in draft until the owner approves the exact wording. Record a new version ID, approved status, reviewerId `owner`, approvalRef pointing to the owner's decision, and approvedTextSha256 for the exact template. For bespoke clauses use the existing approve-bespoke command with --reviewer owner and evidence of the owner's explicit sign-off. Any change to the reviewed draft invalidates that sign-off. Never use the R107 reference for original drafting.

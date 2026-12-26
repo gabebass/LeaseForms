@@ -1,6 +1,6 @@
 ---
 name: leaseforms-library-review
-description: Draft, review, revise, retire or audit LeaseForms clauses, definitions, transaction elements, rules and templates. Use for library decisions, dependency checks and cross-family conflict analysis. Exclude unrelated engineering and individual deal execution.
+description: Draft, review, revise, retire or audit LeaseForms clauses, definitions, transaction elements, rules and templates. Publish explicitly approved Standard clauses and verify live SQL. Use for library decisions, dependency checks and cross-family conflict analysis. Exclude unrelated engineering and individual deal execution.
 ---
 
 # LeaseForms Library Drafting and Review
@@ -11,7 +11,13 @@ Work from the LeaseForms repository root. Follow AGENTS.md, PROJECT_STATUS.md, d
 
 Before every operation consult the private [Owner Decision Register](../../../docs/owner-decisions.md). Use the review runner with stable item IDs, topic IDs and synonyms. Read decisionRegister.current, historical predecessors, global policies and exact source evidence. Search related topics and reverse effects. Cite applicable decision IDs and flag conflicts or missing access before advising. Do not reopen intentional omissions as missing clauses. Treat repository-only entries as partial evidence. Clarify the scope of conflicting instructions before superseding a decision.
 
-After an explicit owner decision, record it in the same work session. Use the authenticated register when authorized, otherwise use the local recording workflow in the guide. Search first to prevent duplicates. Verify the saved ID by reading it back. Report whether the entry is live or staged locally. Record supersession rather than rewriting history. Leave open questions in the dashboard queue. Proposals, silence, passing tests and inferences cannot authorize a decision. Recording never substitutes for exact wording approval, publication or legal review. Do not store private deal data in repository files. Keep evidence in the family record and update the handoff when direction changes.
+After an explicit owner decision, record it in the same work session. For a Standard clause release, use the manifest-linked approval record described below so the deployment imports it exactly once. For other decisions, use the authenticated register when authorized, otherwise use the local recording workflow in the guide. Search first to prevent duplicates. Verify the saved ID by reading it back. Report whether the entry is live or staged locally. Record supersession rather than rewriting history. Leave open questions in the dashboard queue. Proposals, silence, passing tests and inferences cannot authorize a decision. Recording never substitutes for exact wording approval, publication or legal review. Do not store private deal data in repository files. Keep evidence in the family record and update the handoff when direction changes.
+
+## When the owner approves a clause
+
+An explicit approval of identifiable, exact LeaseForms Standard clause wording also authorizes production publication and live SQL verification of that version in the same session. Follow [the approval release procedure](references/publication.md) immediately, including recording, testing, committing and pushing the scoped release, monitoring deployment and checking the published SQL row. No second publication prompt is needed. Record approval, deployment and verification as distinct facts. A saved decision or green build alone cannot close the task.
+
+Honor any hold, future date, draft-only or narrower instruction. Approval of a concept, omission, alternative to explore, negotiated deal, definition, rule, edition or template does not trigger this clause workflow. Resolve genuine ambiguity about the version or scope before publication. Do not extend approval to changed text, additional clauses, document generation, transaction updates or existing pins. For an already approved version check live SQL first and avoid duplicate releases.
 
 ## Choose the operation
 
@@ -44,4 +50,4 @@ Lead with the proposed decision or most consequential finding. Give the user a s
 2. Separate proposed wording from approved language. Map affected records in each library, including gaps.
 3. List deterministic results separately from professional judgment. For each material issue give affected IDs and citations, interaction, consequence, significance, resolution and disposition. Explain limits and what remains untested.
 4. Identify the next substantive decision. Avoid asking for playbook defaults. Flag jurisdiction-specific questions for legal review.
-5. Before recording an approval, verify explicit owner approval of the exact version. Preserve old pins. Substantive edits require fresh sign-off. Keep edition, transaction and publication decisions separate. No production write, release, generation or migration is authorized by this skill.
+5. Before recording an approval, verify explicit owner approval of the exact version. Preserve old pins. Substantive edits require fresh sign-off. For exact Standard clause approval, complete the publication procedure above. Keep edition approval, assembly and transaction decisions separate. The review connection remains read-only.
