@@ -31,3 +31,14 @@
 .development .dev-head{display:none}.dev-row b{grid-column:1/-1}.dev-row em{display:block;font-style:normal}
 .dev-stats>div{padding:12px}.dev-line label{flex-wrap:wrap}
 }
+
+.register{max-width:960px;margin:auto}
+.register h1{margin-top:22px}
+.register details{border-top:1px solid var(--line);padding-bottom:8px}
+.register summary{line-height:1.5}
+.register .dev-tools>*{min-width:0;max-width:100%;flex:1 1 240px}
+.register fieldset{max-width:720px}
+.register fieldset label{display:block;margin:14px 0}
+.register :is(select,textarea,input:not([type=checkbox])){display:block;width:100%;min-width:0;margin-top:6px}
+.register button{margin:6px 8px 6px 0}
+.register [role=status]{position:sticky;bottom:0;background:var(--paper)}

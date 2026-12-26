@@ -1,12 +1,16 @@
 # LeaseForms project handoff
 
+Production · Admin → [Owner Decision Register](https://leaseforms.vercel.app/admin/decisions) deployed on Vercel dpl_CtFQDbagQPWr768TK8LYnCBQ1o6q. Verified the production navigation bundle and both sign-in redirects. No backend or database changes.
+
+Production · 26 December 2026 · [Owner Decision Register](docs/owner-decisions.md) in [Library Development](https://leaseforms.vercel.app/admin/development). Cloud Run leaseforms-standard-feedback-00060-hec serves 100% and the initial register shipped on Vercel dpl_BmLQUGJsrBpNqiPSDRZjuhMKR5Lw. All 79 SQL entries matched the seed including 76 current and 3 superseded. Sign-in redirect verified. Owner UI session untested. Deployment retained catalog.mjs from 2b55939 to exclude unrelated retirement changes. Consult it before drafting and record explicit decisions.
+
 Updated 25 December 2026 · [GitHub main](https://github.com/gabebass/LeaseForms/tree/main)
 
 ## Resume here
 
 **Approved Clause Library principles.** Use [common wording and responsibility based on causation](docs/architecture.md#guiding-principle) across families. Ordinary negligence is the sole standard for prospective general Landlord liability. Preserve historical renders. No negligence election.
 
-**Next session · [Consequential damages, lost profits, loss of use and business interruption](docs/crelease/landlord-liability-review.md#next-review).** Review each category and whether any exclusion should be mutual. Scope and wording remain open. The owner omitted the Required Work damages cap and both limitations of recourse from the standard Clause Library. Preserve historical pins and check bundled notice and remedies clauses before new assembly.
+**Owner decision.** Omit a general consequential damages waiver from the Standard. **[Next review: lost profits](docs/crelease/landlord-liability-review.md#next-review).** Decide whether to exclude either party's own lost profits, then review the specific surrender language separately. Loss of use and business interruption remain open. The owner omitted the Required Work damages cap and both limitations of recourse from the standard Clause Library. Preserve historical pins and check bundled notice and remedies clauses before new assembly.
 
 [General Limitation of Landlord’s Liability](cloud/feedback/landlord-liability-release.sql), [Breach](cloud/feedback/breach-release.sql) and [Event of Default](cloud/feedback/event-of-default-release.sql) draft 1 are approved as written as the sole standards. Fourteen targeted Node tests passed locally. Property remains a draft. Reconcile security and enforcement waivers. Production publication and assembly integration remain pending.
 

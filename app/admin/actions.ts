@@ -76,6 +76,8 @@ async function ownerAction<T>(command:TermCommand|DevelopmentCommand|Command|AIC
     if (status === 403) return { error: "Editor access expired or was revoked. Sign in again." };
     if(command.action==="terms"&&status===409)return {error:command.op==="create"?"This term already exists.":"A newer draft exists. Copy your edits and reload to compare."};
     if(command.action==="terms"&&status===422)return {error:"Check the term, review topic and definition (up to 4,000 characters)."};
+    if(command.action==="development"&&command.op==="record"&&status===409)return {error:"This decision already exists or has been superseded. Reload the register."};
+    if(command.action==="development"&&command.op==="record"&&status===422)return {error:"Check the decision, scope, date, source, affected items and library selections."};
     if(command.action==="development"&&status===422)return {error:"Check the topic, evidence and outstanding decision before completing a review."};
     if(command.action==="ai"&&status===409)return {error:"Settings changed. Reload this page before saving."};
     if(command.action==="ai"&&status===422)return {error:"Check rates, plan and account. Model IDs must be unique. Reassign any tasks before disabling a model."};

@@ -734,3 +734,23 @@ FROM standard_topic_progress p JOIN (VALUES
   ('leaseforms.execution.preparer-and-representation','leaseforms.general.representation-and-conflicts',true)
 ) AS m(source,destination,split) ON p.topic=m.source
 ON CONFLICT(topic) DO NOTHING;
+
+-- Private editorial decisions are independent of clause approval and deployment.
+CREATE TABLE IF NOT EXISTS standard_owner_decisions (
+  id text PRIMARY KEY,
+  entry jsonb NOT NULL CHECK(jsonb_typeof(entry)='object'),
+  supersedes text UNIQUE REFERENCES standard_owner_decisions(id),
+  recorded_by uuid REFERENCES standard_accounts(id),
+  recorded_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  CHECK (id <> supersedes)
+);
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT FROM pg_trigger WHERE tgrelid='standard_owner_decisions'::regclass AND tgname='immutable_decision') THEN
+    CREATE TRIGGER immutable_decision BEFORE UPDATE OR DELETE ON standard_owner_decisions
+      FOR EACH ROW EXECUTE FUNCTION protect_rule_publications();
+  END IF;
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname='postgres') THEN
+    GRANT ALL PRIVILEGES ON TABLE standard_owner_decisions TO postgres;
+  END IF;
+END $$;

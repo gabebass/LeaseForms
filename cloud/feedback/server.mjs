@@ -17,6 +17,7 @@ const pool = new pg.Pool({
   max: 4, connectionTimeoutMillis: 5000, statement_timeout: 6000,
 });
 pool.on("error", () => console.error("Idle PostgreSQL connection closed"));
+import {seedDecisions} from "./decisions.mjs";
 const schema = await readFile(new URL("./schema.sql", import.meta.url), "utf-8");
 const derive = promisify(scrypt);
 const placeholder = randomBytes(32).toString("hex") + ":" + randomBytes(64).toString("hex");
@@ -138,6 +139,7 @@ async function initialize() {
     await client.query("BEGIN");
     await client.query("SELECT pg_advisory_xact_lock(721647)");
     await client.query(schema);
+    await seedDecisions(client);
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");

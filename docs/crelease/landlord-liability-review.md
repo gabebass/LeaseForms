@@ -53,6 +53,18 @@ Only the true branch extends the described location to the building or complex a
 
 No changes to historical pins. Before assembly test both occupancy branches, mixed premises, missing occupancy, negligence without breach, breach without negligence, intentional conduct, insured losses and express remedies. Recheck all affected components together.
 
+## Consequential damages
+
+**Owner decision.** Omit the general waiver for both parties. No affirmative recovery provision or standard waiver election. Preserve existing pins. This decision does not resolve specific loss categories or authorize changes to approved clauses.
+
 ## Next review
 
-Review consequential damages, lost profits, loss of use and business interruption. Decide separately which losses, if any, warrant exclusion and whether an exclusion should be mutual. Compare both historical R107 occupancy branches without importing their differing treatment of business interruption. Test overlapping categories, claims for direct loss, third-party indemnity, insurance, express abatement and reimbursement. No new exclusion, mutuality or wording has been approved.
+**Lost profits — proposal only.** Leave both parties' own lost profits subject to otherwise applicable law and express risk allocations. Reserve a blanket exclusion for negotiation. No wording has been approved.
+
+- R107 P0461, `leaseforms.surrender-holdover.surrender-of-premises@1`, expressly includes Landlord's lost profits following failed restoration or surrender alongside succeeding-tenant claims. A general exclusion could conflict. Decide separately whether to retain that express reference. Test delayed delivery to a replacement tenant, rent already owed, overlap with holdover payments and third-party claims.
+- R107 P0233, `leaseforms.landlord-liability@1`, conditionally addresses business interruption. Do not restore that occupancy distinction. Under the approved prospective `leaseforms.insurance.landlord-liability@1`, test a negligent outage and a cured repair Breach. Neither establishes profit loss automatically. Check service-specific limits, abatement, reimbursement, insured loss and shared causation independently. Compare identical facts across single, multi and mixed premises.
+- R107 P0267 addresses claims against the condemning authority separately. Leave those and third-party indemnification outside this first-party decision.
+
+**Five-library impact.** Keep the Clause Library decision separate from the surrender review. No new Defined Term, Transaction Element, Rule or Template entry for the omitted waiver. Review any negotiated exclusion against existing remedies before inclusion. Loss of use and business interruption remain open.
+
+**Partial evidence.** Local R107 seed, approved release and review CLI sample (cc1618d3, 16 wording records, no matching sample text). Live review URL unavailable. These are scenario assessments, not executed assembly checks. [Biotronik](https://www.nycourts.gov/reporter/3dseries/2014/2014_02101.htm) illustrates contract-specific classification under New York law in a distribution dispute. Confirm governing lease law before release.

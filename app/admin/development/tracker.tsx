@@ -1,5 +1,6 @@
 "use client";
 import {useState,useEffect} from "react";
+import Register from "./register";
 import {manageDevelopment} from "../actions";
 import {protectDraft,mayLeave} from "../../draft-guard";
 import type {Dashboard,Topic,Review} from "./model";
@@ -10,8 +11,9 @@ const done=(s:string)=>s==="Complete"||s==="Not applicable";
 const finished=(t:Topic)=>!t.decision&&t.progress.every(done);
 const pick=(t:Topic)=>({progress:t.progress,evidence:t.evidence,decision:t.decision});
 
-export default function Tracker({initial}:{initial:Dashboard}){
+export default function Tracker({initial,standalone=false}:{initial:Dashboard;standalone?:boolean}){
   const [data,setData]=useState(initial);
+  const [register,view]=useState<string|null>(null);
   const [query,search]=useState("");
   const [filter,select]=useState("All");
   const [active,open]=useState("");
@@ -45,8 +47,10 @@ export default function Tracker({initial}:{initial:Dashboard}){
     (filter==="All"||filter==="Decisions"&&t.decision||filter==="Incomplete"&&!finished(t)||filter==="Complete"&&finished(t))
   )})).filter(f=>f.matches.length);
   const decisions=topics.filter(t=>t.decision).length;
+  if(standalone||register!==null)return <main className="shell development"><Register data={data} update={setData} start={register??""} back={()=>{if(standalone)window.location.assign("/admin/development");else view(null);}}/></main>;
   return <main className="shell development">
     <h1>Library Development</h1>
+    {data.decisions&&<a href="/admin/decisions">Owner Decision Register</a>}
     <p>{data.families.filter(f=>f.topics.every(finished)).length} of {data.families.length} families complete · {topics.filter(finished).length} of {topics.length} topics complete</p>
     <div className="dev-stats">{names.map((name,i)=>{
       const count=topics.filter(t=>done(t.progress[i])).length;
@@ -56,7 +60,7 @@ export default function Tracker({initial}:{initial:Dashboard}){
     <p>{topics.reduce((sum,t)=>sum+t.progress.filter(done).length,0)} of {topics.length*names.length} library reviews closed across {topics.length} topics. Totals include documented exclusions. Linked records show coverage only. Select a family to review its topics.</p>
     <div className="dev-tools">
       <input type="search" aria-label="Search library development" placeholder="Find a family, topic or record" value={query} onChange={e=>search(e.target.value)}/>
-      {["All","Incomplete","Decisions","Complete"].map(s=><button key={s} aria-pressed={filter===s} onClick={()=>select(s)}>{s==="Decisions"?"Owner decisions ("+decisions+")":s}</button>)}
+      {["All","Incomplete","Decisions","Complete"].map(s=><button key={s} aria-pressed={filter===s} onClick={()=>select(s)}>{s==="Decisions"?"Open questions ("+decisions+")":s}</button>)}
     </div>
     {data.gaps.length>0&&<details><summary>Unmapped records ({data.gaps.length})</summary><ul>{data.gaps.map(x=><li key={x}>{x}</li>)}</ul></details>}
     {!groups.length&&<p>No matching topics. Try another filter or clear the search.</p>}
@@ -72,6 +76,7 @@ export default function Tracker({initial}:{initial:Dashboard}){
     {item&&form&&<dialog ref={el=>{if(el&&!el.open)el.showModal();}} aria-label="Topic review" onCancel={e=>{e.preventDefault();show();}}>
       <button className="dev-close" disabled={busy} onClick={()=>show()}>Close</button>
       <small>{data.families.find(f=>f.topics.includes(item))?.name}</small><h2>{item.name}</h2>
+      {data.decisions&&<button disabled={busy||!!dirty} onClick={()=>{show();view(item.id);}}>View decisions for this topic</button>}
       <p>Tracking only. Saving does not approve legal wording or publish changes.</p>
       <fieldset disabled={busy}>
         {names.map((name,i)=><div className="dev-line" key={name}>

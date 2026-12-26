@@ -1,3 +1,4 @@
+import {listDecisions,history} from "./decisions.mjs";
 import { readFileSync } from "node:fs";
 import { readLibrary, review } from "./library-review.mjs";
 import { ruleHash } from "./rules.mjs";
@@ -21,7 +22,14 @@ async function live() {
   const { Client } = (await import("pg")).default;
   const client = new Client({connectionString:process.env.LEASEFORMS_REVIEW_URL,connectionTimeoutMillis:8000});
   await client.connect();
-  try { return await readLibrary(client,{allowPartial:true}); }
+  try {
+    const result=await readLibrary(client,{allowPartial:true});
+    await client.query("BEGIN READ ONLY");
+    const ready=(await client.query("SELECT to_regclass('standard_owner_decisions') AS table_name")).rows[0].table_name;
+    if(ready)result.decisions=await listDecisions(client);
+    await client.query("ROLLBACK");
+    return result;
+  }
   finally { await client.end(); }
 }
 try {
@@ -32,7 +40,7 @@ try {
   if (!scenario || Array.isArray(scenario) || typeof scenario !== "object" ||
       Object.keys(scenario).some(key=>!["proposals","selected","facts"].includes(key)) ||
       (scenario.facts && !scenario.selected)) throw Error("Invalid scenario");
-  const {rows,counts,missing} = await (source === "--sample" ? sample() : live());
+  const {rows,counts,missing,decisions} = await (source === "--sample" ? sample() : live());
   const {links,findings} = review(rows,scenario);
   const records = rows.concat(scenario.proposals ?? []);
   const keys = query.toLowerCase().split("|").map(k=>k.trim()).filter(Boolean);
@@ -48,7 +56,25 @@ try {
       }
     return [...seen].filter(id=>!ids.has(id));
   }
-  console.log(JSON.stringify({source,counts,missing,snapshot:ruleHash([...rows].sort((a,b)=>a.id.localeCompare(b.id))),
+  const liveIds=new Set(decisions?.map(d=>d.id));
+  const pending=history.filter(d=>!liveIds.has(d.id));
+  const register=[...(decisions??[]),...pending.map(d=>({...d,origin:"Repository only"}))];
+  const replaced=new Set(register.map(d=>d.supersedes));
+  const matchesDecision=register.filter(d=>d.topics.includes("*")||query==="*"||
+    keys.some(k=>JSON.stringify(d).toLowerCase().includes(k))||d.items.some(id=>ids.has(id)));
+  const linked=new Set(matchesDecision.map(d=>d.id));
+  const before=new Map(register.map(d=>[d.id,d.supersedes]));
+  const after=new Map(register.filter(d=>d.supersedes).map(d=>[d.supersedes,d.id]));
+  for(const id of linked){
+    if(before.get(id))linked.add(before.get(id));
+    if(after.has(id))linked.add(after.get(id));
+  }
+  const relevant=register.filter(d=>linked.has(d.id));
+  console.log(JSON.stringify({source,counts,missing,
+    decisionRegister:{source:decisions?"SQL":"Repository only. Live register unavailable.",
+      repositoryOnly:pending.map(d=>d.id),
+      current:relevant.filter(d=>!replaced.has(d.id)),historical:relevant.filter(d=>replaced.has(d.id))},
+    snapshot:ruleHash([...rows].sort((a,b)=>a.id.localeCompare(b.id))),
     coverage:"Partial. Search filters records only. Findings cover the inventory or explicit selection. Semantic review required.",
     scenario:scenario.selected ?? null, matches,dependents:trace(true),dependencies:trace(false),
     links:links.filter(l=>ids.has(l.from)||l.to.some(x=>ids.has(x))),findings},null,2));

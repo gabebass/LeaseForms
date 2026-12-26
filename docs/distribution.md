@@ -1,5 +1,7 @@
 # LeaseForms development roadmap
 
+[Owner Decision Register](owner-decisions.md) deployed 26 December 2026 with documented history, owner-only recording, revision tracking and drafting skill integration. The read-only SQL review matched all 79 seeded entries after promotion. The production sign-in redirect passed. Authenticated owner UI verification remains open.
+
 19 December 2026 • [Master requirements and architecture](architecture.md) • Intake reviewed at `ebc1d4d`
 
 ## Guiding principle
@@ -34,7 +36,7 @@ When prioritizing work, ask which part of the [guiding principle](architecture.m
 
 ## Delivery priorities
 
-**Next session · [Consequential damages, lost profits, loss of use and business interruption](crelease/landlord-liability-review.md#next-review).** Decide scope and mutuality before drafting. Test each category separately against direct losses, third-party indemnity, insured losses, service interruption abatement and reimbursement rights. No exclusion or default has been approved.
+**Owner decision.** Omit a general consequential damages waiver from the Standard. **[Next review: lost profits](crelease/landlord-liability-review.md#next-review).** Decide whether to exclude either party's own lost profits, then review the specific surrender language separately. Loss of use and business interruption remain open.
 
 **Omitted from the standard Clause Library · 25 December 2026.** Reserve the [Required Work damages cap](crelease/maintenance-retrospective.md#limitation-of-landlords-liability--draft-1) and both [recourse restrictions](crelease/landlord-liability-review.md#limitation-of-recourse) for negotiation. Verify that historical notice and Remedies text cannot reintroduce these limits into new standard assemblies. Preserve unrelated remedies, approved notice and emergency procedures and historical pins. Apply the [standard inclusion test](architecture.md#guiding-principle) across all families.
 

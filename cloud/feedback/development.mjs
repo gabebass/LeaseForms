@@ -1,3 +1,4 @@
+import {listDecisions,recordDecision} from "./decisions.mjs";
 import {taxonomy,elementTopics,templateFamilies,ruleSubject} from "./taxonomy.mjs";
 import {clauseResponse} from "./clauses.mjs";
 import {ruleAdmin} from "./rules.mjs";
@@ -35,7 +36,10 @@ export async function definedTerms(db,body,owner){
 
 // The caller verifies the owner session and opens the transaction.
 export async function development(db,body,owner){
-  if(body.op==="save"){
+  if(body.op==="record"){
+    const status=await recordDecision(db,body.entry,body.supersedes,owner);
+    if(status!==200)return fail(status);
+  }else if(body.op==="save"){
     const {topic,revision,progress,evidence,decision}=body;
     if(!subjects.has(topic)||!Number.isSafeInteger(revision)||revision<0||
       !Array.isArray(progress)||progress.length!==5||progress.some(s=>!stages.includes(s))||
@@ -103,5 +107,5 @@ export async function development(db,body,owner){
     if(!refs.length)gaps.push("Template · "+row.name);
     for(const f of refs)for(const t of f.topics)topics.get(t.id).records[3].push({name:row.name+" · "+row.status});
   }
-  return {status:200,data:{families,stages,gaps}};
+  return {status:200,data:{families,stages,gaps,decisions:await listDecisions(db)}};
 }

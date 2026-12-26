@@ -1,3 +1,4 @@
+import {seedDecisions,history} from "./decisions.mjs";
 import { migrate } from "./migrate.mjs";
 import { readLibrary, review } from "./library-review.mjs";
 import { snapshot } from "./clauses.mjs";
@@ -28,8 +29,26 @@ test("owner tracking across the taxonomy is separate from published coverage",as
   const call=data=>db.transaction(tx=>administer(tx,{action:"development",actor:"account:"+owner,grant,...data}));
 
   assert.equal((await call({op:"list",grant:"bad"})).status,403);
+  await seedDecisions(db);
+  await seedDecisions(db);
   const data=(await call({op:"list"})).data;
+  assert.equal(data.decisions.length,history.length);
+  {
+    const waiver=data.decisions.find(d=>d.id==="DEC-CONSEQUENTIAL");
+    assert.equal(waiver.outcome,"Omitted");
+    const {id,supersedes,origin,recorded,...entry}=waiver;
+    const record={op:"record",entry:{...entry,date:"2026-12-26",detail:"Synthetic decision for testing."},supersedes:id};
+    assert.equal((await call({...record,grant:"bad"})).status,403);
+    assert.equal((await call({...record,entry:{...record.entry,topics:["invalid"]}})).status,422);
+    const recordedResult=await call(record);
+    assert.equal(recordedResult.data.decisions[0].supersedes,id);
+    assert.equal((await call(record)).status,409);
+    assert.equal((await call({op:"list"})).data.decisions.length,history.length+1);
+    await assert.rejects(db.query("DELETE FROM standard_owner_decisions"),/cannot be changed/);
+    await assert.rejects(db.query("UPDATE standard_owner_decisions SET entry='{}'"),/cannot be changed/);
+  }
   const topics=data.families.flatMap(f=>f.topics);
+  assert.equal((await db.query("SELECT bool_and(has_table_privilege('postgres','standard_owner_decisions',p)) AS ok FROM unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) p")).rows[0].ok,true);
   assert.equal(data.families.length,22);
   assert.equal(topics.length,108);
   assert.equal(topics.flatMap(t=>t.progress).length,540);

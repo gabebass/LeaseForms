@@ -1,3 +1,4 @@
+import {seedDecisions} from "./decisions.mjs";
 import {ruleSnapshot} from "./rules.mjs";
 import {publicTemplates} from "./templates.mjs";
 import { interviewSnapshot } from "./interview.mjs";
@@ -18,6 +19,14 @@ await migrate(db);
 await importR107(db);
 await db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
 import { migrateVisibility } from "./visibility.mjs";
+await db.transaction(tx=>seedDecisions(tx));
+if(process.argv.includes("--sync-decisions")){
+  const {listDecisions}=await import("./decisions.mjs");
+  const records=await listDecisions(db);
+  await db.close();
+  console.log(JSON.stringify(records));
+  process.exit(0);
+}
 await rekey(db);
 await migrateVisibility(db);
 await migrateFields(db);
