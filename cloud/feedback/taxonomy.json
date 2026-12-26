@@ -129,7 +129,7 @@
       {"id": "coverage-requirements", "name": "Coverage Requirements", "clauses": ["indemnity-insurance.form-of-insurance"]},
       {"id": "indemnification", "name": "Indemnification", "clauses": ["indemnity-insurance.mutual-indemnity"]},
       {"id": "waiver-of-subrogation", "name": "Waiver of Subrogation", "clauses": ["indemnity-insurance.mutual-waiver-of-subrogation"]},
-      {"id": "limitations-of-liability", "name": "Limitations of Liability", "clauses": ["landlord-liability"], "related": ["miscellaneous.premises-security"]},
+      {"id": "limitations-of-liability", "name": "Limitations of Liability", "clauses": ["landlord-liability", "insurance.landlord-liability"], "related": ["miscellaneous.premises-security", "term.breach", "term.rent"]},
       {"id": "warranty-disclaimers", "name": "Warranty Disclaimers", "clauses": ["miscellaneous.limitation-of-warranties"]}
     ]
   },
@@ -199,9 +199,9 @@
     "name": "Defaults, Remedies and Dispute Resolution",
     "aliases": ["Default and remedies", "Defaults and Remedies", "Dispute Resolution"],
     "topics": [
-      {"id": "tenant-default", "name": "Tenant Default", "clauses": ["default-remedies.tenant-default"], "related": ["term.breach"]},
-      {"id": "landlord-default", "name": "Landlord Default", "clauses": ["default-remedies.landlord-default"], "related": ["term.breach"]},
-      {"id": "remedies", "name": "Remedies", "clauses": ["default-remedies.remedies", "term.breach"], "related": ["miscellaneous.acceptance-of-rent"]},
+      {"id": "tenant-default", "name": "Tenant Default", "clauses": ["default-remedies.tenant-default"], "related": ["term.breach", "term.event-of-default"]},
+      {"id": "landlord-default", "name": "Landlord Default", "clauses": ["default-remedies.landlord-default"], "related": ["term.breach", "term.event-of-default"]},
+      {"id": "remedies", "name": "Remedies", "clauses": ["default-remedies.remedies", "term.breach", "term.event-of-default"], "related": ["miscellaneous.acceptance-of-rent"]},
       {"id": "enforcement-costs", "name": "Enforcement Costs", "clauses": ["miscellaneous.enforcement-expenses"]},
       {"id": "jury-trial-waiver", "name": "Jury Trial Waiver", "clauses": ["miscellaneous.jury-trial-waiver"]}
     ]

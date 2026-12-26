@@ -1,4 +1,4 @@
--- Release only Breach draft 1. Event of Default remains a separate draft.
+-- Release only Breach draft 1. Release Event of Default separately.
 DO $release$
 DECLARE
   term constant text := 'leaseforms.term.breach';

@@ -4,6 +4,10 @@ Use the [architecture](../architecture.md), [roadmap](../distribution.md) and [a
 
 ## Draft from the deal
 
+- Before offering a material departure from generally applicable legal or economic responsibilities as a standard term or alternative, identify the recurring transaction need and why it merits a library option. A negotiated precedent alone is insufficient. Otherwise reserve the departure for negotiation without adding a standard clause or election. Check older bundled provisions for unintended carryover.
+
+- Identify what the proposed language adds to applicable law. Omit an adequate statutory or common-law protection, right or obligation from the text unless restatement materially clarifies expectations, resolves uncertainty, changes risk allocation or establishes a contractual remedy. Check jurisdiction, party type and mandatory disclosures. Flag uncertainty for review. Preserve approved versions.
+
 - Apply the [breach and cure principle](../architecture.md#guiding-principle) to both parties across all families. Establish when performance was required after extensions and excuses. Test Breach, Event of Default and remedy prerequisites separately. Unless expressly varied, timely cure bars remedies requiring an uncured default while preserving otherwise recoverable losses already caused. Keep these effects in operative clauses.
 
 - Apply the [causation principle](../architecture.md#guiding-principle) to both parties across all families. Distinguish negligence, willful misconduct and breach. Trace each loss to the responsible party and identify any express risk allocation, insurance requirement, release, waiver or limitation affecting recovery. Check shared causation and duplicate recovery. Use ordinary negligence as the sole standard for general Landlord liability. Do not offer a gross-negligence-only election. Refer negotiated exemptions for jurisdictional review.

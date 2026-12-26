@@ -532,6 +532,10 @@ test("owner tracking across the taxonomy is separate from published coverage",as
   }
   const dayRecords=(await snapshot(db)).libraries;
   const breachRelease=readFileSync(new URL("./breach-release.sql",import.meta.url),"utf8");
+  const liabilityRelease=readFileSync(new URL("./landlord-liability-release.sql",import.meta.url),"utf8");
+  await assert.rejects(db.exec(liabilityRelease),/Release approved Breach and Rent/);
+  const eventRelease=readFileSync(new URL("./event-of-default-release.sql",import.meta.url),"utf8");
+  await assert.rejects(db.exec(eventRelease),/Release approved Breach draft 1 first/);
   await assert.rejects(db.exec(breachRelease.replace("any obligation","any material obligation")),/does not match sign-off/);
   await db.exec(breachRelease);
   await db.exec(breachRelease);
@@ -546,8 +550,45 @@ test("owner tracking across the taxonomy is separate from published coverage",as
   assert.equal(breach.approvalRef,"owner-2026-12-25-breach");
   assert.equal(classification(breach.id).topicId,"leaseforms.defaults.remedies");
   assert.deepEqual(new Set(classification(breach.id).relatedTopics.map(t=>t.topicId)),
-    new Set(["leaseforms.defaults.tenant-default","leaseforms.defaults.landlord-default","leaseforms.general.force-majeure"]));
+    new Set(["leaseforms.defaults.tenant-default","leaseforms.defaults.landlord-default","leaseforms.general.force-majeure","leaseforms.insurance.limitations-of-liability"]));
   assert.equal((await db.query("SELECT id FROM standard_clause_versions WHERE id LIKE 'leaseforms.term.event-of-default@%'")).rows.length,0);
+  await assert.rejects(db.exec(eventRelease.replace("a Breach","a material Breach")),/does not match sign-off/);
+  await db.exec(eventRelease);
+  await db.exec(eventRelease);
+  const eventVersions=(await snapshot(db)).libraries["defaults/event-of-default.json"].versions;
+  assert.equal(eventVersions.length,1);
+  const [defaultTerm]=eventVersions;
+  assert.equal(defaultTerm.id,"leaseforms.term.event-of-default@1");
+  assert.equal(defaultTerm.text,drafts.find(d=>d.id==="leaseforms.term.event-of-default").text);
+  assert.equal(defaultTerm.requiresTerm,breach.id);
+  assert.equal(defaultTerm.status,"approved");
+  assert.equal(defaultTerm.reviewerId,"owner");
+  assert.equal(defaultTerm.approvalRef,"owner-2026-12-25-event-of-default");
+  assert.deepEqual(classification(defaultTerm.id).topics,["Remedies","Tenant Default","Landlord Default"]);
+  const termRows=(await readLibrary(db)).rows;
+  assert.deepEqual(review(termRows,{selected:[defaultTerm.id,breach.id]}).findings,[]);
+  assert.deepEqual(review(termRows,{selected:[defaultTerm.id]}).findings,
+    [{code:"unresolved-term",ids:[defaultTerm.id,breach.id]}]);
+  await assert.rejects(db.exec(liabilityRelease.replace("negligence","gross negligence")),/Approved wording mismatch/);
+  await db.exec(liabilityRelease);
+  await db.exec(liabilityRelease);
+  const liabilityVersions=(await snapshot(db)).libraries["insurance/landlord-liability.json"].versions;
+  assert.equal(liabilityVersions.length,1);
+  const [liability]=liabilityVersions;
+  assert.equal(liability.status,"approved");
+  assert.equal(liability.reviewerId,"owner");
+  assert.equal(liability.approvalRef,"owner-2026-12-25-landlord-liability");
+  assert.equal(classification(liability.id).topicId,"leaseforms.insurance.limitations-of-liability");
+  const liabilityReview=readFileSync(new URL("../../docs/crelease/landlord-liability-review.md",import.meta.url),"utf8").replaceAll("\r\n","\n");
+  assert.ok(liabilityReview.includes("> **"+liability.title+".** "+liability.text.replaceAll("\n\n","\n>\n> ")));
+  const legacyId="leaseforms.landlord-liability@1";
+  const currentRows=(await readLibrary(db)).rows;
+  assert.deepEqual(currentRows.find(r=>r.id===legacyId),termRows.find(r=>r.id===legacyId));
+  assert.deepEqual(currentRows.find(r=>r.id===liability.id).fields,[]);
+  const selected=[liability.id,breach.id,"leaseforms.term.rent@1","leaseforms.term.additional-rent@1"];
+  assert.deepEqual(review(currentRows,{selected}).findings,
+    [{code:"unresolved-term",ids:[liability.id,"leaseforms.term.property"]}]);
+  assert.ok(review(currentRows,{selected:[...selected,legacyId]}).findings.some(f=>f.code==="declared-conflict"));
   for(const name of ["calendar-day","references-to-days"]){
     const versions=dayRecords["general/"+name+".json"].versions;
     assert.equal(versions.length,1);

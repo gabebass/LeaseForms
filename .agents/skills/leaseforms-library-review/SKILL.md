@@ -16,6 +16,10 @@ Work from the LeaseForms repository root. Follow AGENTS.md, PROJECT_STATUS.md, d
 
 ## Gather evidence
 
+Apply the standard inclusion test across all families. A negotiated precedent alone does not justify a standard alternative. For material departures from generally applicable legal or economic responsibilities, identify the recurring transaction need or reserve the departure for negotiation. Check legacy combined clauses for excluded terms before reuse.
+
+Check what applicable law already supplies and what the clause adds. Avoid restating adequately established rights, duties or protections without a material purpose. Record the reason for retaining a restatement. Verify jurisdiction, entity type and mandatory language before recommending omission. Preserve historical versions.
+
 Apply the breach and cure principle across all families. Check the actual due date and excuses, then Breach, then any Event of Default and remedy prerequisites. Unless expressly varied, timely cure bars remedies requiring an uncured default while preserving liability for otherwise recoverable damages already caused. Flag conflicting cure language for review.
 
 Across all families, trace each party’s share of loss caused by negligence, willful misconduct or breach through express risk allocations, insurance requirements, releases, waivers and liability limits. Ordinary negligence is the sole standard for general Landlord liability. Flag conflicting waivers and any negotiated exemption for legal review. Compare breach without negligence, negligence without breach, concurrent causes, cure and surviving losses.

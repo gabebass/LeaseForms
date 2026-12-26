@@ -4,6 +4,8 @@
 
 ## Guiding principle
 
+**Review restatements of law across all families.** Record the material purpose of duplicating an existing legal protection, right or obligation. Check jurisdiction and mandatory wording before recommending omission. Preserve historical pins.
+
 **Configuration review across all families.** Compare single-tenant, multi-tenant and mixed configurations. Use common wording and verify equivalent outcomes where rights and duties are the same. Document the substantive reason for any distinct alternative. Preserve historical rendering and version pins.
 
 **State common rules once.** Apply the [core drafting principle](architecture.md#guiding-principle) during every family review, including the retrospective audit. Identify repeated rules, map dependencies and record genuine differences for owner review. Test that the effective agreement includes one applicable procedure, resolves references and preserves special protections and historical versions. Check affected provisions again whenever a shared rule changes.
@@ -32,11 +34,17 @@ When prioritizing work, ask which part of the [guiding principle](architecture.m
 
 ## Delivery priorities
 
-**Next session · Event of Default.** Review [definition draft 1](../cloud/feedback/schema.sql) against immediate payment defaults, notice and cure for other obligations, extensions for diligent cure and designated events independent of Breach. Reconcile the existing party-specific labels. No approval of that definition yet.
+**Next session · [Consequential damages, lost profits, loss of use and business interruption](crelease/landlord-liability-review.md#next-review).** Decide scope and mutuality before drafting. Test each category separately against direct losses, third-party indemnity, insured losses, service interruption abatement and reimbursement rights. No exclusion or default has been approved.
+
+**Omitted from the standard Clause Library · 25 December 2026.** Reserve the [Required Work damages cap](crelease/maintenance-retrospective.md#limitation-of-landlords-liability--draft-1) and both [recourse restrictions](crelease/landlord-liability-review.md#limitation-of-recourse) for negotiation. Verify that historical notice and Remedies text cannot reintroduce these limits into new standard assemblies. Preserve unrelated remedies, approved notice and emergency procedures and historical pins. Apply the [standard inclusion test](architecture.md#guiding-principle) across all families.
+
+**Limitation of Landlord’s Liability · approved 25 December 2026.** [Draft 1](../cloud/feedback/landlord-liability-release.sql) is the sole standard provision. Fourteen targeted tests passed locally, including preservation of the original conditional record, exclusion of simultaneous selection and detection of the unresolved Property definition. Reconcile security and enforcement waivers before assembly. Publication remains pending.
+
+**Event of Default · approved 25 December 2026.** Draft 1 is the [sole standard definition](../cloud/feedback/event-of-default-release.sql), `leaseforms.term.event-of-default@1`. Release after Breach @1. Fourteen targeted Node tests passed, including prerequisite enforcement, altered-text rejection, repeat release and selection checks. Production publication and assembly integration remain pending. Reconcile party-specific labels and triggers during Defaults review.
 
 **Breach · approved 25 December 2026.** Draft 1 is the [sole standard definition](../cloud/feedback/breach-release.sql), `leaseforms.term.breach@1`. Fourteen targeted Node tests passed, including altered-text rejection, repeat release, topic links and separation from Event of Default. Production publication and assembly integration remain pending.
 
-**Liability sequence.** [General Landlord liability](crelease/landlord-liability-review.md) uses ordinary negligence alone across occupancy configurations. Preserve both historical renders. Apply the [causation and cure principles](architecture.md#guiding-principle) across all families. Test overlapping fault, loss after cure, enforcement waivers and recourse limits. Coordinate third-party indemnity, exclusions, Required Work, consequential losses and preserved remedies before returning to Deadlines.
+**Liability sequence.** [General Landlord liability](crelease/landlord-liability-review.md) uses ordinary negligence alone across occupancy configurations. Preserve both historical renders. Apply the [causation and cure principles](architecture.md#guiding-principle) across all families. Test overlapping fault, loss after cure, enforcement waivers and recourse limits. Coordinate third-party indemnity, exclusions, consequential losses and preserved remedies before returning to Deadlines.
 
 **Library drafting and review is in use.** The [Maintenance retrospective](crelease/maintenance-retrospective.md) covers all 11 topics. Track open items separately from drafting approval. The owner approved separate treatment under general Landlord liability. Review [draft 1](crelease/maintenance-retrospective.md#limitation-of-landlords-liability--draft-1) for scope, carve-outs and jurisdiction before approval. Time Is of the Essence remains the next planned General Provisions decision.
 
