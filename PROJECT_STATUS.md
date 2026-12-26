@@ -1,6 +1,6 @@
 # LeaseForms project handoff
 
-Local test setup · [Python tests](README.md#python-tests) now run with `npm run test:python` using a dedicated virtual environment and disposable SQL with the approved expense and CAM release. All 79 Python and 52 Node tests passed. No production changes.
+Local test setup · [Python tests](README.md#python-tests) now run with `npm run test:python` using a dedicated virtual environment and disposable SQL with the approved expense and CAM release. All 79 Python and 53 Node tests passed in the [first automated production run](https://github.com/gabebass/LeaseForms/actions/runs/52004022115). Cloud Run and Vercel both verified commit 166c7fd.
 
 Production · 26 December 2026 · [Library Development](https://leaseforms.vercel.app/admin/development) includes Production Synchronization. Independent SQL readback verified all 40 release files (54 versions) and three companion revisions. All 162 earlier rows retained, 219 total. [Owner Decision Register](https://leaseforms.vercel.app/admin/decisions) contains 80 records including DEC-PUBLISH-2026-12-26. See the [deployment runbook](docs/production.md) and the [latest production runs](https://github.com/gabebass/LeaseForms/actions/workflows/production.yml) for current rollout status. No assembly migration.
 
@@ -27,7 +27,7 @@ After the liability review, resume **Time Is of the Essence** under General Prov
 
 The [three lease offerings](docs/architecture.md#commercial-lease-offerings) share one structured agreement. Apply the [library requirements](docs/architecture.md#library-requirements-for-all-offerings) now across all families, starting with a retrospective Maintenance review. Capture permanent elections, scoped allocations, classification, publication eligibility, dependencies, placement and gaps. Design departures now. The [phased roadmap](docs/distribution.md#phased-milestones-and-acceptance-checks) defers assembly, operative tables, playbooks, the full Agreement Review and Validation Engine, edition approval and archive publication. No defaults or new legal wording approved by this planning decision.
 
-The owner approved [HVAC filter revision 2](docs/crelease/maintenance-inventory.md#hvac-filter-duty) as written. No standard or default fixed interval applies. Fixed intervals require separate negotiation. Fourteen targeted tests passed locally. The [operator release](cloud/feedback/hvac-neglect-release.mjs) is pending production publication. The separate twice-yearly service agreement remains unchanged.
+The owner approved [HVAC filter revision 2](docs/crelease/maintenance-inventory.md#hvac-filter-duty) as written. No standard or default fixed interval applies. Fixed intervals require separate negotiation. Fourteen targeted tests passed locally. The [operator release](cloud/feedback/hvac-neglect-release.mjs) was published on 26 December 2026. The separate twice-yearly service agreement remains unchanged.
 
 The [inventory](docs/crelease/maintenance-inventory.md) records the approved definitions and optional requirements. Repair and Replacement are independent of cost. Qualifying refurbished or reconditioned items and components must meet the comparison against original specifications when new.
 
@@ -36,22 +36,22 @@ Landlord performs Maintenance, Repair and Replacement of Shared Building Systems
 Do not ask for or assign provision defaults during library buildout. Defer them to playbooks across all families.
 
 - Direct reimbursement C is the only active choice. Use GAAP useful life through effective renewals and extensions. A and B remain historical.
-- The owner chose GAAP useful life only for expense pools and twice-yearly tenant HVAC service independent of filters. Fixed-month retirement is local, pending deployment. Six catalog and seven Standard tests passed. Nine approved records matched the inventory through the authenticated clause service.
+- The owner chose GAAP useful life only for expense pools and twice-yearly tenant HVAC service independent of filters. The 26 December backend includes fixed-month retirement. Six catalog and seven Standard tests passed. Nine approved records matched the inventory through the authenticated clause service.
 - The [taxonomy](cloud/feedback/taxonomy.json) covers 22 families, 108 topics and 540 topic-library reviews. These are coverage totals. Read saved progress from SQL. Surrender and Holding Over remains independent.
 - The local dashboard tracks clauses, transaction elements, rules, templates and defined terms. Its review stages do not approve legal text. New cross-family rules are library-only until explicitly integrated. The HVAC linker already evaluates its 13 native rules.
 - Follow the [architecture](docs/architecture.md) and [eight roadmap waves](docs/distribution.md#7-extend-across-the-remaining-families). LeaseForms is the commercial leasing standard and legal layer for partners. Website, standalone MCP and API share the same core.
 
 ## Production and verification
 
-**24 December 2026 · local verification.** All 74 Node tests, two premises schema tests and TypeScript passed. The [boundary release](cloud/feedback/hvac-responsibility-boundary-release.sql) passed dependency, exact wording and replay checks. The preview distinguishes shared equipment, dedicated downstream components and unknown scope. The last authenticated SQL check matched all three expense versions and hashes and found no Shared Building Systems releases. Follow the [release order](docs/distribution.md#shared-building-systems-release-order) for production publication.
+**24 December 2026 · local verification.** All 74 Node tests, two premises schema tests and TypeScript passed. The [boundary release](cloud/feedback/hvac-responsibility-boundary-release.sql) passed dependency, exact wording and replay checks. The preview distinguishes shared equipment, dedicated downstream components and unknown scope. The last authenticated SQL check matched all three expense versions and hashes and found no Shared Building Systems releases. The December 26 rollout supersedes this snapshot and included both shared damage revisions.
 
-**Local applicability work.** The Rule Library preview and [premises schema](docs/architecture.md#property-building-and-leased-premises) cover multiple buildings and separate property occupancy. Twelve Node tests, two schema tests and TypeScript passed. Property, Building and Leased Premises definitions are drafts. Interview and document integration are pending. Verify production privileges for `standard_applicability_rules` at rollout.
+**Applicability.** The Rule Library preview and [premises schema](docs/architecture.md#property-building-and-leased-premises) cover multiple buildings and separate property occupancy. Twelve Node tests, two schema tests and TypeScript passed. Property, Building and Leased Premises definitions are drafts. Interview and document integration are pending.
 
-**Local only.** The fifth library at `/admin/terms` supports owner drafts and history. Eight targeted tests and TypeScript passed. Apply the updated schema and deploy the backend before the website. Verify production privileges on `standard_term_drafts` and owner access. Shared clause publication, usage links, version pins and linker checks remain open.
+**Defined terms.** The fifth library at `/admin/terms` supports owner drafts and history. Eight targeted tests and TypeScript passed. Schema and backend deployed. Shared clause publication, usage links, version pins and linker checks remain open.
 
 The 22-family release was promoted to [LeaseForms](https://leaseforms.vercel.app) with Vercel deployment `dpl_86td1fmEKx99BkmrikDJ62x1sosk` and Cloud Run revision `leaseforms-standard-feedback-00058-jib` in us-central1. The default backend served all 146 clause groups and 13 expected HVAC rule digests. Public headings and owner sign-in redirects passed.
 
-Local SQL tests covered owner permissions, review persistence, concurrency and taxonomy moves. Desktop and mobile component checks used simulated saves. Still verify the signed-in production dashboard and production database privileges for `standard_topic_progress`. See [operations](docs/leaseforms-standard.md). Avoid creating test reviews in production.
+Local SQL tests covered owner permissions, review persistence, concurrency and taxonomy moves. Desktop and mobile component checks used simulated saves. All seven postgres privileges verified on topic progress, term drafts, applicability, owner decisions and the migration ledger. Signed-in production UI verification remains open. See [operations](docs/leaseforms-standard.md). Avoid creating test reviews in production.
 
 ## Switching computers
 
