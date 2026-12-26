@@ -57,9 +57,13 @@ No changes to historical pins. Before assembly test both occupancy branches, mix
 
 **Owner decision.** Omit the general waiver for both parties. No affirmative recovery provision or standard waiver election. Preserve existing pins. This decision does not resolve specific loss categories or authorize changes to approved clauses.
 
+## Lost profits
+
+**Owner decision · 26 December 2026 · DEC-LOST-PROFITS.** Option A. Omit any general exclusion of lost profits for either party from the Standard. No affirmative entitlement, new clause, definition, transaction election, rule or template entry. No change to existing pins or approval of specific surrender wording.
+
 ## Next review
 
-**Lost profits — proposal only.** Leave both parties' own lost profits subject to otherwise applicable law and express risk allocations. Reserve a blanket exclusion for negotiation. No wording has been approved.
+**Surrender and Holding Over.** Decide whether the Standard should expressly mention Landlord's lost profits in the surrender provision. Compare retaining that reference with omitting the express reference without waiving recovery. Keep the third-party claim analysis separate.
 
 - R107 P0461, `leaseforms.surrender-holdover.surrender-of-premises@1`, expressly includes Landlord's lost profits following failed restoration or surrender alongside succeeding-tenant claims. A general exclusion could conflict. Decide separately whether to retain that express reference. Test delayed delivery to a replacement tenant, rent already owed, overlap with holdover payments and third-party claims.
 - R107 P0233, `leaseforms.landlord-liability@1`, conditionally addresses business interruption. Do not restore that occupancy distinction. Under the approved prospective `leaseforms.insurance.landlord-liability@1`, test a negligent outage and a cured repair Breach. Neither establishes profit loss automatically. Check service-specific limits, abatement, reimbursement, insured loss and shared causation independently. Compare identical facts across single, multi and mixed premises.
