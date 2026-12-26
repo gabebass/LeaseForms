@@ -14,6 +14,18 @@ We want to become the legal infrastructure that property management platforms ca
 
 **Scope.** LeaseForms connects contractual terms to their source provisions. For example, a property manager could use LeaseForms to identify who must maintain an HVAC unit and which amendment changed that duty. The property management platform would schedule the work and handle accounting, collections and day-to-day operations.
 
+## Python tests
+
+From the repository root, install the test dependencies once.
+
+```sh
+npm ci --prefix cloud/feedback
+python -m venv .standard-local/test-venv
+.standard-local/test-venv/Scripts/python.exe -m pip install -r requirements-test.txt
+```
+
+On macOS or Linux use `.standard-local/test-venv/bin/python` for the pip command. Stop any local clause server on port 8791 before running `npm run test:python`. The command starts a disposable in-memory SQL service, loads the approved expense and CAM release, runs the Python suite and closes the service. Persistent SQL remains unchanged.
+
 ## Project documentation
 
 - [Product requirements and architecture](docs/architecture.md) covers design principles, approved requirements and technical decisions.

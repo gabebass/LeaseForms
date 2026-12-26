@@ -17,6 +17,8 @@ const pool = new pg.Pool({
   max: 4, connectionTimeoutMillis: 5000, statement_timeout: 6000,
 });
 pool.on("error", () => console.error("Idle PostgreSQL connection closed"));
+import {deployLibrary} from "./deploy-library.mjs";
+import {synchronization,schemaKey} from "./synchronization.mjs";
 import {seedDecisions} from "./decisions.mjs";
 const schema = await readFile(new URL("./schema.sql", import.meta.url), "utf-8");
 const derive = promisify(scrypt);
@@ -137,9 +139,16 @@ async function initialize() {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    await client.query("SELECT pg_advisory_xact_lock(721647)");
-    await client.query(schema);
-    await seedDecisions(client);
+    if(process.env.LEASEFORMS_DEPLOYMENT){
+      await client.query("SET LOCAL lock_timeout='10s'");
+      await client.query("SET LOCAL statement_timeout='30s'");
+      await deployLibrary(client);
+    }else{
+      await client.query("SELECT pg_advisory_xact_lock(721647)");
+      await client.query(schema);
+      await seedDecisions(client);
+      await client.query("INSERT INTO standard_clause_migrations(name) VALUES ($1) ON CONFLICT DO NOTHING",[schemaKey]);
+    }
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");
@@ -149,10 +158,22 @@ async function initialize() {
   }
 }
 
+// A staged production revision cannot become ready before its SQL checks pass.
+if(process.env.LEASEFORMS_DEPLOYMENT){
+  initialized=initialize();
+  await initialized;
+}
 createServer(async (request, response) => {
   const url = new URL(request.url, "http://localhost");
   if (url.pathname === "/health" && request.method === "GET") return json(response, 200, { ready: true });
   try {
+    if (request.method === "GET" && url.pathname === "/deployment") {
+      initialized ??= initialize().catch(error=>{initialized=undefined;throw error;});
+      await initialized;
+      const {verified,commit,revision,releases}=await synchronization(pool);
+      return json(response,verified?200:503,{verified,commit,revision,files:releases.filter(r=>r.sql).length,
+        verifiedFiles:releases.filter(r=>r.sql&&r.status==="Verified").length});
+    }
     if (request.method === "GET" && url.pathname === "/interview") {
       initialized ??= initialize().catch((error) => { initialized = undefined; throw error; });
       await initialized;

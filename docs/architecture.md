@@ -1,5 +1,7 @@
 # LeaseForms product requirements and architecture
 
+[Production deployment](production.md) joins the main-branch test workflow, keyless Cloud Run rollout, transactional schema and authorized library releases, SQL verification and a commit check before Vercel promotion. Library Development compares approved version IDs and evidence with SQL on every owner load. Topic completion and assembly are separate.
+
 The owner-only [Decision Register](owner-decisions.md) stores append-only evidence in standard_owner_decisions. Each revision references a single predecessor with at most one successor. Backend initialization imports versioned history transactionally. The review runner reads SQL and identifies repository-only evidence. This register is separate from topic questions, approvals and published library content.
 
 Planning baseline • 19 December 2026 • Intake implementation reviewed at `ebc1d4d`

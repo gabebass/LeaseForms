@@ -42,3 +42,11 @@
 .register :is(select,textarea,input:not([type=checkbox])){display:block;width:100%;min-width:0;margin-top:6px}
 .register button{margin:6px 8px 6px 0}
 .register [role=status]{position:sticky;bottom:0;background:var(--paper)}
+
+.production-sync{border:1px solid var(--line);border-radius:14px;padding:20px;margin:24px 0}
+.production-sync h2{font-size:28px}
+.production-sync summary{cursor:pointer}
+.production-sync details details{border-top:1px solid var(--line);padding:12px 0}
+.production-sync :is(small,code){display:block;overflow-wrap:anywhere}
+.production-sync strong{font-variant-numeric:tabular-nums}
+.production-sync mark{background:#ffe2b3;color:#563300;padding:2px 6px;border-radius:4px}

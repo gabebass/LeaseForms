@@ -1,0 +1,19 @@
+# LeaseForms production releases
+
+## Current publication
+
+On 26 December 2026 the owner authorized the [40-file manifest](../cloud/feedback/release-manifest.json) and confirmed the approved HVAC filter revision and both shared-system damage revisions. See DEC-PUBLISH-2026-12-26, DEC-HVAC-FILTER, DEC-DAMAGE-V2 and DEC-DAMAGE-PRIORITY-V2. After a backup and rollback rehearsal, the first 37 scripts added 51 versions. The remaining three scripts and companions added six versions together. A new read-only connection checked 54 SQL versions and three companions, including prior-version links and the designated approver. Existing versions remain available. The original 162 records were preserved.
+
+This authorizes library publication only. Property remains a draft dependency of the liability provision. Review related rules, templates, transaction elements and definitions before assembly. Historical decision implementation labels are snapshots. Use Production Synchronization for current SQL verification.
+
+## Future changes
+
+1. Review and approve exact wording, source evidence, dependencies and intended publication separately. Keep approved files immutable. Add a new SQL file and explicit manifest entry in dependency order, including its decision ID, approval reference, normalized LF file SHA-256 and every version ID and approved UTF-8 wording hash. Never discover and execute every SQL file automatically.
+2. Run the Python suite per the README, Node tests and the production build. Keep schema changes backward compatible. The existing schema.sql is a replayable migration identified by its LF digest. Other standalone migrations and initial database setup remain operator tasks. Do not repurpose sql:migrate as a release runner.
+3. After explicit owner authorization for a changed manifest, set the repository Actions variable LEASEFORMS_RELEASE_SHA256 to the exact SHA-256 of the Git manifest bytes, using LF line endings. Never update this value automatically. Verify Cloud SQL backup availability. Push to main.
+4. [GitHub Actions](../.github/workflows/production.yml) tests and builds before the deployment job. Only the main production workflow can federate as the deployment account. Its access is scoped to the service, runtime identity and Artifact Registry repository. It needs no SQL password or service account key. The staged Cloud Run revision applies pending schema changes, seeds decision history, runs the ordered authorized releases under a transaction lock and verifies SQL before serving. standard_clause_migrations records the schema and individual file checksums. Failures roll back the transaction. Dashboard checks recompute wording hashes and compare version IDs, approval evidence and reviewer.
+5. The workflow verifies the staged revision and catalog before routing traffic, then checks the default backend. Vercel builds in parallel and waits for the same Git SHA and successful backend verification before promotion. The workflow checks the public website revision. Open Admin → Library Development → Production Synchronization and expand Release details for missing, untracked or mismatched records. Counts describe the deployed manifest, not unrelated drafts or assembled documents.
+
+## Recovery
+
+Inspect the failed workflow step and Cloud Run revision logs before retrying. Never change a recorded checksum to hide a mismatch. Main-branch workflow dispatch can retry an unchanged commit. Redeploy the matching Git build on Vercel if its wait has timed out. A failed default backend check routes traffic back to the previous revision. Traffic rollback does not undo committed SQL. Preserve existing pins, use an explicitly approved forward correction, and restore backups into an isolated instance for reconciliation if needed. Do not restore over newer owner work automatically.

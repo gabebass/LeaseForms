@@ -5,8 +5,10 @@ export const backendReady = () => Boolean(
 );
 
 export class BackendError extends Error {
-  constructor(public readonly status: number) {
+  readonly status: number;
+  constructor(status: number) {
     super("Standard service returned " + status);
+    this.status = status;
   }
 }
 

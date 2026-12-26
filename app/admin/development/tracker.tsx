@@ -1,5 +1,6 @@
 "use client";
 import {useState,useEffect} from "react";
+import Synchronization from "./synchronization";
 import Register from "./register";
 import {manageDevelopment} from "../actions";
 import {protectDraft,mayLeave} from "../../draft-guard";
@@ -58,6 +59,7 @@ export default function Tracker({initial,standalone=false}:{initial:Dashboard;st
         <progress aria-label={name} value={count} max={topics.length}/></div>;
     })}</div>
     <p>{topics.reduce((sum,t)=>sum+t.progress.filter(done).length,0)} of {topics.length*names.length} library reviews closed across {topics.length} topics. Totals include documented exclusions. Linked records show coverage only. Select a family to review its topics.</p>
+    <Synchronization report={data.sync}/>
     <div className="dev-tools">
       <input type="search" aria-label="Search library development" placeholder="Find a family, topic or record" value={query} onChange={e=>search(e.target.value)}/>
       {["All","Incomplete","Decisions","Complete"].map(s=><button key={s} aria-pressed={filter===s} onClick={()=>select(s)}>{s==="Decisions"?"Open questions ("+decisions+")":s}</button>)}

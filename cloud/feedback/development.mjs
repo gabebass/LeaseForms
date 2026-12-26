@@ -1,3 +1,4 @@
+import {synchronization} from "./synchronization.mjs";
 import {listDecisions,recordDecision} from "./decisions.mjs";
 import {taxonomy,elementTopics,templateFamilies,ruleSubject} from "./taxonomy.mjs";
 import {clauseResponse} from "./clauses.mjs";
@@ -107,5 +108,5 @@ export async function development(db,body,owner){
     if(!refs.length)gaps.push("Template · "+row.name);
     for(const f of refs)for(const t of f.topics)topics.get(t.id).records[3].push({name:row.name+" · "+row.status});
   }
-  return {status:200,data:{families,stages,gaps,decisions:await listDecisions(db)}};
+  return {status:200,data:{families,stages,gaps,decisions:await listDecisions(db),sync:await synchronization(db)}};
 }

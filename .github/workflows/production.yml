@@ -1,0 +1,110 @@
+name: LeaseForms production
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: leaseforms-production
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - run: |
+          npm ci
+          npm ci --prefix cloud/feedback
+          python -m venv .standard-local/test-venv
+          .standard-local/test-venv/bin/python -m pip install -r requirements-test.txt
+          node --test cloud/feedback/*.test.mjs tests/*.test.mjs
+          npm run test:python
+          npm run build
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT: leaseforms
+      REGION: us-central1
+      SERVICE: leaseforms-standard-feedback
+      PROVIDER: projects/558705298234/locations/global/workloadIdentityPools/leaseforms-github/providers/main
+      ACCOUNT: leaseforms-deploy@leaseforms.iam.gserviceaccount.com
+      ORIGIN: https://leaseforms-standard-feedback-2q5srxk3sq-uc.a.run.app
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check the production release authorization
+        env:
+          APPROVED: ${{ vars.LEASEFORMS_RELEASE_SHA256 }}
+        run: |
+          digest=$(sha256sum cloud/feedback/release-manifest.json | cut -d ' ' -f1)
+          test "$APPROVED" = "$digest" || { echo "Production release manifest needs owner authorization"; exit 1; }
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77
+        id: auth
+        with:
+          workload_identity_provider: ${{ env.PROVIDER }}
+          service_account: ${{ env.ACCOUNT }}
+          token_format: id_token
+          id_token_audience: ${{ env.ORIGIN }}
+          id_token_include_email: true
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db
+      - name: Stage revision, migrate and verify before routing traffic
+        env:
+          INVOKER: ${{ steps.auth.outputs.id_token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest() { test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"; }
+          latest
+          image="$REGION-docker.pkg.dev/$PROJECT/cloud-run-source-deploy/$SERVICE:$GITHUB_SHA-$GITHUB_RUN_ATTEMPT"
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build -t "$image" cloud/feedback
+          docker push "$image"
+          pinned=$(docker image inspect "$image" --format '{{index .RepoDigests 0}}')
+          test -n "$pinned"
+          flags=("--project=$PROJECT" "--region=$REGION" --quiet)
+          previous=$(gcloud run services describe "$SERVICE" "${flags[@]}" --format=json | jq -er '.status.traffic[]|select(.percent==100)|.revisionName')
+          latest
+          gcloud run deploy "$SERVICE" "${flags[@]}" --image="$pinned" --no-traffic --tag=ci-stage \
+            --update-env-vars="LEASEFORMS_DEPLOYMENT=$GITHUB_SHA" --format=none
+          stage=$(gcloud run services describe "$SERVICE" "${flags[@]}" --format=json | jq -ce '.status.traffic[]|select(.tag=="ci-stage")')
+          revision=$(jq -er .revisionName <<< "$stage")
+          verify() {
+            curl -fsS --retry 3 -H "Authorization: Bearer $INVOKER" "$1/deployment" |
+              jq -e --arg sha "$GITHUB_SHA" --arg rev "$revision" '.verified and .commit==$sha and .revision==$rev' || return 1
+            curl -fsS -H "Authorization: Bearer $INVOKER" "$1/catalog" -o /dev/null
+          }
+          verify "$(jq -er .url <<< "$stage")"
+          latest
+          gcloud run services update-traffic "$SERVICE" "${flags[@]}" --to-revisions="$revision=100" --format=none
+          if ! verify "$ORIGIN"; then
+            gcloud run services update-traffic "$SERVICE" "${flags[@]}" --to-revisions="$previous=100" --format=none
+            exit 1
+          fi
+      - name: Verify Vercel production promotion
+        run: |
+          for i in {1..60}; do
+            if curl -fsS https://leaseforms.vercel.app/api/deployment | jq -e --arg sha "$GITHUB_SHA" '.commit==$sha' >/dev/null; then
+              curl -fsS https://leaseforms.vercel.app/admin/development -o /dev/null
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Website not verified. Inspect Vercel before retrying."
+          exit 1
